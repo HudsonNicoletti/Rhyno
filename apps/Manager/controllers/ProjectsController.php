@@ -66,7 +66,6 @@ class ProjectsController extends ControllerBase
         'Manager\Models\Projects.status',
         'Manager\Models\Projects.client',
         'Manager\Models\Projects.type as filter',
-        'Manager\Models\Projects.price',
         'Manager\Models\Clients.name',
         'Manager\Models\Clients.company',
         'Manager\Models\Clients.image',
@@ -221,7 +220,6 @@ class ProjectsController extends ControllerBase
           $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
           $project->status        = 1;
           $project->description   = $this->request->getPost("description");
-          $project->price         = ($this->request->getPost("price","int") * 100);
         $project->save();
 
         $title = $this->request->getPost("title","string");
@@ -269,7 +267,6 @@ class ProjectsController extends ControllerBase
           $project->client        = $this->request->getPost("client","int");
           $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
           $project->description   = $this->request->getPost("description");
-          $project->price         = ($this->request->getPost("price","int") * 100);
         $project->save();
 
         $title = $this->request->getPost("title","string");
@@ -366,7 +363,6 @@ class ProjectsController extends ControllerBase
             'Manager\Models\Projects.description',
             'Manager\Models\Projects.client',
             'Manager\Models\Projects.type',
-            'Manager\Models\Projects.price',
           ])
           ->where("Manager\Models\Projects._ = :project:")
           ->bind([
@@ -412,10 +408,6 @@ class ProjectsController extends ControllerBase
             'label' => "Project Type",
           ]);
 
-          $element['price'] = new Text( "price" ,[
-            'label' => "Price",
-          ]);
-
         endif;
 
         $element['security'] = new Hidden( "security" ,[
@@ -445,8 +437,6 @@ class ProjectsController extends ControllerBase
           $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhino_date));
           $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
           $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
-          $element['price']       ->setAttribute("active",true)->setAttribute("value",($project[0]->price / 100 ));
-
           foreach($element as $e)
           {
             $form->add($e);

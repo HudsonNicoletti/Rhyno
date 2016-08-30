@@ -104,7 +104,6 @@
                 <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Created Date"><i class="material-icons amber-text text-accent-4 pull-left">star</i><?php echo (new DateTime($project->created))->format($date_format); ?></span>
                 <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Deadline Date"><i class="material-icons red-text text-darken-4 pull-left">report</i><?php echo (new DateTime($project->deadline))->format($date_format); ?></span>
                 <?php if($project->finished): ?><span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Completed Date"><i class="material-icons teal-text text-accent-4 pull-left">done_all</i><?php echo (new DateTime($project->finished))->format($date_format); ?></span><?php endif; ?>
-                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Project Price"><i class="material-icons green-text text-darken-4 pull-left">attach_money</i><?php echo number_format(($project->price/100), 2); ?></span>
                 <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Project Status">
                   <i class="material-icons light-blue-text text-accent-4 pull-left">flag</i>
                   <?php switch ($project->status)
