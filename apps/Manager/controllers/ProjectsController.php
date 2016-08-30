@@ -110,6 +110,7 @@ class ProjectsController extends ControllerBase
       ->columns([
         'Manager\Models\ProjectActivities._',
         'Manager\Models\ProjectActivities.text',
+        'Manager\Models\ProjectActivities.date',
         'COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name',
         'COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image',
       ])
@@ -119,6 +120,7 @@ class ProjectsController extends ControllerBase
       ->bind([
         "project" =>  $p
       ])
+      ->orderBy("Manager\Models\ProjectActivities.date DESC")
       ->execute();
 
       $done  = 0;
@@ -129,10 +131,68 @@ class ProjectsController extends ControllerBase
       }
       $progress = round(($done * 100) / $tasks->count());
 
+      $form = new Form();
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+
       $this->view->project = $project[0];
       $this->view->assigned = $assigned;
       $this->view->activities = $activities;
       $this->view->progress = $progress;
+      $this->view->form = $form;
+    }
+
+    public function NotesAction()
+    {
+      $this->response->setContentType("application/json");
+
+      if(!$this->request->isPost()):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Invalid Method.";
+
+      elseif(!$this->dispatcher->getParam("project","int")):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "No Project was assigned!";
+
+      elseif(!$this->security->checkToken()):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Invalid CSRF Token.";
+      endif;
+
+      if($this->flags['status']):
+
+        $id = $this->dispatcher->getParam("project","int");
+
+        $act = new ProjectActivities;
+          $act->project = $id;
+          $act->text = $this->request->getPost("text","string");
+          $act->user = $this->session->get($this->rhino_token);
+          $act->date = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project note created!";
+        $this->flags['redirect']   = "/project/overview/{$id}";
+      endif;
+
+      return $this->response->setJsonContent([
+        "toast"     =>  $this->flags['toast'],
+        "title"     =>  $this->flags['title'],
+        "redirect"  =>  $this->flags['redirect'],
+        "time"      =>  $this->flags['time']
+      ]);
+
+      $this->response->send();
+      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
     }
 
     public function NewAction()

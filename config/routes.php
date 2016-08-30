@@ -327,6 +327,11 @@ $router->add("/project/assign/{project:[0-9]+}", [
   'action'     => 'assign',
 ])->via(["POST"]);
 
+$router->add("/project/note/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'notes',
+])->via(["POST"]);
+
 $router->add("/project/categories/new", [
   'controller' => 'projectcategories',
   'action'     => 'new',

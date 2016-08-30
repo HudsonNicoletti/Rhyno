@@ -156,19 +156,16 @@
       <div class="col s12 m8">
 
         <div class="panel panel-bordered z-depth-1">
-          <form>
+          <form action="/project/note/<?php echo $project->_ ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <?php echo $form->render("security"); ?>
             <div class="panel-body">
-              <textarea class="materialize-textarea" placeholder="Add a note..."></textarea>
+              <textarea class="materialize-textarea" placeholder="Add a note to the project ..." name="text"></textarea>
             </div>
-            <div class="panel-footer">
-              <a href="#" class="btn-flat very-small waves-effect">
-                <i class="material-icons">photo_camera</i>
-              </a>
-              <a href="#" class="btn-flat very-small waves-effect">
-                <i class="material-icons">videocam</i>
-              </a>
-
-              <button class="btn small pull-right">Send</button>
+            <div class="panel-footer flex-end">
+              <button type="submit" class="btn small teal lighten-1 waves-effect waves-light">
+                send
+                <i class="material-icons">send</i>
+              </button>
             </div>
           </form>
         </div>
@@ -179,7 +176,8 @@
           <?php foreach($activities as $a): ?>
           <div class="timeline-event">
             <div class="card timeline-content">
-              <div class="card-content ">
+              <small style="padding:10px 20px 0 20px; display: block"><?php echo (new DateTime($a->date))->format($date_format); ?></small>
+              <div class="card-content">
                 <?php echo $a->text; ?>
               </div>
             </div>
