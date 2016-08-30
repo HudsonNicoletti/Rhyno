@@ -78,7 +78,7 @@ class ControllerBase extends Controller
           ["active"=> (in_array($cont,$team,true)), "href" => "/team",     "label" => "Team"     ],
           ["active"=> ($cont === "clients"),        "href" => "/clients",  "label" => "Clients"  ],
           ["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ],
-          ["active"=> ($cont === "finance"),        "href" => "/finance",  "label" => "Finance"  ],
+          ["active"=> ($cont === "invoice"),        "href" => "/invoice",  "label" => "invoice"  ],
           ["active"=> ($cont === "settings"),       "href" => "/settings", "label" => "Settings" ],
         ];
       }
@@ -98,7 +98,7 @@ class ControllerBase extends Controller
           ["active"=> ($cont === "index"),    "href" => "/",         "label" => "Dashboard"  ],
           ["active"=> ($cont === "tickets"),  "href" => "/tickets",  "label" => "Tickets"    ],
           ["active"=> ($cont === "projects"), "href" => "/projects", "label" => "My Projects"],
-          ["active"=> ($cont === "finance"),  "href" => "/finance",  "label" => "Finance"    ],
+          ["active"=> ($cont === "invoice"),  "href" => "/invoice",  "label" => "invoice"  ],
         ];
       }
 
