@@ -484,7 +484,8 @@ span.badge.new {
 }
 
 .progress {
-    background-color: #fdebea
+    background-color: #fdebea;
+    height: 12px;
 }
 /*
 .progress .determinate,
@@ -522,7 +523,7 @@ span.badge.new {
 }
 
 .picker__weekday-display {
-    background-color: #00897b 
+    background-color: #00897b
 }
 
 .picker__day.picker__day--today {

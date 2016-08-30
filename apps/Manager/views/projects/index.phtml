@@ -81,7 +81,7 @@
                         ?>
                         </td>
                         <td>
-                          <div class="progress"><div class="determinate" style="width: <?php echo $project->percentage; ?>%"></div></div>
+                          <div class="progress tooltipped pointer" data-position="top" data-delay="50" data-tooltip="<?php echo round($project->percentage)."% Completed Tasks"; ?>" ><div class="determinate" style="width: <?php echo $project->percentage; ?>%"></div></div>
                         </td>
                         <td class="right">
                           <div class="btn-group">
