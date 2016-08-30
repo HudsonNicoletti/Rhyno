@@ -27,4 +27,4 @@
 
 
 
-# http://api.fixer.io/latest?base=USDh
+# http://api.fixer.io/latest?base=USD
