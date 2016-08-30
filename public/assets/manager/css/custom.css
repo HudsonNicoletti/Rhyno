@@ -26,6 +26,12 @@ figure.user i.status.manager{
   top: -10px;
 }
 
+.flex-centered{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
 .centered-text
 {
   text-align: center;

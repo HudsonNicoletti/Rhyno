@@ -23,19 +23,6 @@ use Phalcon\Forms\Form,
 
 class ProjectsController extends ControllerBase
 {
-    public function ChartAction()
-    {
-      $this->response->setContentType("application/json");
-
-      return $this->response->setJsonContent([
-        "status" => $this->flags['status'] ,
-        "data"   => [ [ "title" => "Incomplete Tasks", "value" => Tasks::findByStatus(1) ],[ "title" => "Complete Tasks", "value" => Tasks::findByStatus(2) ] ]
-      ]);
-
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
-
     public function IndexAction()
     {
 
@@ -63,6 +50,7 @@ class ProjectsController extends ControllerBase
     {
       $this->assets
       ->addCss("assets/manager/css/timeline.css")
+      ->addCss("assets/manager/css/progressbar.css")
       ->addCss("assets/manager/css/pages/profile.css");
       $p = $this->dispatcher->getParam("project","int");
 
@@ -78,6 +66,7 @@ class ProjectsController extends ControllerBase
         'Manager\Models\Projects.status',
         'Manager\Models\Projects.client',
         'Manager\Models\Projects.type as filter',
+        'Manager\Models\Projects.price',
         'Manager\Models\Clients.name',
         'Manager\Models\Clients.company',
         'Manager\Models\Clients.image',
@@ -135,6 +124,7 @@ class ProjectsController extends ControllerBase
       $this->view->project = $project[0];
       $this->view->assigned = $assigned;
       $this->view->activities = $activities;
+      $this->view->progress = 95;
     }
 
     public function NewAction()

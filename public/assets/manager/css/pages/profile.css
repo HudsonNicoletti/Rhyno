@@ -43,13 +43,13 @@
     color: rgba(0, 0, 0, 0.87)
 }
 
-#profile .panel.panel-about .panel-body .profile-item {
+.profile-item {
     width: 100%;
     margin: 3px 0;
     padding: 3px;
     display: block;
 }
-#profile .panel.panel-about .panel-body .profile-item + .profile-item {
+ .profile-item + .profile-item {
 
   border-top: solid 1px #CFCFCF;
 }

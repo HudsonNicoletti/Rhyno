@@ -118,4 +118,8 @@
       });
     });
   }
+
+  if ($(".progress-bar").length) {
+    $(".progress-bar").loading();
+  }
 })(jQuery);
