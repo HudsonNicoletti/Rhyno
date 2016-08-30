@@ -1,0 +1,13 @@
+{
+  "name": "Rhino-Project-Manager",
+  "version": "1.0.0",
+  "devDependencies": {
+    "babel-cli": "^6.10.1",
+    "grunt": "^1.0.1",
+    "grunt-contrib-concat": "^1.0.1",
+    "grunt-contrib-uglify": "^1.0.1"
+  },
+  "scripts": {
+    "start": "babel public/assets/manager/js/es6/ -d public/assets/manager/js/compiled/ && grunt compile"
+  }
+}

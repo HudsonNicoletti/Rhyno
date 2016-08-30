@@ -1,0 +1,464 @@
+<?php
+
+namespace Manager\Controllers;
+
+use Manager\Models\Logs         as Logs,
+    Manager\Models\Team         as Team,
+    Manager\Models\Assignments  as Assignments,
+    Manager\Models\Tasks        as Tasks,
+    Manager\Models\TaskCollaborators as TaskCollaborators,
+    Manager\Models\TaskResponses as TaskResponses,
+    Manager\Models\Projects      as Projects;
+
+use Mustache_Engine as Mustache;
+
+use Phalcon\Forms\Form,
+    Phalcon\Forms\Element\Text,
+    Phalcon\Forms\Element\Textarea,
+    Phalcon\Forms\Element\Password,
+    Phalcon\Forms\Element\Select,
+    Phalcon\Forms\Element\File,
+    Phalcon\Forms\Element\Check,
+    Phalcon\Forms\Element\Hidden;
+
+class ProjectTasksController extends ControllerBase
+{
+  public function IndexAction()
+  {
+    $id = $this->dispatcher->getParam("project","int");
+
+    $tasks = Tasks::query()
+    ->columns([
+      'Manager\Models\Tasks._',
+      'Manager\Models\Tasks.title',
+      'Manager\Models\Tasks.created',
+      'Manager\Models\Tasks.deadline',
+      'Manager\Models\Tasks.status',
+      'Manager\Models\Tasks.assigned',
+      'Manager\Models\Team.image as managerimage',
+      'Manager\Models\Team.name as manager'
+    ])
+    ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\Tasks.assigned')
+    ->where("Manager\Models\Tasks.project = :project:")
+    ->bind([
+      "project" =>  $id
+    ])
+    ->orderBy("status ASC , created DESC")
+    ->execute();
+
+    $collaborators = [];
+    foreach($tasks as $task)
+    {
+      $tskc = TaskCollaborators::query()
+      ->columns([
+        'Manager\Models\Team.name',
+        'Manager\Models\Team.image',
+        'Manager\Models\TaskCollaborators.status'
+      ])
+      ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\TaskCollaborators.member')
+      ->where("Manager\Models\TaskCollaborators.task = :task: AND Manager\Models\TaskCollaborators.member != :manager:")
+      ->bind([
+        "task"=>$task->_,
+        "manager"=>$task->assigned
+      ])
+      ->orderBy("Manager\Models\Team.name ASC")
+      ->execute();
+
+      $collaborators[$task->_] = [];
+      foreach($tskc as $tc)
+      {
+        array_push($collaborators[$task->_],["member"=>$tc->name,"image"=>$tc->image,"status"=>$tc->status]);
+      }
+    }
+
+    $this->view->tasks = $tasks;
+    $this->view->collaborators = $collaborators;
+    $this->view->project = Projects::findFirst($id);
+    $this->view->pick("projects/tasks");
+  }
+
+  public function NewAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->dispatcher->getParam("project","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No project was assigned.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+      $id = $this->dispatcher->getParam("project","int");
+      $manager = $this->request->getPost("manager","int");
+      $members = $this->request->getPost("members");
+
+      $task = new Tasks;
+        $task->project  = $id;
+        $task->title    = $this->request->getPost("title","string");
+        $task->description  = $this->request->getPost("description","string");
+        $task->status   = 1;
+        $task->assigned = $this->request->getPost("manager","int");
+        $task->deadline = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $task->created  = (new \DateTime())->format("Y-m-d H:i:s");
+      if($task->save())
+      {
+        if(!in_array($manager,$members))
+        {
+          $tc = new TaskCollaborators;
+            $tc->task = $task->_;
+            $tc->member = $manager;
+            $tc->status = 1;
+          $tc->save();
+        }
+        foreach($this->request->getPost("members") as $m)
+        {
+          $tc = new TaskCollaborators;
+            $tc->task = $task->_;
+            $tc->member = $m;
+            $tc->status = 1;
+          $tc->save();
+        }
+      }
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project task successfully created!";
+      $this->flags['redirect']   = "/project/tasks/{$id}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function UpdateAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->dispatcher->getParam("task","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No task was assigned.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+      $id = $this->dispatcher->getParam("task","int");
+      $manager = $this->request->getPost("manager","int");
+      $members = $this->request->getPost("members");
+
+      $task = Tasks::findFirst($id);
+        $task->title    = $this->request->getPost("title","string");
+        $task->description  = $this->request->getPost("description","string");
+        $task->assigned = $this->request->getPost("manager","int");
+        $task->deadline = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+      if($task->save())
+      {
+        # GET ALL Collaborators
+        $collabs = TaskCollaborators::findByTask($id);
+        # Set array to push assigned collaborators
+        $assignedCollabs = [];
+        # Loop throgh already assigned collaborators
+        foreach($collabs as $c)
+        {
+          # Verify if collaborator is not in the post array
+          if(!in_array($c->member,$members))
+          {
+            # if this collaborator is not the manager remove him
+            if($c->member != $manager)
+            {
+              $c->delete();
+            }
+          }
+          # else push this user to array for comparision
+          else {
+            array_push($assignedCollabs, $c->member);
+          }
+        }
+        # loop throgh post
+        foreach($members as $member)
+        {
+          # if current member is not already collaborating , insert into database
+          if(!in_array($member,$assignedCollabs))
+          {
+            $tc = new TaskCollaborators;
+              $tc->task = $id;
+              $tc->member = $member;
+              $tc->status = 1;
+            $tc->save();
+          }
+        }
+      }
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project task successfully updated!";
+      $this->flags['redirect']   = "/project/tasks/{$task->project}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function DeleteAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $id = $this->dispatcher->getParam("task","int");
+
+      $task  = Tasks::findFirst($id);
+      $colab = TaskCollaborators::findByTask($id);
+      $resp   = TaskResponses::findByTask($id);
+
+      $task->delete();
+      $colab->delete();
+      $resp->delete();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project task successfully removed!";
+      $this->flags['redirect']   = "/project/tasks/{$task->project}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function ModalAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isGet()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+    endif;
+
+    if($this->flags['status']):
+
+      $form = new Form();
+      $inputs = [];
+      $pid = $this->dispatcher->getParam("project","int");
+      $tid = $this->dispatcher->getParam("task","int");
+      $method = $this->dispatcher->getParam("method","string");
+
+      (!$pid) ? $pid = Tasks::findFirst($tid)->project : $pid = $pid;
+      if($tid){
+        $task = Tasks::findFirst($tid);
+      }
+
+      $members = Assignments::query()
+      ->columns([
+        "Manager\Models\Team._",
+        "Manager\Models\Team.name"
+      ])
+      ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\Assignments.member')
+      ->where("Manager\Models\Assignments.project = :project:")
+      ->bind([
+        "project" =>  $pid
+      ])
+      ->orderBy("Manager\Models\Team.name ASC")
+      ->execute();
+
+      if($method == "remove"):
+
+      else:
+        # CREATING ELEMENTS
+        $element['title'] = new Text( "title" ,[
+          'label' => "Title",
+        ]);
+        $element['description'] = new Textarea( "description" ,[
+          'class' => "materialize-textarea",
+          'label' => "Description",
+        ]);
+        $element['deadline'] = new Text( "deadline" ,[
+          'label' => "Deadline",
+        ]);
+        $element['manager'] = new Select( "manager" , $members ,[
+          'using' => ['_','name'],
+          'label' => "Manager",
+        ]);
+        $element['_blank'] = new Hidden( "_blank" ,[
+          'label' => "Collaborators",
+          'active' => true
+        ]);
+        foreach($members as $team)
+        {
+          $element[$team->_] = new Check( $team->_ ,[
+            'name'  => "members[]",
+            'id'    => explode(" ",$team->name)[0],
+            'value' => $team->_,
+            'label' => $team->name ,
+            'cl'    => "m6 l4" # Classes
+          ]);
+        }
+      endif;
+
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
+
+      # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
+      if( $method == "create" ):
+        $modal_form   = true;
+        $modal_action = "/project/tasks/new/{$pid}";
+        $modal_header = "Create a new Task!";
+        $modal_card = [ "content" => "Notice that only assigned members to the project are able to be selected as the task collaborators. Also it's not necessary to select the task manager in the project collaborators section, It will be done automaticly ;)" ];
+
+        foreach($element as $e)
+        {
+          $form->add($e);
+        }
+
+      # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($method == "modify"):
+        $modal_form   = true;
+        $modal_action = "/project/tasks/update/{$tid}";
+        $modal_header = "Update Task Information!";
+
+        $element['title']       ->setAttribute("active",true)->setAttribute("value",$task->title);
+        $element['description'] ->setAttribute("active",true)->setAttribute("value",$task->description);
+        $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($task->deadline))->format($this->rhino_date));
+        $element['manager']     ->setAttribute("active",false)->setAttribute("value", $task->assigned);
+        foreach(TaskCollaborators::findByTask($tid) as $tc)
+        {
+          $element[$tc->member]->setAttribute("checked",true);
+        }
+        foreach($element as $e)
+        {
+          $form->add($e);
+        }
+
+      # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($method == "remove"):
+        $modal_form   = true;
+        $modal_action = "/project/tasks/delete/{$tid}";
+        $modal_header = "Remove Project Task!";
+
+        $modal_card = [
+          "content"  => "Are you sure? The selected task will me permanently removed from the project."
+        ];
+
+        foreach($element as $e)
+        {
+          $form->add($e);
+        }
+
+      # IF REQUEST IS TO VIEW POPULATE WITH VALJUE TO ELEMENT
+      elseif ($method == "view"):
+        $modal_header = "Task Information!";
+        switch($task->status)
+        {
+          case 1 : $status = "<i class='material-icons tooltipped pointer indigo-text text-darken-2' data-tooltip='Pending'>update</i> Pending"; break;
+          case 2 : $status = "<i class='material-icons tooltipped pointer green-text text-darken-2' data-tooltip='Completed'>check</i> Completed"; break;
+          case 3 : $status = "<i class='material-icons tooltipped pointer red-text text-darken-2' data-tooltip='Canceled'>clear</i> Canceled"; break;
+        }
+        $modal_info = [
+          [
+            "titles" => [
+              ["title" => "Title"],
+              ["title" => "Created"],
+              ["title" => "Deadline"],
+              ["title" => "Status"],
+            ],
+            "contents"  => [
+              ["content" => $task->title],
+              ["content" => (new \DateTime($task->created))->format($this->rhino_date)],
+              ["content" => (new \DateTime($task->deadline))->format($this->rhino_date)],
+              ["content" => $status],
+            ]
+          ],
+          [
+            "titles" => [
+              ["title" => "Description"],
+            ],
+            "contents"  => [
+              ["content" => $task->description],
+            ]
+          ]
+        ];
+
+      endif;
+
+      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
+      foreach($form as $f)
+      {
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
+      }
+
+      # RENDER
+      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+        "form"    => $modal_form,
+        "header"  => $modal_header,
+        "action"  => $modal_action,
+        "card"    => $modal_card,
+        "info"    => $modal_info,
+        "bottom"  => $modal_bottom,
+        "inputs"  => $inputs
+      ]);
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "status"    =>  $this->flags['status'],
+      "data"      =>  $body
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+}

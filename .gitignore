@@ -1,0 +1,9 @@
+libraries/*
+libraries/*/*
+!libraries/composer.json
+
+node_modules
+node_modules/*
+node_modules/*/*
+
+notes.txt

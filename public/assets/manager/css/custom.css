@@ -1,0 +1,57 @@
+figure.user{
+  display: inline-block;
+  position: relative;
+  padding: 0 8px;
+  margin: 0;
+}
+figure.user i.status{
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  border-radius: 100%;
+  background-color: #fff;
+}
+figure.user i.status.complete{
+  color: #00bfa5;
+}
+
+figure.user i.status.pending{
+  color: #b71c1c;
+}
+
+figure.user i.status.manager{
+  color: #ffc400;
+  right: 33px;
+  top: -10px;
+}
+
+.centered-text
+{
+  text-align: center;
+}
+
+button.add-user
+{
+  border: none;
+  border-radius: 100%;
+  width: 75px;
+  height: 75px;
+}
+
+.messages-wrapper .message.sent .text p{
+  text-align: left;
+}
+.messages-wrapper .message.received .text p{
+  text-align: left;
+}
+.messages-wrapper .message.sent .text .name small{
+  float: right;
+}
+.messages-wrapper .message.received .text .name small{
+  float: left;
+}
+
+.pad-15{
+  padding: 15px;
+}

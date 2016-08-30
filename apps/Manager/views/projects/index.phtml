@@ -1,0 +1,113 @@
+<div class="main-content no-gutter">
+  <section id="projects">
+
+    <div class="row">
+      <div class="col s12">
+        <div class="page-header">
+          <h1>Projects</h1>
+          <p>Here you find and manage all of your projects.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col s12">
+          <nav>
+          	<div class="nav-wrapper">
+        		<ul class="right hide-on-med-and-down">
+        			<li class="active"><a href="/projects">All Projects</a></li>
+        			<li><a href="/project/categories">Categories</a></li>
+            </ul>
+        	</div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="row">
+            <br>
+            <div class="input-field col s12">
+    					<i class="fa fa-search prefix"></i>
+    					<input id="icon_prefix" type="text" class="validate">
+    					<label for="icon_prefix" class="">Filter Results</label>
+    				</div>
+
+            <div class="col s12">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/create">
+                <span class="fa fa-plus"></span>
+                New Project
+              </button>
+
+              <table class="responsive-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Project Type</th>
+                    <th>Client</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th class="right"><i class="fa fa-cogs"></i></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach($projects as $project): ?>
+                    <tr data-searchable >
+                        <td><?php echo $project->title; ?></td>
+                        <td><?php echo $project->type; ?></td>
+                        <td>
+                          <div class="chip">
+                            <img src="/assets/manager/images/avatar/<?php echo $project->image ?: 'placeholder/'.substr($project->name,0,1).'.jpg'; ?>" alt="<?php echo $project->name; ?>">
+                            <?php echo $project->name; ?>
+
+                            <?php if($project->company): ?>
+                            <div class="chip">
+                              <?php echo $project->company; ?>
+                            </div>
+                            <?php endif; ?>
+                          </div>
+                        </td>
+                        <td><?php echo (new DateTime($project->deadline))->format($date_format); ?></td>
+                        <td>
+                        <?php
+                        switch ($project->status)
+                        {
+                          case 1 : echo "Incomplete"; break;
+                          case 2 : echo "Complete"; break;
+                          case 3 : echo "Canceled"; break;
+                        }
+                        ?>
+                        </td>
+                        <td>
+                          <div class="progress"><div class="determinate" style="width: <?php echo $project->percentage; ?>%"></div></div>
+                        </td>
+                        <td class="right">
+                          <div class="btn-group">
+                            <button type="button" class="btn indigo lighten-1 waves-effect waves-light" data-href="/project/overview/<?php echo $project->_ ;?>">
+                              <span class="fa fa-info-circle"></span>
+                            </button>
+                            <button type="button" class="btn blue lighten-1 waves-effect waves-light" data-ajax="/project/modify/<?php echo $project->_ ;?>">
+                              <span class="fa fa-pencil"></span>
+                            </button>
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/remove/<?php echo $project->_ ;?>">
+                              <span class="fa fa-close"></span>
+                            </button>
+                          </div>
+                        </td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<div id="modal-results"></div>

@@ -1,0 +1,370 @@
+<?php
+
+# START - LoginController
+$router->add("/login/request/confirmation", [
+  'controller' => 'login',
+  'action'     => 'RequestCode'
+])->via(["POST"]);
+
+$router->add("/login/confirmation/{hash:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'login',
+  'action'     => 'confirmation'
+]);
+
+$router->add("/login/verify/{hash:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'login',
+  'action'     => 'verify'
+])->via(["POST"]);
+# END   - LoginController
+
+# START - IndexController
+$router->add("/logout", [
+  'controller' => 'login',
+  'action'     => 'logout',
+]);
+# END   - IndexController
+
+# START - TasksController
+$router->add("/task/create", [
+  'controller' => 'tasks',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/task/overview/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'overview',
+]);
+
+$router->add("/task/collaborators/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'modal',
+  'method'     => 'collaborators'
+]);
+
+$router->add("/task/status/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'status',
+  'method'     => 'update'
+])->via(["POST"]);
+
+$router->add("/task/cancel/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'status',
+  'method'     => 'cancel'
+])->via(["POST"]);
+
+$router->add("/task/job/status/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'status',
+  'method'     => 'job'
+])->via(["POST"]);
+
+$router->add("/task/collaborators/update/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'collaborators',
+])->via(["POST"]);
+
+$router->add("/task/send/{task:[0-9]+}", [
+  'controller' => 'tasks',
+  'action'     => 'send',
+])->via(["POST"]);
+# END   - TasksController
+
+# START - TeamController
+$router->add("/team/create", [
+  'controller' => 'team',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/team/view/{member:[0-9]+}", [
+  'controller' => 'team',
+  'action'     => 'modal',
+  'method'     => 'view',
+]);
+
+$router->add("/team/modify/{member:[0-9]+}", [
+  'controller' => 'team',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/team/remove/{member:[0-9]+}", [
+  'controller' => 'team',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/team/new", [
+  'controller' => 'team',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/team/update/{member:[0-9]+}", [
+  'controller' => 'team',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/team/delete/{member:[0-9]+}", [
+  'controller' => 'team',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+##  TEAM DEPARMENTS
+$router->add("/department/members", [
+  'controller' => 'departments',
+  'action'     => 'members',
+]);
+
+$router->add("/departments", [
+  'controller' => 'departments',
+  'action'     => 'index',
+]);
+
+$router->add("/department/create", [
+  'controller' => 'departments',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/department/modify/{department:[0-9]+}", [
+  'controller' => 'departments',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/department/remove/{department:[0-9]+}", [
+  'controller' => 'departments',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/department/new", [
+  'controller' => 'departments',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/department/update/{department:[0-9]+}", [
+  'controller' => 'departments',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/department/delete/{department:[0-9]+}", [
+  'controller' => 'departments',
+  'action'     => 'delete',
+])->via(["POST"]);
+# END   - TeamController
+
+# START - ClientsController
+
+$router->add("/client/create", [
+  'controller' => 'clients',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/client/view/{client:[0-9]+}", [
+  'controller' => 'clients',
+  'action'     => 'modal',
+  'method'     => 'view',
+]);
+
+$router->add("/client/modify/{client:[0-9]+}", [
+  'controller' => 'clients',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/client/remove/{client:[0-9]+}", [
+  'controller' => 'clients',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/client/new", [
+  'controller' => 'clients',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/client/update/{client:[0-9]+}", [
+  'controller' => 'clients',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/client/delete/{client:[0-9]+}", [
+  'controller' => 'clients',
+  'action'     => 'delete',
+])->via(["POST"]);
+# END   - ClientsController
+
+# START - ProjectsController
+$router->add("/project/create", [
+  'controller' => 'projects',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/assignments/{project:[0-9]+}", [
+  'controller' => 'assignments',
+  'action'     => 'modal',
+  'method'     => 'assign',
+]);
+
+$router->add("/project/modify/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/project/overview/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'overview',
+]);
+
+$router->add("/project/tasks/{project:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'index',
+]);
+
+$router->add("/project/tasks/create/{project:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/tasks/modify/{task:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/project/tasks/overview/{task:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'modal',
+  'method'     => 'view',
+]);
+
+$router->add("/project/tasks/remove/{task:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/project/files/{project:[0-9]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'index',
+]);
+
+$router->add("/project/files/create/{project:[0-9]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/files/remove/{file:[0-9]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/request/file/{file:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'requestfile',
+]);
+
+$router->add("/download/file/{file:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'downloadfile',
+]);
+
+$router->add("/project/remove/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/project/categories", [
+  'controller' => 'projectcategories',
+  'action'     => 'index',
+]);
+
+$router->add("/project/categories/create", [
+  'controller' => 'projectcategories',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/categories/modify/{category:[0-9]+}", [
+  'controller' => 'projectcategories',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/project/categories/remove/{category:[0-9]+}", [
+  'controller' => 'projectcategories',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/project/new", [
+  'controller' => 'projects',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/update/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/project/delete/{project:[0-9]+}", [
+  'controller' => 'projects',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+$router->add("/project/assign/{project:[0-9]+}", [
+  'controller' => 'assignments',
+  'action'     => 'assign',
+])->via(["POST"]);
+
+$router->add("/project/categories/new", [
+  'controller' => 'projectcategories',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/categories/update/{category:[0-9]+}", [
+  'controller' => 'projectcategories',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/project/categories/delete/{category:[0-9]+}", [
+  'controller' => 'projectcategories',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+$router->add("/project/tasks/new/{project:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/tasks/update/{task:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/project/tasks/delete/{task:[0-9]+}", [
+  'controller' => 'projecttasks',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+$router->add("/project/files/new/{project:[0-9]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/files/delete/{file:[0-9]+}", [
+  'controller' => 'projectfiles',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+# END   - ProjectsController
