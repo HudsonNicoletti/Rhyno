@@ -325,6 +325,7 @@ class ProjectsController extends ControllerBase
 
           $element['deadline'] = new Text( "deadline" ,[
             'label' => "Deadline",
+            'class' => "datepicker"
           ]);
 
           $element['description'] = new Textarea( "description" ,[
@@ -372,7 +373,7 @@ class ProjectsController extends ControllerBase
 
           $element['title']       ->setAttribute("active",true)->setAttribute("value",$project[0]->title);
           $element['deadline']    ->setAttribute("active",true)->setAttribute("value",$project[0]->deadline);
-          $element['description'] ->setAttribute("active",true)->setAttribute("value",$project[0]->description);
+          $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhino_date));
           $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
           $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
           $element['price']       ->setAttribute("active",true)->setAttribute("value",($project[0]->price / 100 ));

@@ -325,6 +325,7 @@ class ProjectTasksController extends ControllerBase
         ]);
         $element['deadline'] = new Text( "deadline" ,[
           'label' => "Deadline",
+          'class' => "datepicker"
         ]);
         $element['manager'] = new Select( "manager" , $members ,[
           'using' => ['_','name'],

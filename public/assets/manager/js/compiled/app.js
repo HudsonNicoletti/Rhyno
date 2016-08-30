@@ -112,6 +112,7 @@
             $('#modal-results').html(response.data);
             $('select').material_select(); // fixing select
             $('#dynamic-modal').openModal();
+            datepikr();
           }
         });
         return false;
@@ -121,5 +122,17 @@
 
   if ($(".progress-bar").length) {
     $(".progress-bar").loading();
+  }
+
+  if ($('.datepicker').length) {
+    datepikr();
+  }
+
+  function datepikr() {
+    $('.datepicker').pickadate({
+      selectMonths: true,
+      selectYears: 15,
+      format: 'mm/dd/yyyy'
+    });
   }
 })(jQuery);
