@@ -44,12 +44,36 @@
                 <div class="role"><?php echo $project->role; ?></div>
               </div>
               <div class="col s12 m12 l6">
-                <?php if($project->email): ?><span class="profile-item"><i class="material-icons pull-left">email</i><?php echo $project->email; ?></span><?php endif; ?>
-                <?php if($project->domain): ?><span class="profile-item"><i class="material-icons pull-left">language</i><?php echo $project->domain; ?></span><?php endif; ?>
-                <?php if($project->phone): ?><span class="profile-item"><i class="material-icons pull-left">phone</i><?php echo $project->phone; ?></span><?php endif; ?>
-                <?php if($project->vat): ?><span class="profile-item"><i class="material-icons pull-left">account_circle</i><?php echo $project->vat; ?></span><?php endif; ?>
-                <?php if($project->address): ?><span class="profile-item"><i class="material-icons pull-left">home</i><?php echo "{$project->address} &mdash; {$project->zip}"; ?></span><?php endif; ?>
-                <?php if($project->city): ?><span class="profile-item"><i class="material-icons pull-left">location_on</i><?php echo "{$project->city}, {$project->state} &mdash; {$project->country}"; ?></span><?php endif; ?>
+                <?php if($project->email): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="E-Mail Address">
+                    <i class="material-icons pull-left">email</i><?php echo $project->email; ?>
+                  </span>
+                <?php endif; ?>
+                <?php if($project->domain): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Domain">
+                    <i class="material-icons pull-left">language</i><?php echo $project->domain; ?>
+                  </span>
+                <?php endif; ?>
+                <?php if($project->phone): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Phone Number">
+                    <i class="material-icons pull-left">phone</i><?php echo $project->phone; ?>
+                  </span>
+                <?php endif; ?>
+                <?php if($project->vat): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="VAT Number">
+                    <i class="material-icons pull-left">account_circle</i><?php echo $project->vat; ?>
+                  </span>
+                <?php endif; ?>
+                <?php if($project->address): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Address">
+                    <i class="material-icons pull-left">home</i><?php echo "{$project->address} &mdash; {$project->zip}"; ?>
+                  </span>
+                <?php endif; ?>
+                <?php if($project->city): ?>
+                  <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Location">
+                    <i class="material-icons pull-left">location_on</i><?php echo "{$project->city}, {$project->state} &mdash; {$project->country}"; ?>
+                  </span>
+                <?php endif; ?>
               </div>
             </div>
           </div>
@@ -71,15 +95,25 @@
 
         <div class="panel panel-bordered panel-about panel-bar-chart z-depth-1">
           <div class="panel-body">
-            <div class="row">
+            <div class="row flex-centered">
               <div class="col s12 l6 flex-centered">
                 <div class="progress-bar" data-percent="<?php echo $progress; ?>" data-duration="1000" data-color="#ccc,#26A69A"></div>
                 <div class="name pad-15">Task's Progress</div>
               </div>
               <div class="col s12 m12 l6">
-                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Created Date"><i class="material-icons pull-left">star</i><?php echo (new DateTime($project->created))->format($date_format); ?></span>
-                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Deadline Date"><i class="material-icons pull-left">report</i><?php echo (new DateTime($project->deadline))->format($date_format); ?></span>
-                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Project Price"><i class="material-icons pull-left">attach_money</i><?php echo number_format(($project->price/100), 2); ?></span>
+                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Created Date"><i class="material-icons amber-text text-accent-4 pull-left">star</i><?php echo (new DateTime($project->created))->format($date_format); ?></span>
+                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Deadline Date"><i class="material-icons red-text text-darken-4 pull-left">report</i><?php echo (new DateTime($project->deadline))->format($date_format); ?></span>
+                <?php if($project->finished): ?><span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Completed Date"><i class="material-icons teal-text text-accent-4 pull-left">done_all</i><?php echo (new DateTime($project->finished))->format($date_format); ?></span><?php endif; ?>
+                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Project Price"><i class="material-icons green-text text-darken-4 pull-left">attach_money</i><?php echo number_format(($project->price/100), 2); ?></span>
+                <span class="profile-item tooltipped pointer" data-position="left" data-delay="50" data-tooltip="Project Status">
+                  <i class="material-icons light-blue-text text-accent-4 pull-left">flag</i>
+                  <?php switch ($project->status)
+                        {
+                          case 1 : echo "Incomplete"; break;
+                          case 2 : echo "Complete"; break;
+                          case 3 : echo "Canceled"; break;
+                        } ?>
+                </span>
               </div>
             </div>
           </div>
