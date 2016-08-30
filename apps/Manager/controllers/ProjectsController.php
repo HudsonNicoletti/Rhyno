@@ -121,10 +121,18 @@ class ProjectsController extends ControllerBase
       ])
       ->execute();
 
+      $done  = 0;
+      $tasks = Tasks::findByProject($p);
+      foreach($tasks as $task)
+      {
+        ($task->status == 2) ? $done = $done + 1 : null;
+      }
+      $progress = round(($done * 100) / $tasks->count());
+
       $this->view->project = $project[0];
       $this->view->assigned = $assigned;
       $this->view->activities = $activities;
-      $this->view->progress = 95;
+      $this->view->progress = $progress;
     }
 
     public function NewAction()
