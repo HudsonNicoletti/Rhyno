@@ -43,7 +43,7 @@ class ProjectTasksController extends ControllerBase
     ->bind([
       "project" =>  $id
     ])
-    ->orderBy("status ASC , created DESC")
+    ->orderBy("status ASC ,deadline DESC")
     ->execute();
 
     $collaborators = [];

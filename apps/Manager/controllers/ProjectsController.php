@@ -25,7 +25,6 @@ class ProjectsController extends ControllerBase
 {
     public function IndexAction()
     {
-
       $projects = Projects::query()
       ->columns([
         'Manager\Models\Projects._',
@@ -41,6 +40,7 @@ class ProjectsController extends ControllerBase
       ])
       ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
       ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
+      ->orderBy("deadline ASC")
       ->execute();
 
       $this->view->projects = $projects;
@@ -125,11 +125,12 @@ class ProjectsController extends ControllerBase
 
       $done  = 0;
       $tasks = Tasks::findByProject($p);
+      $count = ($tasks->count() == 0 ? 1 : $tasks->count());
       foreach($tasks as $task)
       {
-        ($task->status == 2) ? $done = $done + 1 : null;
+        ($task->status == 2) ? $done = $done + 1 : $done = $done;
       }
-      $progress = round(($done * 100) / $tasks->count());
+      $progress = round(($done * 100) / $count);
 
       $form = new Form();
       $element['security'] = new Hidden( "security" ,[
