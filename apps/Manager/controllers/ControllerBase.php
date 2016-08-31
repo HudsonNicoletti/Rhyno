@@ -67,7 +67,7 @@ class ControllerBase extends Controller
 
       # Define as TeamController
       $team = ["team","departments"];
-      $proj = ["projects","projectcategories","projectfiles"];
+      $proj = ["projects","projectcategories","projectfiles","projectinvoices"];
 
       if($user->permission >= $this->permissions->admin)
       {
@@ -129,6 +129,12 @@ class ControllerBase extends Controller
   protected function isEmail($str)
   {
     return preg_match("/^[_\.0-9a-zA-Z-]+@([0-9a-zA-Z][0-9a-zA-Z-]+\.)+[a-zA-Z]{2,6}$/i", $str );
+  }
+
+  protected function uniqueCode($prefix = null, $limit = 10)
+  {
+    $limit = ($prefix ? $limit - strlen($prefix) : $limit);
+    return $prefix.str_shuffle(substr(round(time().uniqid()), 0, $limit));
   }
 
   protected function logManager($action,$desc,$project = null)

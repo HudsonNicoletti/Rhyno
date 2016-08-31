@@ -1,5 +1,4 @@
 <?php
-
 # START - LoginController
 $router->add("/login/request/confirmation", [
   'controller' => 'login',
@@ -157,7 +156,6 @@ $router->add("/department/delete/{department:[0-9]+}", [
 # END   - TeamController
 
 # START - ClientsController
-
 $router->add("/client/create", [
   'controller' => 'clients',
   'action'     => 'modal',
@@ -307,6 +305,29 @@ $router->add("/project/categories/remove/{category:[0-9]+}", [
   'method'     => 'remove',
 ]);
 
+$router->add("/project/invoices/{project:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'index',
+]);
+
+$router->add("/project/invoices/create/{project:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/invoices/modify/{invoice:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'modal',
+  'method'     => 'modify',
+]);
+
+$router->add("/project/invoices/remove/{invoice:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
 $router->add("/project/new", [
   'controller' => 'projects',
   'action'     => 'new',
@@ -369,6 +390,21 @@ $router->add("/project/files/new/{project:[0-9]+}", [
 
 $router->add("/project/files/delete/{file:[0-9]+}", [
   'controller' => 'projectfiles',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+$router->add("/project/invoices/new/{project:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/invoices/update/{invoice:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/project/invoices/delete/{invoice:[0-9]+}", [
+  'controller' => 'projectinvoices',
   'action'     => 'delete',
 ])->via(["POST"]);
 
