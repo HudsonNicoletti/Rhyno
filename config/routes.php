@@ -23,6 +23,17 @@ $router->add("/logout", [
 ]);
 # END   - IndexController
 
+# START - AccountController
+$router->add("/account", [
+  'controller' => 'account',
+  'action'     => 'index',
+]);
+$router->add("/account/update", [
+  'controller' => 'account',
+  'action'     => 'update',
+])->via(["POST"]);
+# END   - AccountController
+
 # START - TasksController
 $router->add("/task/create", [
   'controller' => 'tasks',
