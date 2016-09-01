@@ -47,6 +47,38 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->pick("projects/invoices");
   }
 
+  public function OverviewAction()
+  {
+    $id = $this->dispatcher->getParam("invoice","int");
+    $invoice = ProjectInvoices::findFirst($id);
+
+    $project  = Projects::findFirst($invoice->project);
+    // $invoices = ProjectInvoices::query()
+    // ->columns([
+    //   "Manager\Models\ProjectInvoices._",
+    //   "Manager\Models\ProjectInvoices.title",
+    //   "Manager\Models\ProjectInvoices.unique",
+    //   "Manager\Models\ProjectInvoices.status",
+    //   "Manager\Models\ProjectInvoices.issue",
+    //   "Manager\Models\ProjectInvoices.due",
+    //   "(SELECT SUM(Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as items",
+    //   "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value",
+    // ])
+    // ->where("Manager\Models\ProjectInvoices.project = :project:")
+    // ->bind([
+    //   "project" => $id
+    // ])
+    // ->orderBy("Manager\Models\ProjectInvoices.due ASC")
+    // ->execute();
+
+    $items = InvoiceItems::findByInvoice($id);
+
+    $this->view->project = $project;
+    $this->view->items   = $items;
+
+    $this->view->pick("projects/invoice-overview");
+  }
+
   public function NewAction()
   {
     $this->response->setContentType("application/json");
