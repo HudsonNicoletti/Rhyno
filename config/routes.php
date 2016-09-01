@@ -339,6 +339,11 @@ $router->add("/project/invoices/remove/{invoice:[0-9]+}", [
   'method'     => 'remove',
 ]);
 
+$router->add("/project/invoices/overview/{invoice:[0-9]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'overview',
+]);
+
 $router->add("/project/new", [
   'controller' => 'projects',
   'action'     => 'new',

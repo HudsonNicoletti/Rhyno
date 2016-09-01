@@ -1,5 +1,12 @@
+# REQUIREMENTS  
+  - Composer
+  - Mysql
+  - Phalcon
+  - PHP ^5.5.*
+  - Apache AllowOverride  
+
 # INSTALLATION UBUNTU 12.04
-  > Phalcon 2.1.0
+  > Phalcon 3.0.0
 
 - sudo apt-get update
 - sudo apt-get install python-software-properties
