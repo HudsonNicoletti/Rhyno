@@ -137,6 +137,17 @@ class ControllerBase extends Controller
     return $prefix.str_shuffle(substr(round(time().uniqid()), 0, $limit));
   }
 
+  protected function payMethod(string $method)
+  {
+    switch($method)
+    {
+      case 'cash':   return 1 ; break;
+      case 'paypal': return 2 ; break;
+      case 'stripe': return 3 ; break;
+      default: return 1 ; break;
+    }
+  }
+
   protected function logManager($action,$desc,$project = null)
   {
     $log = new Logs;
