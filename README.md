@@ -5,6 +5,9 @@
   - PHP ^5.5.*
   - Apache AllowOverride  
 
+# Default Password
+  > $2a$10$xIvm9Lf8vcsKpBMjnhpWy.h1YJ7i4P3WCQb52HfAtH5l1zp062lqa
+
 # INSTALLATION UBUNTU 12.04
   > Phalcon 3.0.0
 
