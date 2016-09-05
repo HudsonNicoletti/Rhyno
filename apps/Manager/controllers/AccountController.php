@@ -73,10 +73,8 @@ class AccountController extends ControllerBase
         'Manager\Models\Clients.vat',
         'Manager\Models\Users.username',
         'Manager\Models\Users.email',
-        'Manager\Models\Currencies.code as currency',
       ])
       ->innerJoin('Manager\Models\Users', 'Manager\Models\Users._ = Manager\Models\Clients.uid')
-      ->innerJoin('Manager\Models\Currencies', 'Manager\Models\Currencies._ = Manager\Models\Clients.currency')
       ->where("Manager\Models\Clients.uid = :user: ")
       ->bind([
         "user" => $user->_
@@ -167,7 +165,7 @@ class AccountController extends ControllerBase
         $c->city      = $this->request->getPost("city","string");
         $c->state     = $this->request->getPost("state","string");
         $c->vat       = $this->request->getPost("vat","string");
-        $c->currency  = $this->request->getPost("currency","string");
+        $c->currency  = $this->request->getPost("currency","int");
         $c->company   = $this->request->getPost("company","string");
         $c->role      = $this->request->getPost("role","string");
         $c->save();
