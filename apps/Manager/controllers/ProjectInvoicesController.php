@@ -4,6 +4,7 @@ namespace Manager\Controllers;
 
 use Manager\Models\Logs            as Logs,
     Manager\Models\Projects        as Projects,
+    Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices as ProjectInvoices,
     Manager\Models\InvoicePayments as InvoicePayments,
     Manager\Models\InvoiceItems as InvoiceItems;
@@ -105,15 +106,24 @@ class ProjectInvoicesController extends ControllerBase
     if($this->flags['status']):
 
       $pro = $this->dispatcher->getParam("project","int");
+      $user  = $this->session->get($this->rhino_token);
+      $title = $this->request->getPost("title","string");
 
       $inv = new ProjectInvoices;
         $inv->unique  = $this->uniqueCode("INV");
         $inv->project = $pro;
         $inv->status  = 1;
-        $inv->title   = $this->request->getPost("title","string");
+        $inv->title   = $title;
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
       $inv->save();
+
+      $act = new ProjectActivities;
+        $act->project = $pro;
+        $act->text    = "Created a new invoice, '{$title}' to the project.";
+        $act->user    = $user;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully created!";
