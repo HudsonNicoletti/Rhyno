@@ -80,7 +80,7 @@ class ControllerBase extends Controller
           ["active"=> ($cont === "clients"),        "href" => "/clients",  "label" => "Clients"  ],
           ["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ],
           ["active"=> ($cont === "invoice"),        "href" => "/invoice",  "label" => "invoice"  ],
-          ["active"=> (in_array($sett,$proj,true)), "href" => "/settings", "label" => "Settings" ],
+          ["active"=> (in_array($cont,$sett,true)), "href" => "/settings", "label" => "Settings" ],
         ];
       }
       elseif($user->permission == $this->permissions->team)
