@@ -62,7 +62,7 @@ class ControllerBase extends Controller
 
       $id   = $this->session->get($this->rhino_token);
       $user = Users::findFirst($id);
-      $info = ( $user->permission == $this->permissions->client ? Clients::findFirstByUser($id) : Team::findFirstByUid($id) );
+      $info = ( $user->permission == $this->permissions->client ? Clients::findFirstByUid($id) : Team::findFirstByUid($id) );
       $cont = $this->dispatcher->getControllerName();
 
       # Define as TeamController
