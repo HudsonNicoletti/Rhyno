@@ -69,6 +69,7 @@ class ControllerBase extends Controller
       $team = ["team","departments"];
       $proj = ["projects","projectcategories","projectfiles","projectinvoices"];
       $sett = ["settings","settingsadministrators","settingspermissions","settingsnotifications","settingspayments","settingsemail","settingsserver"];
+      $fina = ["finance","estimates","invoices"];
 
       if($user->permission >= $this->permissions->admin)
       {
@@ -79,7 +80,7 @@ class ControllerBase extends Controller
           ["active"=> (in_array($cont,$team,true)), "href" => "/team",     "label" => "Team"     ],
           ["active"=> ($cont === "clients"),        "href" => "/clients",  "label" => "Clients"  ],
           ["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ],
-          ["active"=> ($cont === "invoice"),        "href" => "/invoice",  "label" => "invoice"  ],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"  ],
           ["active"=> (in_array($cont,$sett,true)), "href" => "/settings", "label" => "Settings" ],
         ];
       }
@@ -96,10 +97,10 @@ class ControllerBase extends Controller
       elseif($user->permission <= $this->permissions->client)
       {
         $nav = [
-          ["active"=> ($cont === "index"),    "href" => "/",         "label" => "Dashboard"  ],
-          ["active"=> ($cont === "tickets"),  "href" => "/tickets",  "label" => "Tickets"    ],
-          ["active"=> ($cont === "projects"), "href" => "/projects", "label" => "My Projects"],
-          ["active"=> ($cont === "invoice"),  "href" => "/invoice",  "label" => "invoice"  ],
+          ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"  ],
+          ["active"=> ($cont === "tickets"),        "href" => "/tickets",  "label" => "Tickets"    ],
+          ["active"=> ($cont === "projects"),       "href" => "/projects", "label" => "My Projects"],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"    ],
         ];
       }
 

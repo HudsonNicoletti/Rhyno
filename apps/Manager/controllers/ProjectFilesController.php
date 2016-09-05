@@ -5,6 +5,7 @@ namespace Manager\Controllers;
 use Manager\Models\Logs         as Logs,
     Manager\Models\ProjectFiles as ProjectFiles,
     Manager\Models\ProjectTypes as ProjectTypes,
+    Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\Projects     as Projects;
 
 use Mustache_Engine as Mustache;
@@ -76,6 +77,8 @@ class ProjectFilesController extends ControllerBase
     if($this->flags['status']):
 
       $id = $this->dispatcher->getParam("project","int");
+      $user  = $this->session->get($this->rhino_token);
+      $title = $this->request->getPost("title","string");
 
       foreach($this->request->getUploadedFiles() as $file):
         $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
@@ -84,14 +87,18 @@ class ProjectFilesController extends ControllerBase
 
       $file = new ProjectFiles;
         $file->project   = $id;
-        $file->user      = $this->session->get($this->rhino_token);
-        $file->title     = $this->request->getPost("title","string");
+        $file->user      = $user;
+        $file->title     = $title;
         $file->file      = $filename;
         $file->uploaded  = (new \DateTime())->format("Y-m-d H:i:s");
       $file->save();
 
-      $title = $this->request->getPost("title","string");
-      $this->logManager($this->logs->create,"a new project file, {$title}",$id);
+      $act = new ProjectActivities;
+        $act->project = $id;
+        $act->text    = "Uploaded '{$title}' to the project's files.";
+        $act->user    = $user;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
@@ -128,13 +135,20 @@ class ProjectFilesController extends ControllerBase
     if($this->flags['status']):
 
       $id = $this->dispatcher->getParam("file","int");
+      $user  = $this->session->get($this->rhino_token);
 
       $file = ProjectFiles::findFirst($id);
       $file->delete();
 
       unlink("assets/manager/files/{$file->file}");
 
-      $this->logManager($this->logs->delete,"the project file, {$file->title}");
+
+      $act = new ProjectActivities;
+        $act->project = $file->project;
+        $act->text    = "Removed '{$file->title}' from the project's files.";
+        $act->user    = $user;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";
@@ -291,9 +305,10 @@ class ProjectFilesController extends ControllerBase
   public function DownloadFileAction()
   {
     # maybe do a auth
-    $filename = $this->dispatcher->getParam("filename");
+    $filename = $this->dispatcher->getParam("file","string");
+    $mime     = mime_content_type($_SERVER['DOCUMENT_ROOT']."/public/assets/manager/files/{$filename}");
 
-    $this->response->setContentType("application/octet-stream");
+    $this->response->setContentType($mime);
     $this->response->setHeader("Content-Disposition", "attachment; filename='{$filename}'");
     $file = file_get_contents($_SERVER['DOCUMENT_ROOT']."/public/assets/manager/files/{$filename}");
     return $this->response->setContent($file);
