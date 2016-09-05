@@ -425,3 +425,19 @@ $router->add("/project/invoices/delete/{invoice:[0-9]+}", [
 ])->via(["POST"]);
 
 # END   - ProjectsController
+
+# START - SettingsAdministratorsController
+$router->add("/settings/administrators", [
+  'controller' => 'settingsadministrators',
+  'action'     => 'index',
+]);
+$router->add("/settings/administrators/manage", [
+  'controller' => 'settingsadministrators',
+  'action'     => 'modal',
+  'method'     => 'manage',
+]);
+$router->add("/settings/administrators/save", [
+  'controller' => 'settingsadministrators',
+  'action'     => 'save',
+])->via(["POST"]);
+# END   - SettingsAdministratorsController

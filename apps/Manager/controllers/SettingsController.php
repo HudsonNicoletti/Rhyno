@@ -18,4 +18,9 @@ class SettingsController extends ControllerBase
   public function IndexAction()
   {
   }
+
+  public function ModalAction()
+  {
+
+  }
 }
