@@ -93,6 +93,11 @@ class ProjectInvoicesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
     elseif(!$this->dispatcher->getParam("project","int")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -151,6 +156,11 @@ class ProjectInvoicesController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
 
     elseif(!$this->dispatcher->getParam("invoice","int")):
       $this->flags['status'] = false ;
