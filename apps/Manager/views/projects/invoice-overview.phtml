@@ -100,7 +100,7 @@
                     <?php foreach($items as $item):?>
                       <tr data-searchable >
                         <td><?php echo $item->title; ?></td>
-                        <td><?php echo $item->text; ?></td>
+                        <td><?php echo substr($item->text,0,50); ?> ...</td>
                         <td><?php echo (new DateTime($item->issued))->format($date_format); ?></td>
                         <td><?php echo $item->amount; ?></td>
                         <td>$<?php echo number_format(( $item->price / 100),2,',','.'); ?></td>
