@@ -362,6 +362,23 @@ $router->add("/project/invoices/item/remove/{item:[0-9]+}", [
   'method'     => 'remove',
 ]);
 
+$router->add("/project/payments/{project:[0-9]+}", [
+  'controller' => 'projectpayments',
+  'action'     => 'index',
+]);
+
+$router->add("/project/payments/create/{project:[0-9]+}", [
+  'controller' => 'projectpayments',
+  'action'     => 'modal',
+  'method'     => 'create',
+]);
+
+$router->add("/project/payments/remove/{payment:[0-9]+}", [
+  'controller' => 'projectpayments',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
 $router->add("/project/new", [
   'controller' => 'projects',
   'action'     => 'new',
@@ -454,6 +471,16 @@ $router->add("/project/invoices/item/update/{item:[0-9]+}", [
 
 $router->add("/project/invoices/item/delete/{item:[0-9]+}", [
   'controller' => 'projectinvoiceitems',
+  'action'     => 'delete',
+])->via(["POST"]);
+
+$router->add("/project/payments/new/{project:[0-9]+}", [
+  'controller' => 'projectpayments',
+  'action'     => 'new',
+])->via(["POST"]);
+
+$router->add("/project/payments/delete/{payment:[0-9]+}", [
+  'controller' => 'projectpayments',
   'action'     => 'delete',
 ])->via(["POST"]);
 
