@@ -166,11 +166,11 @@ class ControllerBase extends Controller
 
   protected function VerifyInvoices($status = 1)
   {
-    // Pending
-    // Partially Paid
-    // Paid
-    // Overdue
-    // Canceled
+    // 1 Pending
+    // 2 Partially Paid
+    // 3 Paid
+    // 4 Overdue
+    // 5 Canceled
     #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
     $invoices = ProjectInvoices::query()
     ->columns([
@@ -181,10 +181,9 @@ class ControllerBase extends Controller
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
       "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
-    ->where("status != :canceled: AND status != :paid: ")
+    ->where("status != :canceled:")
     ->bind([
       "canceled" => 5,
-      "paid"     => 3,
     ])
     ->execute();
 

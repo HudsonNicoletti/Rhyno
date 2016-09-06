@@ -23,6 +23,7 @@ class ProjectInvoicesController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->VerifyInvoices();
     $id = $this->dispatcher->getParam("project","int");
 
     $project  = Projects::findFirst($id);
