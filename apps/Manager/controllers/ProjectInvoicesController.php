@@ -106,7 +106,7 @@ class ProjectInvoicesController extends ControllerBase
     if($this->flags['status']):
 
       $pro = $this->dispatcher->getParam("project","int");
-      $user  = $this->session->get($this->rhino_token);
+      $user  = $this->session->get($this->rhyno_token);
       $title = $this->request->getPost("title","string");
 
       $inv = new ProjectInvoices;
@@ -297,8 +297,8 @@ class ProjectInvoicesController extends ControllerBase
         $modal_header = "Update Project invoice!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$invoice->title);
-        $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->issue))->format($this->rhino_date));
-        $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->due))->format($this->rhino_date));
+        $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->issue))->format($this->rhyno_date));
+        $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->due))->format($this->rhyno_date));
 
         foreach($element as $e)
         {

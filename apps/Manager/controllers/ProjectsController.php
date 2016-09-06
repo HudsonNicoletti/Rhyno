@@ -175,7 +175,7 @@ class ProjectsController extends ControllerBase
         $act = new ProjectActivities;
           $act->project = $id;
           $act->text = $this->request->getPost("text","string");
-          $act->user = $this->session->get($this->rhino_token);
+          $act->user = $this->session->get($this->rhyno_token);
           $act->date = (new \DateTime())->format("Y-m-d H:i:s");
         $act->save();
 
@@ -434,7 +434,7 @@ class ProjectsController extends ControllerBase
 
           $element['title']       ->setAttribute("active",true)->setAttribute("value",$project[0]->title);
           $element['deadline']    ->setAttribute("active",true)->setAttribute("value",$project[0]->deadline);
-          $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhino_date));
+          $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhyno_date));
           $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
           $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
           foreach($element as $e)

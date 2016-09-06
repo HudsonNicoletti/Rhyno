@@ -13177,13 +13177,13 @@
 	    if (moduleExports) {
 	      (freeModule.exports = _)._ = _;
 	    }
-	    // Export for Narwhal or Rhino -require.
+	    // Export for Narwhal or rhyno -require.
 	    else {
 	      freeExports._ = _;
 	    }
 	  }
 	  else {
-	    // Export for a browser or Rhino.
+	    // Export for a browser or rhyno.
 	    root._ = _;
 	  }
 	}.call(this));

@@ -19,7 +19,7 @@ class AccountController extends ControllerBase
   public function IndexAction()
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
-    $user = Users::findFirst($this->session->get($this->rhino_token));
+    $user = Users::findFirst($this->session->get($this->rhyno_token));
     $form = new Form;
 
     $element['currency'] = new Select( "currency" , Currencies::find(["order"=>"code asc"]) ,[
@@ -95,7 +95,7 @@ class AccountController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $id = $this->session->get($this->rhino_token);
+    $id = $this->session->get($this->rhyno_token);
     $m = Team::findFirstByUid($id);
     $c = Clients::findFirstByUid($id);
     $u = Users::findFirst($id);

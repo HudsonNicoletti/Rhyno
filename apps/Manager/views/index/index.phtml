@@ -12,7 +12,7 @@
 
 					<div class="panel-footer valign-wrapper">
 						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $project['open']; ?></div>
+							<div class="value"><?php echo $project['pending']; ?></div>
 							<div class="description">In Process</div>
 						</div>
 						<div class="col s4 valign center-align bordered">
@@ -37,16 +37,16 @@
 
 					<div class="panel-footer valign-wrapper">
 						<div class="col s4 valign center-align bordered">
-							<div class="value">37</div>
-							<div class="description">Open</div>
+							<div class="value"><?php echo $tasks['collaborating']; ?></div>
+							<div class="description">Collaborating</div>
 						</div>
 						<div class="col s4 valign center-align bordered">
-							<div class="value">30</div>
-							<div class="description">Completed</div>
+							<div class="value"><?php echo $tasks['pending']; ?></div>
+							<div class="description">Pending</div>
 						</div>
 						<div class="col s4 valign center-align">
-							<div class="value">67</div>
-							<div class="description">Total</div>
+							<div class="value"><?php echo $tasks['completed']; ?></div>
+							<div class="description">Completed</div>
 						</div>
 					</div>
 				</div>

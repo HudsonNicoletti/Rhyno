@@ -13,10 +13,10 @@ use Phalcon\Mvc\Controller;
 
 class ControllerBase extends Controller
 {
-  protected $rhino_token;
-  protected $rhino_id;
-  protected $rhino_date;
-  protected $rhino_datetime;
+  protected $rhyno_token;
+  protected $rhyno_id;
+  protected $rhyno_date;
+  protected $rhyno_datetime;
   protected $flags = [
     "status"    =>  true,
     "toast"     =>  "default",
@@ -49,18 +49,18 @@ class ControllerBase extends Controller
          ->addJs('assets/manager/js/main.js');
 
     #    SETS SESSION TOKENS GLOBALY ACCESSABLE
-    $this->rhino_token = $this->configuration->app->token;
-    $this->rhino_id    = $this->session->get($this->rhino_token);
-    $this->rhino_date  = $this->configuration->app->date_format;
-    $this->rhino_datetime  = $this->configuration->app->datetime_format;
+    $this->rhyno_token = $this->configuration->app->token;
+    $this->rhyno_id    = $this->session->get($this->rhyno_token);
+    $this->rhyno_date  = $this->configuration->app->date_format;
+    $this->rhyno_datetime  = $this->configuration->app->datetime_format;
 
-    if($this->session->has($this->rhino_token))
+    if($this->session->has($this->rhyno_token))
     {
       if($this->router->getControllerName() == 'login'):
         return $this->response->redirect("/index");
       endif;
 
-      $id   = $this->session->get($this->rhino_token);
+      $id   = $this->session->get($this->rhyno_token);
       $user = Users::findFirst($id);
       $info = ( $user->permission == $this->permissions->client ? Clients::findFirstByUid($id) : Team::findFirstByUid($id) );
       $cont = $this->dispatcher->getControllerName();
@@ -153,7 +153,7 @@ class ControllerBase extends Controller
   protected function logManager($action,$desc,$project = null)
   {
     $log = new Logs;
-      $log->user        = $this->session->get($this->rhino_token);
+      $log->user        = $this->session->get($this->rhyno_token);
       $log->project     = $project;
       $log->action      = $action;
       $log->date        = (new \DateTime())->format("Y-m-d H:i:s");

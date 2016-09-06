@@ -267,7 +267,7 @@ class LoginController extends ControllerBase
         {
           if(password_verify( $password , $user->password ) == true)
           {
-              $this->session->set($this->rhino_token, $user->_);
+              $this->session->set($this->rhyno_token, $user->_);
 
               $this->flags['toast']     = "success";
               $this->flags['title']     = "Wellcome !";

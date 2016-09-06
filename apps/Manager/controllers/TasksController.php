@@ -26,7 +26,7 @@ class TasksController extends ControllerBase
   public function IndexAction()
   {
     $id = $this->dispatcher->getParam("project","int");
-    $team = Team::findFirstByUid($this->session->get($this->rhino_token));
+    $team = Team::findFirstByUid($this->session->get($this->rhyno_token));
 
     $tasks = TaskCollaborators::query()
     ->columns([
@@ -141,7 +141,7 @@ class TasksController extends ControllerBase
     ])
     ->execute();
 
-    $me = Team::findFirstByUid($this->session->get($this->rhino_token))->_;
+    $me = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
 
     $element['security'] = new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
@@ -273,7 +273,7 @@ class TasksController extends ControllerBase
         $task->status = 3;
         $task->save();
       elseif($method == "job"):
-        $member = Team::findFirstByUid($this->session->get($this->rhino_token))->_;
+        $member = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
         $tskc = TaskCollaborators::findFirst(["task = '{$id}' AND member = '{$member}'"]);
         switch ($tskc->status)
         {
@@ -322,7 +322,7 @@ class TasksController extends ControllerBase
 
     if($this->flags['status']):
       $id      = $this->dispatcher->getParam("task","int");
-      $member  = Team::findFirstByUid($this->session->get($this->rhino_token))->_;
+      $member  = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
       $message = $this->request->getPost("text","string");
 
       $response = new TaskResponses;

@@ -77,7 +77,7 @@ class ProjectFilesController extends ControllerBase
     if($this->flags['status']):
 
       $id = $this->dispatcher->getParam("project","int");
-      $user  = $this->session->get($this->rhino_token);
+      $user  = $this->session->get($this->rhyno_token);
       $title = $this->request->getPost("title","string");
 
       foreach($this->request->getUploadedFiles() as $file):
@@ -135,7 +135,7 @@ class ProjectFilesController extends ControllerBase
     if($this->flags['status']):
 
       $id = $this->dispatcher->getParam("file","int");
-      $user  = $this->session->get($this->rhino_token);
+      $user  = $this->session->get($this->rhyno_token);
 
       $file = ProjectFiles::findFirst($id);
       $file->delete();

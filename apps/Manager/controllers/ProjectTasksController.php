@@ -372,7 +372,7 @@ class ProjectTasksController extends ControllerBase
 
         $element['title']       ->setAttribute("active",true)->setAttribute("value",$task->title);
         $element['description'] ->setAttribute("active",true)->setAttribute("value",$task->description);
-        $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($task->deadline))->format($this->rhino_date));
+        $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($task->deadline))->format($this->rhyno_date));
         $element['manager']     ->setAttribute("active",false)->setAttribute("value", $task->assigned);
         foreach(TaskCollaborators::findByTask($tid) as $tc)
         {
@@ -417,8 +417,8 @@ class ProjectTasksController extends ControllerBase
             ],
             "contents"  => [
               ["content" => $task->title],
-              ["content" => (new \DateTime($task->created))->format($this->rhino_date)],
-              ["content" => (new \DateTime($task->deadline))->format($this->rhino_date)],
+              ["content" => (new \DateTime($task->created))->format($this->rhyno_date)],
+              ["content" => (new \DateTime($task->deadline))->format($this->rhyno_date)],
               ["content" => $status],
             ]
           ],
