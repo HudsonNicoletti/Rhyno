@@ -18,7 +18,7 @@
     </div>
 
     <div class="row">
-      <div class="col s12 m12 ">
+      <div class="col s12 m6 ">
         <ul class="collection with-header z-depth-1">
         	<li class="collection-header">
             <h5>Invoice #<?php echo $invoice->unique; ?>
@@ -48,19 +48,13 @@
         	  <strong>Due:</strong>
             <span class="pull-right"><?php echo (new DateTime($invoice->due))->format($date_format); ?></span>
         	</li>
-        	<li class="collection-item">
-        	  <strong>Status:</strong>
-            <?php
-              switch($invoice->status)
-              {
-                case 1 : echo "<span class='amber-text text-darken-2 pull-right'> Pending </span>"; break;
-                case 2 : echo "<span class='green-text text-darken-2 pull-right'> Partially Paid </span>"; break;
-                case 3 : echo "<span class='green-text text-darken-2 pull-right'> Paid </span>"; break;
-                case 4 : echo "<span class='red-text   text-darken-2 pull-right'> Overdue </span>"; break;
-                case 5 : echo "<span class='red-text   text-darken-2 pull-right'> Canceled </span>"; break;
-              }
-            ?>
-        	</li>
+        </ul>
+      </div>
+      <div class="col s12 m6 ">
+        <ul class="collection with-header z-depth-1">
+        	<li class="collection-header">
+            <h5>Overview</h5>
+          </li>
         	<li class="collection-item">
         	  <strong class='blue-text text-darken-2'>Total Value:</strong>
             <span class="pull-right">$<?php echo number_format(($invoice->total/100),2,',','.'); ?></span>
@@ -113,10 +107,10 @@
                         <td>$<?php echo number_format(( ($item->price * $item->amount ) / 100),2,',','.'); ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/invoices/modify/<?php echo $item->_;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/invoices/item/modify/<?php echo $item->_;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/invoices/remove/<?php echo $item->_;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/invoices/item/remove/<?php echo $item->_;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>
