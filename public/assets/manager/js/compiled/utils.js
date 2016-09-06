@@ -27,4 +27,4 @@
           e = c(t.data("target"));t.is(":checked") ? e.prop("checked", !0) : e.prop("checked", !1);
     });
   });
-}(jQuery);console.clear();
+}(jQuery);

@@ -1,6 +1,7 @@
 (function ($) {
 
-  $("body").delegate("form[role='AjaxForm']", "submit", function () {
+  $("body")
+  .delegate("form[role='AjaxForm']", "submit", function () {
 
     var $this = $(this),
         action = $this.attr("action"),
@@ -53,7 +54,8 @@
     return false;
   }).delegate(".input-field label", "click", function (e) {
     $(this).parent().find("input:checkbox").click();
-  }).delegate("select[checkbox]", "change", function (e) {
+  })
+  .delegate("select[checkbox]", "change", function (e) {
     let checkbox = $(this).attr("checkbox"),
         chs = $("input:checkbox[name='" + checkbox + "']");
     $.ajax({
@@ -69,7 +71,8 @@
     });
   }).delegate("[data-href]", "click", function (e) {
     document.location = $(this).data("href");
-  }).delegate("[data-download]", "click", function (e) {
+  })
+  .delegate("[data-download]", "click", function (e) {
     $.ajax({
       url: "/request/file/" + $(this).data("download"),
       type: "GET",
@@ -113,6 +116,7 @@
             $('select').material_select(); // fixing select
             $('#dynamic-modal').openModal();
             datepikr();
+            maskup();
           }
         });
         return false;
@@ -130,12 +134,27 @@
     datepikr();
   }
 
+  if($("[data-mask]").length)
+  {
+    maskup();
+  }
+
   function datepikr(){
     $('.datepicker').pickadate({
     	selectMonths: true,
     	selectYears: 15,
       format: 'mm/dd/yyyy'
     });
+  }
+
+  function maskup()
+  {
+    let $this    = $("[data-mask]"),
+        mask     = $this.data("mask"),
+        reverse  = $this.data("mask-reverse")
+    $this.mask(mask,{
+      "reverse" : reverse
+    })
   }
 
 })(jQuery);

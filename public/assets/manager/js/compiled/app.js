@@ -113,6 +113,7 @@
             $('select').material_select(); // fixing select
             $('#dynamic-modal').openModal();
             datepikr();
+            maskup();
           }
         });
         return false;
@@ -128,11 +129,24 @@
     datepikr();
   }
 
+  if ($("[data-mask]").length) {
+    maskup();
+  }
+
   function datepikr() {
     $('.datepicker').pickadate({
       selectMonths: true,
       selectYears: 15,
       format: 'mm/dd/yyyy'
+    });
+  }
+
+  function maskup() {
+    let $this = $("[data-mask]"),
+        mask = $this.data("mask"),
+        reverse = $this.data("mask-reverse");
+    $this.mask(mask, {
+      "reverse": reverse
     });
   }
 })(jQuery);
