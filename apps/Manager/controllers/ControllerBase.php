@@ -7,7 +7,10 @@ use Mustache_Engine as Mustache;
 use Manager\Models\Logs     as Logs,
     Manager\Models\Team     as Team,
     Manager\Models\Users    as Users,
-    Manager\Models\Clients  as Clients;
+    Manager\Models\Clients  as Clients,
+    Manager\Models\ProjectInvoices as ProjectInvoices,
+    Manager\Models\InvoicePayments as InvoicePayments,
+    Manager\Models\InvoiceItems as InvoiceItems;
 
 use Phalcon\Mvc\Controller;
 
@@ -159,5 +162,46 @@ class ControllerBase extends Controller
       $log->date        = (new \DateTime())->format("Y-m-d H:i:s");
       $log->description = $desc;
     return ($log->save() ? true : false);
+  }
+
+  protected function VerifyInvoices($status = 1)
+  {
+    // Pending
+    // Partially Paid
+    // Paid
+    // Overdue
+    // Canceled
+    #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
+    $invoices = ProjectInvoices::query()
+    ->columns([
+      'Manager\Models\ProjectInvoices._',
+      'Manager\Models\ProjectInvoices.status',
+      'Manager\Models\ProjectInvoices.issue',
+      'Manager\Models\ProjectInvoices.due',
+      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+      "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+    ])
+    ->where("status != :canceled: AND status != :paid: ")
+    ->bind([
+      "canceled" => 5,
+      "paid"     => 3,
+    ])
+    ->execute();
+
+    $today = new \DateTime();
+
+    foreach($invoices as $i)
+    {
+      $due = new \DateTime($i->due);
+      ($i->paid == null) ? $status = 1 : $status = $status;
+      ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
+      ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
+      ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
+
+      $inv = ProjectInvoices::findFirst($i->_);
+      $inv->status = $status;
+      $inv->save();
+    }
+
   }
 }
