@@ -12,6 +12,7 @@ use Manager\Models\Logs            as Logs,
 use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,
+    Phalcon\Forms\Element\Check,
     Phalcon\Forms\Element\Text,
     Phalcon\Forms\Element\Textarea,
     Phalcon\Forms\Element\Password,
@@ -35,6 +36,7 @@ class ProjectInvoicesController extends ControllerBase
       "Manager\Models\ProjectInvoices.status",
       "Manager\Models\ProjectInvoices.issue",
       "Manager\Models\ProjectInvoices.due",
+      "Manager\Models\ProjectInvoices.recurring",
       "(SELECT SUM(Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as items",
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value",
     ])
@@ -64,6 +66,7 @@ class ProjectInvoicesController extends ControllerBase
       'Manager\Models\ProjectInvoices.status',
       'Manager\Models\ProjectInvoices.issue',
       'Manager\Models\ProjectInvoices.due',
+      'Manager\Models\ProjectInvoices.recurring',
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
       "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
@@ -122,6 +125,7 @@ class ProjectInvoicesController extends ControllerBase
         $inv->title   = $title;
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $inv->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
       $inv->save();
 
       $act = new ProjectActivities;
@@ -181,6 +185,7 @@ class ProjectInvoicesController extends ControllerBase
         $inv->title   = $this->request->getPost("title","string");
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $inv->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
       $inv->save();
 
       $this->flags['toast']      = "success";
@@ -283,6 +288,10 @@ class ProjectInvoicesController extends ControllerBase
           'label' => "Due Date",
           'class' => "datepicker",
         ]);
+        $element['recurring'] = new Check( "recurring" ,[
+          'label'  => "Recurrent Invoice?",
+          'switch' => true,
+        ]);
       endif;
 
       $element['security'] = new Hidden( "security" ,[
@@ -296,11 +305,6 @@ class ProjectInvoicesController extends ControllerBase
         $modal_action = "/project/invoices/new/{$pro}";
         $modal_header = "Create a Invoice!";
 
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
-
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
@@ -310,11 +314,7 @@ class ProjectInvoicesController extends ControllerBase
         $element['title']->setAttribute("active",true)->setAttribute("value",$invoice->title);
         $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->issue))->format($this->rhyno_date));
         $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->due))->format($this->rhyno_date));
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
+        ($invoice->recurring == 0) ?: $element['recurring']->setAttribute("checked",true);
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
@@ -326,13 +326,13 @@ class ProjectInvoicesController extends ControllerBase
           "content"  => "Are you sure? The selected invoice will me permanently removed from the server along with it's items."
         ];
 
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
-
       endif;
 
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {

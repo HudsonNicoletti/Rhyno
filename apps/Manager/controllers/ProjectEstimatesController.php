@@ -1,0 +1,364 @@
+<?php
+
+namespace Manager\Controllers;
+
+use Manager\Models\Projects           as Projects,
+    Manager\Models\ProjectActivities  as ProjectActivities,
+    Manager\Models\ProjectEstimates   as ProjectEstimates,
+    Manager\Models\EstimateItems      as EstimateItems,
+    Manager\Models\EstimateRequests   as EstimateRequests;
+
+use Mustache_Engine as Mustache;
+
+use Phalcon\Forms\Form,
+    Phalcon\Forms\Element\Text,
+    Phalcon\Forms\Element\Check,
+    Phalcon\Forms\Element\Textarea,
+    Phalcon\Forms\Element\Password,
+    Phalcon\Forms\Element\Select,
+    Phalcon\Forms\Element\File,
+    Phalcon\Forms\Element\Hidden;
+
+class ProjectEstimatesController extends ControllerBase
+{
+  public function IndexAction()
+  {
+    $id = $this->dispatcher->getParam("project","int");
+
+    $project   = Projects::findFirst($id);
+    $estimates = ProjectEstimates::query()
+    ->columns([
+      "Manager\Models\ProjectEstimates._",
+      "Manager\Models\ProjectEstimates.title",
+      "Manager\Models\ProjectEstimates.unique",
+      "Manager\Models\ProjectEstimates.status",
+      "Manager\Models\ProjectEstimates.issue",
+      "Manager\Models\ProjectEstimates.due",
+      "Manager\Models\ProjectEstimates.recurring",
+      "(SELECT SUM(Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as items",
+      "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as value",
+    ])
+    ->where("Manager\Models\ProjectEstimates.project = :project:")
+    ->bind([
+      "project" => $id
+    ])
+    ->orderBy("Manager\Models\ProjectEstimates.due ASC")
+    ->execute();
+
+    $this->view->project   = $project;
+    $this->view->estimates = $estimates;
+    $this->view->pick("projects/estimates");
+  }
+
+  public function OverviewAction()
+  {
+    $id = $this->dispatcher->getParam("estimate","int");
+    $estimate = ProjectEstimates::query()
+    ->columns([
+      "Manager\Models\ProjectEstimates._",
+      "Manager\Models\ProjectEstimates.title",
+      "Manager\Models\ProjectEstimates.unique",
+      "Manager\Models\ProjectEstimates.status",
+      "Manager\Models\ProjectEstimates.issue",
+      "Manager\Models\ProjectEstimates.due",
+      "Manager\Models\ProjectEstimates.recurring",
+      "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as total",
+    ])
+    ->where("Manager\Models\ProjectEstimates._ = :estimate:")
+    ->bind([
+      "estimate" => $id
+    ])
+    ->execute();
+
+    $project = Projects::findFirst($estimate[0]->project);
+    $items = EstimateItems::findByEstimate($id);
+
+    $this->view->project = $project;
+    $this->view->estimate = $estimate[0];
+    $this->view->items   = $items;
+
+    $this->view->pick("projects/estimate-overview");
+  }
+
+  public function NewAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
+    elseif(!$this->dispatcher->getParam("project","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No project was assigned.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $pro = $this->dispatcher->getParam("project","int");
+      $user  = $this->session->get($this->rhyno_token);
+      $title = $this->request->getPost("title","string");
+
+      $est = new ProjectEstimates;
+        $est->unique  = $this->uniqueCode("EST");
+        $est->project = $pro;
+        $est->status  = 1;
+        $est->title   = $title;
+        $est->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+        $est->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
+      $est->save();
+
+      $act = new ProjectActivities;
+        $act->project = $pro;
+        $act->text    = "Created a new estimate, '{$title}' to the project.";
+        $act->user    = $user;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project estimate successfully created!";
+      $this->flags['redirect']   = "/project/estimates/{$pro}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function UpdateAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
+    elseif(!$this->dispatcher->getParam("estimate","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No invoice was assigned.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $id = $this->dispatcher->getParam("estimate","int");
+
+      $est = ProjectEstimates::findFirst($id);
+        $est->status  = 1;
+        $est->title   = $this->request->getPost("title","string");
+        $est->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+        $est->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
+      $est->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project estimate successfully updated!";
+      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function DeleteAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->dispatcher->getParam("estimate","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No Estimate Assigned";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $id = $this->dispatcher->getParam("estimate","int");
+      $est = ProjectEstimates::findFirst($id);
+      $est->delete();
+      # DELETE INVOICE ITEMS
+      EstimateItems::findByEstimate($id)->delete();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project estimate successfully removed!";
+      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function ModalAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isGet()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+    endif;
+
+    if($this->flags['status']):
+
+      $form = new Form();
+      $inputs = [];
+      $pro = $this->dispatcher->getParam("project","int");
+      $est = $this->dispatcher->getParam("estimate","int");
+      $method = $this->dispatcher->getParam("method","string");
+
+      if($est)
+      {
+        $estimate = ProjectEstimates::findFirst($est);
+      }
+
+      if($method == "remove"):
+
+      else:
+        # CREATING ELEMENTS
+        $element['title'] = new Text( "title" ,[
+          'label' => "Estimate Title",
+        ]);
+        $element['issue'] = new Text( "issue" ,[
+          'label' => "Issue Date",
+          'class' => "datepicker",
+        ]);
+        $element['due'] = new Text( "due" ,[
+          'label' => "Due Date",
+          'class' => "datepicker",
+        ]);
+        $element['recurring'] = new Check( "recurring" ,[
+          'label'  => "Recurrent Invoice?",
+          'switch' => true,
+        ]);
+      endif;
+
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
+
+      # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
+      if( $method == "create" ):
+        $modal_form   = true;
+        $modal_action = "/project/estimates/new/{$pro}";
+        $modal_header = "Create a Estimate!";
+
+      # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($method == "modify"):
+        $modal_form   = true;
+        $modal_action = "/project/estimates/update/{$est}";
+        $modal_header = "Update Project estimate!";
+
+        $element['title']->setAttribute("active",true)->setAttribute("value",$estimate->title);
+        $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($estimate->issue))->format($this->rhyno_date));
+        $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($estimate->due))->format($this->rhyno_date));
+        ($estimate->recurring == 0) ?: $element['recurring']->setAttribute("checked",true);
+
+      # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($method == "remove"):
+        $modal_form   = true;
+        $modal_action = "/project/estimates/delete/{$est}";
+        $modal_header = "Remove Project invoice!";
+
+        $modal_card = [
+          "content"  => "Are you sure? The selected estimate will me permanently removed from the server along with it's items."
+        ];
+
+      endif;
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
+      foreach($form as $f)
+      {
+        array_push($inputs,[
+          "label"  => $f->getAttribute("label"),
+          "input"  => $f->render($f->getName()),
+          "file"   => $f->getAttribute("file"),
+          "active" => $f->getAttribute("active"),
+          "switch" => $f->getAttribute("switch"),
+          "cl"     => $f->getAttribute("cl")
+        ]);
+      }
+
+      # RENDER
+      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+        "form"    => $modal_form,
+        "header"  => $modal_header,
+        "action"  => $modal_action,
+        "card"    => $modal_card,
+        "info"    => $modal_info,
+        "bottom"  => $modal_bottom,
+        "inputs"  => $inputs
+      ]);
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "status"    =>  $this->flags['status'],
+      "data"      =>  $body
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+}
