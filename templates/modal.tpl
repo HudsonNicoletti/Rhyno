@@ -20,14 +20,25 @@
     <div class="row">
     {{#inputs}}
       {{^file}}
+      {{#switch}}
+      <span>{{{label}}}</span><br><br>
+      <div class="switch">
+        <label>
+          No
+          {{{input}}}
+          <span class="lever"></span>
+          Yes
+        </label>
+      </div>
+      {{/switch}}
+      {{^switch}}
       <div class="input-field col s12 {{cl}}">
         {{{input}}}
         <label {{#active}}class="active"{{/active}} >{{{label}}}</label>
       </div>
+      {{/switch}}
       {{/file}}
-      {{#break}}
-      <hr>
-      {{/break}}
+      {{#break}}<hr>{{/break}}
     {{/inputs}}
     </div>
     {{#inputs}}
