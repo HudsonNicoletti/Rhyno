@@ -52,6 +52,7 @@ class ProjectEstimatesController extends ControllerBase
 
   public function OverviewAction()
   {
+    $form = new Form;
     $id = $this->dispatcher->getParam("estimate","int");
     $estimate = ProjectEstimates::query()
     ->columns([
@@ -73,10 +74,15 @@ class ProjectEstimatesController extends ControllerBase
     $project = Projects::findFirst($estimate[0]->project);
     $items = EstimateItems::findByEstimate($id);
 
-    $this->view->project = $project;
-    $this->view->estimate = $estimate[0];
-    $this->view->items   = $items;
+    $form->add(new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]));
 
+    $this->view->project  = $project;
+    $this->view->estimate = $estimate[0];
+    $this->view->items    = $items;
+    $this->view->form     = $form;
     $this->view->pick("projects/estimate-overview");
   }
 
@@ -229,6 +235,59 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully removed!";
+      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function SendAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->dispatcher->getParam("estimate","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No estimate was assigned.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $est = $this->dispatcher->getParam("estimate","int");
+      $user  = $this->session->get($this->rhyno_token);
+
+      $est = ProjectEstimates::findFirst($est);
+        $est->status  = 2;
+      $est->save();
+
+      $act = new ProjectActivities;
+        $act->project = $pro;
+        $act->text    = "Estimate '#{$est->unique}' sent to client.";
+        $act->user    = $user;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project estimate successfully sent to client!";
       $this->flags['redirect']   = "/project/estimates/{$est->project}";
 
     endif;

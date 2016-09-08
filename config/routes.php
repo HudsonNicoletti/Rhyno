@@ -434,6 +434,11 @@ $router->add("/project/estimates/delete/{estimate:[0-9]+}", [
   'action'     => 'delete',
 ])->via(["POST"]);
 
+$router->add("/project/estimates/send/{estimate:[0-9]+}", [
+  'controller' => 'projectestimates',
+  'action'     => 'send',
+])->via(["POST"]);
+
 # END   - ProjectEstimatesController
 # START - ProjectEstimateItemsController
 
