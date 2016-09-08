@@ -70,7 +70,7 @@ class ControllerBase extends Controller
 
       # Define as TeamController
       $team = ["team","departments"];
-      $proj = ["projects","projectcategories","projectfiles","projectinvoices"];
+      $proj = ["projects","projectcategories","projectfiles","projectinvoices","projectestimates"];
       $sett = ["settings","settingsadministrators","settingspermissions","settingsnotifications","settingspayments","settingsemail","settingsserver"];
       $fina = ["finance","estimates","invoices"];
 

@@ -25,6 +25,7 @@ class ProjectInvoicesController extends ControllerBase
   public function IndexAction()
   {
     $this->VerifyInvoices();
+    $user = Users::findFirst($this->session->get($this->rhyno_token));
     $id = $this->dispatcher->getParam("project","int");
 
     $project  = Projects::findFirst($id);
@@ -47,9 +48,14 @@ class ProjectInvoicesController extends ControllerBase
     ->orderBy("Manager\Models\ProjectInvoices.due ASC")
     ->execute();
 
+    if($user->permission >= $this->permissions->team):
+      $this->view->pick("projects/invoices");
+    elseif($user->permission <= $this->permissions->client):
+      $this->view->pick("projects/client/invoices");
+    endif;
+
     $this->view->project  = $project;
     $this->view->invoices = $invoices;
-    $this->view->pick("projects/invoices");
   }
 
   public function OverviewAction()
@@ -84,7 +90,12 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->invoice = $invoice[0];
     $this->view->items   = $items;
 
-    $this->view->pick("projects/invoice-overview");
+    if($user->permission >= $this->permissions->team):
+      $this->view->pick("projects/invoice-overview");
+    elseif($user->permission <= $this->permissions->client):
+      $this->view->pick("projects/client/invoice-overview");
+    endif;
+
   }
 
   public function NewAction()

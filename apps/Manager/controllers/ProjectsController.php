@@ -2,7 +2,7 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs         as Logs,
+use Manager\Models\Users        as Users,
     Manager\Models\Team         as Team,
     Manager\Models\Tasks        as Tasks,
     Manager\Models\Clients      as Clients,
@@ -25,25 +25,60 @@ class ProjectsController extends ControllerBase
 {
     public function IndexAction()
     {
-      $projects = Projects::query()
-      ->columns([
-        'Manager\Models\Projects._',
-        'Manager\Models\Projects.title',
-        'Manager\Models\Projects.description',
-        'Manager\Models\Projects.deadline',
-        'Manager\Models\Projects.status',
-        'Manager\Models\Clients.name',
-        'Manager\Models\Clients.company',
-        'Manager\Models\Clients.image',
-        'Manager\Models\ProjectTypes.title as type',
-        "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
-      ])
-      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
-      ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
-      ->orderBy("deadline ASC")
-      ->execute();
+      $user = Users::findFirst($this->session->get($this->rhyno_token));
 
-      $this->view->projects = $projects;
+      # SELECT VIEW
+      if($user->permission >= $this->permissions->team):
+
+        $projects = Projects::query()
+        ->columns([
+          'Manager\Models\Projects._',
+          'Manager\Models\Projects.title',
+          'Manager\Models\Projects.description',
+          'Manager\Models\Projects.deadline',
+          'Manager\Models\Projects.status',
+          'Manager\Models\Clients.name',
+          'Manager\Models\Clients.company',
+          'Manager\Models\Clients.image',
+          'Manager\Models\ProjectTypes.title as type',
+          "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
+        ])
+        ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
+        ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
+        ->orderBy("deadline ASC")
+        ->execute();
+
+        $this->view->projects = $projects;
+        $this->view->pick("projects/index");
+
+      elseif($user->permission <= $this->permissions->client):
+
+        $projects = Projects::query()
+        ->columns([
+          'Manager\Models\Projects._',
+          'Manager\Models\Projects.title',
+          'Manager\Models\Projects.description',
+          'Manager\Models\Projects.deadline',
+          'Manager\Models\Projects.status',
+          'Manager\Models\Clients.name',
+          'Manager\Models\Clients.company',
+          'Manager\Models\Clients.image',
+          'Manager\Models\ProjectTypes.title as type',
+          "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
+        ])
+        ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
+        ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
+        ->where("Manager\Models\Clients.uid = :client:")
+        ->bind([
+          "client" => $user->_
+        ])
+        ->orderBy("deadline ASC")
+        ->execute();
+
+        $this->view->projects = $projects;
+        $this->view->pick("projects/client/index");
+
+      endif;
     }
 
     public function OverviewAction()
@@ -52,7 +87,10 @@ class ProjectsController extends ControllerBase
       ->addCss("assets/manager/css/timeline.css")
       ->addCss("assets/manager/css/progressbar.css")
       ->addCss("assets/manager/css/pages/profile.css");
+
+      $user = Users::findFirst($this->session->get($this->rhyno_token));
       $p = $this->dispatcher->getParam("project","int");
+      $form = new Form;
 
       # Project Query
       $project = Projects::query()
@@ -131,21 +169,21 @@ class ProjectsController extends ControllerBase
       }
       $progress = round(($done * 100) / $count);
 
-      $form = new Form();
-      $element['security'] = new Hidden( "security" ,[
+      $form->add(new Hidden( "security" ,[
         'name'  => $this->security->getTokenKey(),
         'value' => $this->security->getToken(),
-      ]);
-      foreach($element as $e)
-      {
-        $form->add($e);
-      }
+      ]));
 
-      $this->view->project = $project[0];
-      $this->view->assigned = $assigned;
+
+      if($user->permission <= $this->permissions->client):
+        $this->view->pick("projects/client/overview");
+      endif;
+
+      $this->view->project    = $project[0];
+      $this->view->assigned   = $assigned;
       $this->view->activities = $activities;
-      $this->view->progress = $progress;
-      $this->view->form = $form;
+      $this->view->progress   = $progress;
+      $this->view->form       = $form;
     }
 
     public function NotesAction()
