@@ -2,12 +2,12 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs            as Logs,
-    Manager\Models\Projects        as Projects,
-    Manager\Models\ProjectActivities as ProjectActivities,
-    Manager\Models\ProjectInvoices as ProjectInvoices,
-    Manager\Models\InvoicePayments as InvoicePayments,
-    Manager\Models\InvoiceItems as InvoiceItems;
+use Manager\Models\Users              as Users,
+    Manager\Models\Projects           as Projects,
+    Manager\Models\ProjectActivities  as ProjectActivities,
+    Manager\Models\ProjectInvoices    as ProjectInvoices,
+    Manager\Models\InvoicePayments    as InvoicePayments,
+    Manager\Models\InvoiceItems       as InvoiceItems;
 
 use Mustache_Engine as Mustache;
 
