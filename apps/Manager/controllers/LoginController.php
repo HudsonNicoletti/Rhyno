@@ -3,6 +3,8 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Users as Users,
+    Manager\Models\Team as Team,
+    Manager\Models\Clients as Clients,
     Manager\Models\RequestCodes as RequestCodes;
 
 use Mustache_Engine as Mustache;
@@ -244,10 +246,29 @@ class LoginController extends ControllerBase
     {
       $this->response->setContentType("application/json");
 
+      $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
+      $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
+      $user = ( $this->isEmail( $username ) == false ) ? Users::findFirstByUsername($username) : Users::findFirstByEmail($username);
+
       if(!$this->request->isPost()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
+
+      elseif($user->_ == NULL):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Sorry, you don't have access to the dashbord.";
+
+      elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->dev ))):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "You don't have permission to access this area!";
+
+      elseif(!password_verify( $password , $user->password )):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Sorry, the password is invalid. Please try again.";
 
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
@@ -255,37 +276,18 @@ class LoginController extends ControllerBase
         $this->flags['title']  = "Invalid CSRF Token.";
       endif;
 
-      if( $this->flags['status'] )
-      {
-        $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
-        $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
+      if($this->flags['status']):
+        $this->session->set($this->rhyno_token, $user->_);
 
-        ( $this->isEmail( $username ) == false ) ? $user = Users::findFirstByUsername($username) : $user = Users::findFirstByEmail($username);
+        $team   = Team::findFirstByUid($user->_);
+        $client = Clients::findFirstByUid($user->_);
 
-        #   check if user permission level is between team & dev values
-        if($user->_ != NULL && in_array( $user->permission , range( $this->permissions->client, $this->permissions->dev )) === true )
-        {
-          if(password_verify( $password , $user->password ) == true)
-          {
-              $this->session->set($this->rhyno_token, $user->_);
+        $name = ( $team->_ != null ? $team->name : $client->name );
 
-              $this->flags['toast']     = "success";
-              $this->flags['title']     = "Wellcome !";
-              $this->flags['redirect']  = "/";
-          }
-          else
-          {
-            $this->flags['toast']     = "error";
-            $this->flags['title']     = "Invalid password !";
-          }
-        }
-        else
-        {
-          $this->flags['toast']     = "error";
-          $this->flags['title']     = "You don't have permission to access this area!";
-        }
-      }
-
+        $this->flags['toast']     = "success";
+        $this->flags['title']     = "Wellcome, {$name} !";
+        $this->flags['redirect']  = "/";
+      endif;
       return $this->response->setJsonContent([
         "toast"     =>  $this->flags['toast'],
         "title"     =>  $this->flags['title'],
