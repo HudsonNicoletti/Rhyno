@@ -60,9 +60,6 @@ class ProjectsController extends ControllerBase
           'Manager\Models\Projects.description',
           'Manager\Models\Projects.deadline',
           'Manager\Models\Projects.status',
-          'Manager\Models\Clients.name',
-          'Manager\Models\Clients.company',
-          'Manager\Models\Clients.image',
           'Manager\Models\ProjectTypes.title as type',
           "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
         ])

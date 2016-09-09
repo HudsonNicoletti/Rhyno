@@ -27,7 +27,6 @@
                   <tr>
                     <th>Project</th>
                     <th>Project Type</th>
-                    <th>Client</th>
                     <th>Deadline</th>
                     <th>Status</th>
                     <th>Progress</th>
@@ -39,18 +38,6 @@
                     <tr data-searchable >
                         <td><?php echo $project->title; ?></td>
                         <td><?php echo $project->type; ?></td>
-                        <td>
-                          <div class="chip">
-                            <img src="/assets/manager/images/avatar/<?php echo $project->image ?: 'placeholder/'.substr($project->name,0,1).'.jpg'; ?>" alt="<?php echo $project->name; ?>">
-                            <?php echo $project->name; ?>
-
-                            <?php if($project->company): ?>
-                            <div class="chip">
-                              <?php echo $project->company; ?>
-                            </div>
-                            <?php endif; ?>
-                          </div>
-                        </td>
                         <td><?php echo (new DateTime($project->deadline))->format($date_format); ?></td>
                         <td>
                         <?php
