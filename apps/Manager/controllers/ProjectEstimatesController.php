@@ -45,9 +45,14 @@ class ProjectEstimatesController extends ControllerBase
     ->orderBy("Manager\Models\ProjectEstimates.due ASC")
     ->execute();
 
+    if($user->permission >= $this->permissions->team):
+      $this->view->pick("projects/estimates");
+    elseif($user->permission <= $this->permissions->client):
+      $this->view->pick("projects/client/estimates");
+    endif;
+
     $this->view->project   = $project;
     $this->view->estimates = $estimates;
-    $this->view->pick("projects/estimates");
   }
 
   public function OverviewAction()
@@ -79,11 +84,16 @@ class ProjectEstimatesController extends ControllerBase
       'value' => $this->security->getToken(),
     ]));
 
+    if($user->permission >= $this->permissions->team):
+      $this->view->pick("projects/estimate-overview");
+    elseif($user->permission <= $this->permissions->client):
+      $this->view->pick("projects/client/estimate-overview");
+    endif;
+
     $this->view->project  = $project;
     $this->view->estimate = $estimate[0];
     $this->view->items    = $items;
     $this->view->form     = $form;
-    $this->view->pick("projects/estimate-overview");
   }
 
   public function NewAction()
