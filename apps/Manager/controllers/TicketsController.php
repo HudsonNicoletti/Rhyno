@@ -16,23 +16,47 @@ class TicketsController extends ControllerBase
 {
   public function IndexAction()
   {
-    $tickets = Tickets::query()
-    ->columns([
-      'Manager\Models\Tickets._',
-      'Manager\Models\Tickets.unique',
-      'Manager\Models\Tickets.title',
-      'Manager\Models\Tickets.updated',
-      'Manager\Models\Tickets.status',
-      'Manager\Models\TicketCategories.category',
-      'Manager\Models\Clients.name',
-      'Manager\Models\Clients.image',
-      'Manager\Models\Clients.company',
-    ])
-    ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
-    ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\Tickets.uid')
-    ->execute();
+    $user = Users::findFirst($this->session->get($this->rhyno_token));
+    if($user->permission >= $this->permissions->team):
+      $tickets = Tickets::query()
+      ->columns([
+        'Manager\Models\Tickets._',
+        'Manager\Models\Tickets.unique',
+        'Manager\Models\Tickets.title',
+        'Manager\Models\Tickets.updated',
+        'Manager\Models\Tickets.status',
+        'Manager\Models\TicketCategories.category',
+        'Manager\Models\Clients.name',
+        'Manager\Models\Clients.image',
+        'Manager\Models\Clients.company',
+      ])
+      ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
+      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\Tickets.uid')
+      ->execute();
 
-    $this->view->tickets = $tickets;
+      $this->view->tickets = $tickets;
+      $this->view->pick("tickets/index");
+
+    elseif($user->permission <= $this->permissions->client):
+      $tickets = Tickets::query()
+      ->columns([
+        'Manager\Models\Tickets._',
+        'Manager\Models\Tickets.unique',
+        'Manager\Models\Tickets.title',
+        'Manager\Models\Tickets.updated',
+        'Manager\Models\Tickets.status',
+        'Manager\Models\TicketCategories.category',
+      ])
+      ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
+      ->where("Manager\Models\Tickets.uid = :client:")
+      ->bind([
+        "client" => $user->_
+      ])
+      ->execute();
+
+      $this->view->tickets = $tickets;
+      $this->view->pick("tickets/client/index");
+    endif;
   }
 
   public function OverviewAction()
@@ -42,9 +66,8 @@ class TicketsController extends ControllerBase
                  ->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
 
     $unique = $this->dispatcher->getParam("ticket","string");
-    $user = $this->session->get($this->rhyno_token);
+    $user = Users::findFirst($this->session->get($this->rhyno_token));
 
-    $form = new Form;
     $ticket = Tickets::query()
     ->columns([
       'Manager\Models\Tickets._',
@@ -92,18 +115,26 @@ class TicketsController extends ControllerBase
     ->bind([
       "ticket" => $ticket[0]->_
     ])
+    ->orderBy("Manager\Models\TicketResponses.date ASC")
     ->execute();
 
+    $form = new Form;
     $form->add(new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken(),
     ]));
 
-    $this->view->me = $user;
+
+    if($user->permission >= $this->permissions->team):
+      $this->view->pick("tickets/overview");
+    elseif($user->permission <= $this->permissions->client):
+      $this->view->pick("tickets/client/overview");
+    endif;
+
+    $this->view->me = $user->_;
     $this->view->form = $form;
     $this->view->ticket = $ticket[0];
     $this->view->responses = $responses;
-    $this->view->pick("tickets/overview");
   }
 
   public function SendAction()
