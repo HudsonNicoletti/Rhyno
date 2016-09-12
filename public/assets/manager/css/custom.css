@@ -52,6 +52,11 @@ figure.user i.status.manager{
   text-align: right;
 }
 
+.inline-block
+{
+  display: inline-block;
+}
+
 button.add-user
 {
   border: none;
