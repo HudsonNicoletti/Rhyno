@@ -3,12 +3,19 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Users            as Users,
+    Manager\Models\Clients          as Clients,
+    Manager\Models\Projects         as Projects,
     Manager\Models\Tickets          as Tickets,
     Manager\Models\TicketCategories as TicketCategories,
     Manager\Models\TicketResponses  as TicketResponses;
 
+use Mustache_Engine as Mustache;
+
 use Phalcon\Forms\Form,
+    Phalcon\Forms\Element\File,
     Phalcon\Forms\Element\Text,
+    Phalcon\Forms\Element\Select,
+    Phalcon\Forms\Element\Textarea,
     Phalcon\Forms\Element\Password,
     Phalcon\Forms\Element\Hidden;
 
@@ -170,6 +177,9 @@ class TicketsController extends ControllerBase
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
       $response->save();
 
+      $ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
+      $ticket->save();
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
       $this->flags['redirect']   = "/ticket/overview/{$ticket->unique}";
@@ -223,6 +233,7 @@ class TicketsController extends ControllerBase
           case 'progress': $ticket->status = 3; break;
           case 'close':    $ticket->status = 4; break;
         }
+        $ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
       $ticket->save();
 
       $this->flags['toast']      = "success";
@@ -236,6 +247,145 @@ class TicketsController extends ControllerBase
       "title"     =>  $this->flags['title'],
       "redirect"  =>  $this->flags['redirect'],
       "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function NewAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please type a ticket title.";
+
+    elseif(!$this->request->getPost("category","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a category.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $user = $this->session->get($this->rhyno_token);;
+
+      $ticket = new Tickets;
+        $ticket->unique   = $this->uniqueCode("SUP");
+        $ticket->uid      = $user;
+        $ticket->title    = $this->request->getPost("title","string");
+        $ticket->category = $this->request->getPost("category","int");
+        $ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
+        $ticket->created  = (new \DateTime())->format("Y-m-d H:i:s");
+        $ticket->status   = 1;
+      if($ticket->save() && $this->request->getPost("text","string"))
+      {
+        $response = new TicketResponses;
+          $response->ticket   = $ticket->_;
+          $response->uid      = $user;
+          $response->text     = $this->request->getPost("text","string");
+          $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
+        $response->save();
+      }
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Ticket successfully created!";
+      $this->flags['redirect']   = "/tickets";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function ModalAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isGet()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+    endif;
+
+    if($this->flags['status']):
+
+      $form = new Form();
+      $inputs = [];
+      $client = Clients::findFirstByUid($this->session->get($this->rhyno_token));
+      $method = $this->dispatcher->getParam("method","string");
+
+      $element['title'] = new Text("title",[
+        'label' => "Ticket Title"
+      ]);
+
+      $element['text'] = new Textarea("text",[
+        'class' => "materialize-textarea",
+        'label' => "Ticket Message"
+      ]);
+
+      $element['category'] = new Select("category",TicketCategories::find(["order"=>"category"]),[
+        'using' => ["_","category"],
+        'label' => "Category"
+      ]);
+
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
+
+      # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
+      if( $method == "create" ):
+        $modal_form   = true;
+        $modal_action = "/tickets/new";
+        $modal_header = "Create new Ticket!";
+      endif;
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
+      foreach($form as $f)
+      {
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
+      }
+
+      # RENDER
+      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+        "form"    => $modal_form,
+        "header"  => $modal_header,
+        "action"  => $modal_action,
+        "card"    => $modal_card,
+        "info"    => $modal_info,
+        "bottom"  => $modal_bottom,
+        "inputs"  => $inputs
+      ]);
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "status"    =>  $this->flags['status'],
+      "data"      =>  $body
     ]);
 
     $this->response->send();

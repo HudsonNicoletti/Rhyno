@@ -81,10 +81,19 @@ $router->add("/task/send/{task:[0-9]+}", [
 ])->via(["POST"]);
 # END   - TasksController
 # START - MyTicketsController
+$router->add("/tickets/create", [
+  'controller' => 'tickets',
+  'action'     => 'modal',
+  'method'     => 'create'
+]);
 $router->add("/ticket/overview/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'overview',
 ]);
+$router->add("/ticket/new", [
+  'controller' => 'tickets',
+  'action'     => 'new',
+])->via(["POST"]);
 $router->add("/ticket/send/{ticket:[0-9]+}", [
   'controller' => 'tickets',
   'action'     => 'send',
