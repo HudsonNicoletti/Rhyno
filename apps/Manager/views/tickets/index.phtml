@@ -1,74 +1,81 @@
-<div class="warper container-fluid">
+<div class="main-content no-gutter">
+  <section id="tickets">
 
-  <div class="page-header">
-    <h1>Chamados</h1>
-  </div>
-
-  <div class="row">
-    <div class="col-md-12">
-      <div class="alert hidden" role="alert">
-        <h4 id="title"></h4>
-        <p id="desc"></p>
-      </div>
-    </div>
-  </div>
-  <hr class="dotted">
-  <div class="row">
-    <div class="col-md-12">
-      <div class="panel panel-default table-responsive">
-        <div class="panel-heading">
+    <div class="row">
+      <div class="col s12">
+        <div class="panel panel-bordered z-depth-1">
           <div class="row">
-            <div class="col-md-9">
-              <input type="text" name="search" class="form-control form-control-circle" placeholder="Filtro" data-search >
-            </div>
-            <div class="col-md-3">
-              <div class="btn-group btn-group-justified">
-                <a role="button" class="btn btn-default" data-filter="1" >Abertos</a>
-                <a role="button" class="btn btn-default" data-filter="2" >Concluídos</a>
-                <!-- <a role="button" class="btn btn-warning" data-filter="3" >Cancelados</a> -->
-              </div>
+            <br>
+            <div class="input-field col s12">
+    					<i class="fa fa-search prefix"></i>
+    					<input id="icon_prefix" type="text" class="validate">
+    					<label for="icon_prefix" class="">Filter Results</label>
+    				</div>
+
+            <div class="col s12">
+              <table class="responsive-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Category</th>
+                    <th>Title</th>
+                    <th>Client</th>
+                    <th>Status</th>
+                    <th>Last Interaction</th>
+                    <th><i class="fa fa-cogs"></i></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach($tickets as $ticket): ?>
+                    <tr data-searchable >
+                        <td>#<?php echo $ticket->unique; ?></td>
+                        <td><?php echo $ticket->category; ?></td>
+                        <td><?php echo $ticket->title; ?></td>
+                        <td>
+                          <div class="chip">
+                            <img src="/assets/manager/images/avatar/<?php echo $ticket->image ?: 'placeholder/'.substr($ticket->name,0,1).'.jpg'; ?>" alt="<?php echo $ticket->name; ?>">
+                            <?php echo $ticket->name; ?>
+
+                            <?php if($ticket->company): ?>
+                            <div class="chip">
+                              <?php echo $ticket->company; ?>
+                            </div>
+                            <?php endif;?>
+                          </div>
+                        </td>
+                        <td>
+                        <?php
+                        switch ($ticket->status)
+                        {
+                          case 1 : echo "Open"; break;
+                          case 2 : echo "Reopened"; break;
+                          case 3 : echo "In Progress"; break;
+                          case 4 : echo "Closed"; break;
+                        }
+                        ?>
+                        </td>
+                        <td>
+                          <?php echo (new DateTime($ticket->updated))->format($date_format); ?>
+                        </td>
+                        <td class="left">
+                          <div class="btn-group">
+                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/ticket/overview/<?php echo $ticket->unique ;?>">
+                              <i class="material-icons">visibility</i>
+                            </button>
+                          </div>
+                        </td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+
             </div>
           </div>
         </div>
-        <table class="table table-striped no-margn">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Título</th>
-                <th>Cliente</th>
-                <th>Categoria</th>
-                <th>Ultima Atividade</th>
-                <th>Status</th>
-                <th><i class="fa fa-cogs"></i></th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach($tickets as $ticket): ?>
-                <tr data-searchable data-filter-index="<?php echo $ticket->status; ?>" >
-                  <td><?php echo $ticket->_; ?></td>
-                  <td><?php echo $ticket->title; ?></td>
-                  <td>
-                    <?php echo "{$ticket->firstname} {$ticket->lastname}"; if($ticket->fantasy): ?>
-                      <br><span class="label label-primary bigger-text"><?php echo $ticket->fantasy ;?></span>
-                    <?php endif; ?>
-                  </td>
-                  <td><?php echo $ticket->category; ?></td>
-                  <td><?php echo (new \DateTime($ticket->updated))->format("d-m-Y \a\s H:i:s"); ?></td>
-                  <?php ($ticket->status == 1 ? $f = ["danger","Aberto"] : $f = ["primary","Concluído"]); ?>
-                  <td><span class="label label-<?php echo $f[0]; ?>"><?php echo $f[1]; ?></span></td>
-                  <td>
-                    <a href="/tickets/view/<?php echo $ticket->_; ?>">
-                      <button type="button" class="btn btn-sm btn-primary">
-                        <span class="fa fa-external-link"></span>
-                      </button>
-                    </a>
-                  </td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
       </div>
     </div>
-  </div>
 
+  </section>
 </div>
+
+<div id="modal-results"></div>

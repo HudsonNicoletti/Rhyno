@@ -2,10 +2,10 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs as Logs,
-    Manager\Models\Tickets as Tickets,
+use Manager\Models\Users            as Users,
+    Manager\Models\Tickets          as Tickets,
     Manager\Models\TicketCategories as TicketCategories,
-    Manager\Models\TicketsResponse as TicketsResponse;
+    Manager\Models\TicketResponses  as TicketResponses;
 
 use Phalcon\Forms\Form,
     Phalcon\Forms\Element\Text,
@@ -15,193 +15,199 @@ use Phalcon\Forms\Form,
 class TicketsController extends ControllerBase
 {
   public function IndexAction()
-    {
+  {
+    $tickets = Tickets::query()
+    ->columns([
+      'Manager\Models\Tickets._',
+      'Manager\Models\Tickets.unique',
+      'Manager\Models\Tickets.title',
+      'Manager\Models\Tickets.updated',
+      'Manager\Models\Tickets.status',
+      'Manager\Models\TicketCategories.category',
+      'Manager\Models\Clients.name',
+      'Manager\Models\Clients.image',
+      'Manager\Models\Clients.company',
+    ])
+    ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
+    ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\Tickets.uid')
+    ->execute();
 
-      $tickets = Tickets::query()
-      ->columns([
-        'Manager\Models\Tickets._',
-        'Manager\Models\Tickets.title',
-        'Manager\Models\Tickets.updated',
-        'Manager\Models\Tickets.status',
-        'Manager\Models\TicketCategories.category',
-        'Manager\Models\Clients.firstname',
-        'Manager\Models\Clients.lastname',
-        'Manager\Models\Companies.fantasy',
-      ])
-      ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
-      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.user = Manager\Models\Tickets.user')
-      ->leftJoin('Manager\Models\Companies', 'Manager\Models\Companies.client = Manager\Models\Clients._')
-      ->execute();
+    $this->view->tickets = $tickets;
+  }
 
-      $this->view->tickets = $tickets;
-    }
+  public function OverviewAction()
+  {
+    $this->assets->addCss("assets/manager/css/pages/profile.css")
+                 ->addCss("assets/manager/css/pages/dashboard.css")
+                 ->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
 
-    public function ViewAction()
-    {
+    $unique = $this->dispatcher->getParam("ticket","string");
+    $user = $this->session->get($this->rhyno_token);
 
-      $this->assets
-      ->addCss("assets/manager/css/app/email.css")
-      ->addJs("assets/manager/js/plugins/bootstrap-validator/bootstrapValidator.min.js")
-      ->addJs("assets/manager/js/plugins/bootstrap-validator/bootstrapValidator-conf.js");
+    $form = new Form;
+    $ticket = Tickets::query()
+    ->columns([
+      'Manager\Models\Tickets._',
+      'Manager\Models\Tickets.unique',
+      'Manager\Models\Tickets.title',
+      'Manager\Models\Tickets.updated',
+      'Manager\Models\Tickets.created',
+      'Manager\Models\Tickets.status',
+      'Manager\Models\TicketCategories.category',
+      'Manager\Models\Clients.name',
+      'Manager\Models\Clients.image',
+      'Manager\Models\Clients.company',
+      'Manager\Models\Clients.role',
+      'Manager\Models\Clients.domain',
+      'Manager\Models\Clients.phone',
+      'Manager\Models\Clients.vat',
+      'Manager\Models\Clients.address',
+      'Manager\Models\Clients.zip',
+      'Manager\Models\Clients.city',
+      'Manager\Models\Clients.state',
+      'Manager\Models\Clients.country',
+      'Manager\Models\Users.email',
+    ])
+    ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
+    ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\Tickets.uid')
+    ->innerJoin('Manager\Models\Users', 'Manager\Models\Tickets.uid = Manager\Models\Users._')
+    ->where("Manager\Models\Tickets.unique = :unique:")
+    ->bind([
+      "unique" => $unique
+    ])
+    ->execute();
 
-      $ticket = Tickets::query()
-      ->columns([
-        'Manager\Models\Tickets._',
-        'Manager\Models\Tickets.title',
-        'Manager\Models\Tickets.created',
-        'Manager\Models\Tickets.updated',
-        'Manager\Models\Tickets.status',
-        'Manager\Models\Projects.title as project',
-        'Manager\Models\TicketCategories.category',
-      ])
-      ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
-      ->leftJoin('Manager\Models\Projects', 'Manager\Models\Projects._ = Manager\Models\Tickets.project')
-      ->where("Manager\Models\Tickets._ = :ticket:")
-      ->bind([
-        "ticket" => $this->dispatcher->getParam("ticket")
-      ])
-      ->execute();
+    $responses = TicketResponses::query()
+    ->columns([
+      'Manager\Models\TicketResponses._',
+      'Manager\Models\TicketResponses.text',
+      'Manager\Models\TicketResponses.date',
+      'Manager\Models\TicketResponses.uid as user',
+      'COALESCE(Manager\Models\Clients.name, Manager\Models\Team.name) as name',
+      'COALESCE(Manager\Models\Clients.image, Manager\Models\Team.image) as image',
+    ])
+    ->leftJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\TicketResponses.uid')
+    ->leftJoin('Manager\Models\Team', 'Manager\Models\Team.uid = Manager\Models\TicketResponses.uid')
+    ->where("Manager\Models\TicketResponses.ticket = :ticket:")
+    ->bind([
+      "ticket" => $ticket[0]->_
+    ])
+    ->execute();
 
-      $tickets = TicketsResponse::query()
-      ->columns([
-        'Manager\Models\TicketsResponse.text',
-        'Manager\Models\TicketsResponse.file',
-        'Manager\Models\TicketsResponse.date',
-        'Manager\Models\Clients.firstname',
-        'Manager\Models\Clients.lastname',
-        'Manager\Models\Clients.image as clientImage',
-        'Manager\Models\Companies.fantasy',
-        'Manager\Models\Team.name as team',
-        'Manager\Models\Team.image as teamImage',
-      ])
-      ->leftJoin('Manager\Models\Clients', 'Manager\Models\Clients.user = Manager\Models\TicketsResponse.user')
-      ->leftJoin('Manager\Models\Companies', 'Manager\Models\Companies.client = Manager\Models\Clients._')
-      ->leftJoin('Manager\Models\Team', 'Manager\Models\Team.uid = Manager\Models\TicketsResponse.user')
-      ->where("Manager\Models\TicketsResponse.ticket = :ticket:")
-      ->bind([
-        "ticket"  =>  $this->dispatcher->getParam("ticket")
-      ])
-      ->orderBy("date ASC")
-      ->execute();
+    $form->add(new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]));
 
-      $form = new Form();
+    $this->view->me = $user;
+    $this->view->form = $form;
+    $this->view->ticket = $ticket[0];
+    $this->view->responses = $responses;
+    $this->view->pick("tickets/overview");
+  }
 
-      $form->add(new Hidden( "security" ,[
-        'name'  => $this->security->getTokenKey(),
-        'value' => $this->security->getToken(),
-      ]));
+  public function SendAction()
+  {
+    $this->response->setContentType("application/json");
 
-      $form->add(new Text( "text" ,[
-        'class'  => "form-control"
-      ]));
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      $this->view->form = $form;
-      $this->view->ticket = $ticket[0];
-      $this->view->tickets = $tickets;
-    }
+    elseif(!$this->dispatcher->getParam("ticket","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No ticket was assigned.";
 
-    public function SendAction()
-    {
-      $this->response->setContentType("application/json");
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['title']  = "Erro ao Cadastrar!";
-        $this->flags['text']   = "Metodo Inválido.";
-      endif;
+    if($this->flags['status']):
+      $id      = $this->dispatcher->getParam("ticket","int");
+      $ticket  = Tickets::findFirst($id);
+      $user    = $this->session->get($this->rhyno_token);
+      $message = $this->request->getPost("text","string");
 
-      if(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['title']  = "Erro ao Cadastrar!";
-        $this->flags['text']   = "Token de segurança inválido.";
-      endif;
+      $response = new TicketResponses;
+        $response->ticket   = $id;
+        $response->uid      = $user;
+        $response->text     = $message;
+        $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
+      $response->save();
 
-      if($this->flags['status']):
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Message Sent!";
+      $this->flags['redirect']   = "/ticket/overview/{$ticket->unique}";
 
-        $ticket = $this->dispatcher->getParam("ticket");
-        $status = Tickets::findFirst($ticket);
+    endif;
 
-          if($status->status == 2)
-          {
-            $status->status = 1;
-            $status->save();
-            $this->logManager($this->logs->update,"Abriu o chamado #({$ticket}).");
-          }
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-          $response = new TicketsResponse;
-            $response->ticket = $ticket;
-            $response->user = $this->session->get($this->configuration->token);
-            $response->text = $this->request->getPost("text");
-            $response->date = (new \DateTime())->format("Y-m-d H:i:s");
-          $response->save();
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 
-        # Log What Happend
-        $this->logManager($this->logs->update,"Respondeu o chamado #({$ticket}).");
+  public function StatusAction()
+  {
+    $this->response->setContentType("application/json");
 
-        $this->flags['title']     = "Enviado Com Sucesso!";
-        $this->flags['text']      = "Mensagem enviado com Sucesso.";
-        $this->flags['redirect']  = "/tickets/view/{$ticket}";
-        $this->flags['time']      = 1200;
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      endif;
+    elseif(!$this->dispatcher->getParam("ticket","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No ticket was assigned.";
 
-      return $this->response->setJsonContent([
-        "status"    =>  $this->flags['status'],
-        "title"     =>  $this->flags['title'],
-        "text"      =>  $this->flags['text'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time'],
-        "target"    =>  $this->flags['target'],
-      ]);
+    elseif(!$this->dispatcher->getParam("method","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No method was assigned.";
 
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-    public function CloseAction()
-    {
-      $this->response->setContentType("application/json");
+    if($this->flags['status']):
+      $id      = $this->dispatcher->getParam("ticket","int");
+      $user    = $this->session->get($this->rhyno_token);
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['title']  = "Erro ao Concluír!";
-        $this->flags['text']   = "Metodo Inválido.";
-      endif;
+      $ticket = Tickets::findFirst($id);
+        switch ($this->dispatcher->getParam("method","string"))
+        {
+          case 'reopen':   $ticket->status = 2; break;
+          case 'progress': $ticket->status = 3; break;
+          case 'close':    $ticket->status = 4; break;
+        }
+      $ticket->save();
 
-      if(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['title']  = "Erro ao Concluír!";
-        $this->flags['text']   = "Token de segurança inválido.";
-      endif;
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Ticket Status Updated!";
+      $this->flags['redirect']   = "/ticket/overview/{$ticket->unique}";
 
-      if($this->flags['status']):
+    endif;
 
-        $ticket = $this->dispatcher->getParam("ticket");
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-        $t = Tickets::findFirst($ticket);
-        $t->status = 2;
-        $t->save();
-
-        # Log What Happend
-        $this->logManager($this->logs->update,"Concluíu o chamado #({$ticket}).");
-
-        $this->flags['title']     = "Concluído Com Sucesso!";
-        $this->flags['text']      = "Chamado concluído com Sucesso.";
-        $this->flags['redirect']  = "/tickets";
-        $this->flags['time']      = 1200;
-
-      endif;
-
-      return $this->response->setJsonContent([
-        "status"    =>  $this->flags['status'],
-        "title"     =>  $this->flags['title'],
-        "text"      =>  $this->flags['text'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time'],
-        "target"    =>  $this->flags['target'],
-      ]);
-
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }

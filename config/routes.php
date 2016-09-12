@@ -80,7 +80,31 @@ $router->add("/task/send/{task:[0-9]+}", [
   'action'     => 'send',
 ])->via(["POST"]);
 # END   - TasksController
-
+# START - MyTicketsController
+$router->add("/ticket/overview/{ticket:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'tickets',
+  'action'     => 'overview',
+]);
+$router->add("/ticket/send/{ticket:[0-9]+}", [
+  'controller' => 'tickets',
+  'action'     => 'send',
+])->via(["POST"]);
+$router->add("/ticket/status/progress/{ticket:[0-9]+}", [
+  'controller' => 'tickets',
+  'action'     => 'status',
+  'method'     => 'progress'
+])->via(["POST"]);
+$router->add("/ticket/status/reopen/{ticket:[0-9]+}", [
+  'controller' => 'tickets',
+  'action'     => 'status',
+  'method'     => 'reopen'
+])->via(["POST"]);
+$router->add("/ticket/status/close/{ticket:[0-9]+}", [
+  'controller' => 'tickets',
+  'action'     => 'status',
+  'method'     => 'close'
+])->via(["POST"]);
+# END   - MyTicketsController
 # START - TeamController
 $router->add("/team/create", [
   'controller' => 'team',
