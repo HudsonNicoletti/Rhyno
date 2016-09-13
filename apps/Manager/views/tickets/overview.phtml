@@ -79,14 +79,14 @@
           <div class="col s12 no-padd">
             <div class="btn-group pull-right">
               <?php if($ticket->status == 1 || $ticket->status == 2): ?>
-                <form action="/ticket/status/progress/<?php echo $ticket->_;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="/ticket/status/progress/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn amber accent-4 waves-effect waves-light">
                     <i class="material-icons">swap_calls</i>
                     Set In Progress
                   </button>
                 </form>
-                <form action="/ticket/status/close/<?php echo $ticket->_;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn teal darken-1 waves-effect waves-light">
                     <i class="material-icons">check</i>
@@ -94,7 +94,7 @@
                   </button>
                 </form>
               <?php elseif($ticket->status == 3 ): ?>
-                <form action="/ticket/status/close/<?php echo $ticket->_;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn teal darken-1 waves-effect waves-light">
                     <i class="material-icons">check</i>
@@ -102,7 +102,7 @@
                   </button>
                 </form>
               <?php elseif($ticket->status == 4 ): ?>
-                <form action="/ticket/status/reopen/<?php echo $ticket->_;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="/ticket/status/reopen/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn amber accent-4 waves-effect waves-light">
                     <i class="material-icons">call_made</i>
@@ -143,7 +143,7 @@
             </div>
           </div>
           <div class="panel-footer">
-            <form action="/ticket/send/<?php echo $ticket->_ ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="/ticket/send/<?php echo $ticket->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
               <?php echo $form->render("security"); ?>
               <input type="text" name="text" placeholder="Type a message and hit 'enter' to send">
             </form>

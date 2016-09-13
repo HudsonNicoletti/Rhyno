@@ -153,7 +153,7 @@ class TicketsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("ticket","int")):
+    elseif(!$this->dispatcher->getParam("ticket","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No ticket was assigned.";
@@ -165,13 +165,13 @@ class TicketsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id      = $this->dispatcher->getParam("ticket","int");
-      $ticket  = Tickets::findFirst($id);
+      $unique  = $this->dispatcher->getParam("ticket","string");
+      $ticket  = Tickets::findFirstByUnique($unique);
       $user    = $this->session->get($this->rhyno_token);
       $message = $this->request->getPost("text","string");
 
       $response = new TicketResponses;
-        $response->ticket   = $id;
+        $response->ticket   = $ticket->_;
         $response->uid      = $user;
         $response->text     = $message;
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
@@ -182,7 +182,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "/ticket/overview/{$ticket->unique}";
+      $this->flags['redirect']   = "/ticket/overview/{$unique}";
 
     endif;
 
@@ -206,7 +206,7 @@ class TicketsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("ticket","int")):
+    elseif(!$this->dispatcher->getParam("ticket","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No ticket was assigned.";
@@ -223,10 +223,10 @@ class TicketsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id      = $this->dispatcher->getParam("ticket","int");
+      $unique  = $this->dispatcher->getParam("ticket","string");
       $user    = $this->session->get($this->rhyno_token);
 
-      $ticket = Tickets::findFirst($id);
+      $ticket = Tickets::findFirstByUnique($unique);
         switch ($this->dispatcher->getParam("method","string"))
         {
           case 'reopen':   $ticket->status = 2; break;
@@ -238,7 +238,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Status Updated!";
-      $this->flags['redirect']   = "/ticket/overview/{$ticket->unique}";
+      $this->flags['redirect']   = "/ticket/overview/{$unique}";
 
     endif;
 
@@ -329,7 +329,7 @@ class TicketsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
+      $form   = new Form;
       $inputs = [];
       $client = Clients::findFirstByUid($this->session->get($this->rhyno_token));
       $method = $this->dispatcher->getParam("method","string");

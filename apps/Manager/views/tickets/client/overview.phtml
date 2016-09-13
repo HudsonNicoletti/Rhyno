@@ -59,7 +59,7 @@
             </div>
           </div>
           <div class="panel-footer">
-            <form action="/ticket/send/<?php echo $ticket->_ ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="/ticket/send/<?php echo $ticket->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
               <?php echo $form->render("security"); ?>
               <input type="text" name="text" placeholder="Type a message and hit 'enter' to send">
             </form>

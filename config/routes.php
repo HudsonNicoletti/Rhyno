@@ -94,21 +94,21 @@ $router->add("/ticket/new", [
   'controller' => 'tickets',
   'action'     => 'new',
 ])->via(["POST"]);
-$router->add("/ticket/send/{ticket:[0-9]+}", [
+$router->add("/ticket/send/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'send',
 ])->via(["POST"]);
-$router->add("/ticket/status/progress/{ticket:[0-9]+}", [
+$router->add("/ticket/status/progress/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'status',
   'method'     => 'progress'
 ])->via(["POST"]);
-$router->add("/ticket/status/reopen/{ticket:[0-9]+}", [
+$router->add("/ticket/status/reopen/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'status',
   'method'     => 'reopen'
 ])->via(["POST"]);
-$router->add("/ticket/status/close/{ticket:[0-9]+}", [
+$router->add("/ticket/status/close/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'status',
   'method'     => 'close'
