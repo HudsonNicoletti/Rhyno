@@ -1,18 +1,16 @@
-(function ($) {
+(function($) {
 
-  $("body")
-  .delegate("form[role='AjaxForm']", "submit", function () {
-
-    var $this = $(this),
-        action = $this.attr("action"),
-        method = $this.attr("method"),
-        inputs = $this.find("input:not(:file):not(:submit):not(:checkbox) , textarea, select, input:hidden, input:checked"),
-        files = $this.find("input:file"),
-        flags = {},
+  function AjaxForm(form)
+  {
+    let $this   = $(form),
+        action  = $this.attr("action"),
+        method  = $this.attr("method"),
+        inputs  = $this.find("input:not(:file):not(:submit):not(:checkbox) , textarea, select, input:hidden, input:checked"),
+        files   = $this.find("input:file"),
+        flags   = {},
         content = new FormData();
 
-    //  Loop & append inputs
-    for (let i = 0; i < inputs.length; ++i) {
+    for (let i = 0; i < inputs.length; ++i){
       content.append($(inputs[i]).attr("name"), $(inputs[i]).val()); // Add all fields automatic
     }
 
@@ -25,24 +23,19 @@
       }
     }
 
-    //  Submit data
     $.ajax({
-      url: action, //  Action  ( PHP SCRIPT )
-      type: method, //  Method
-      data: content, //  Data Created
-      processData: false, //  Tell jQuery not to process the data
-      contentType: false, //  Tell jQuery not to set contentType
-      dataType: "json", //  Accept JSON response
-      cache: false, //  Disale Cashing,
+      url: action,
+      type: method,
+      data: content,
+      processData: false,
+      contentType: false,
+      dataType: "json",
+      cache: false,
       success: function (response) {
-        // Redirect
-        if (response.redirect) {
-          Materialize.toast(response.title, response.time, response.toast, function () {
-            document.location = response.redirect;
-          });
-        } else {
-          Materialize.toast(response.title, response.time, response.toast);
-        }
+
+        Materialize.toast(response.title, response.time, response.toast, function(){
+          (response.redirect) ? document.location = response.redirect : null;
+        });
 
         return false;
       },
@@ -51,8 +44,14 @@
       }
     });
 
+  }
+
+  $("body")
+  .delegate("form[role='AjaxForm']", "submit",function(){
+    AjaxForm(this);
     return false;
-  }).delegate(".input-field label", "click", function (e) {
+  })
+  .delegate(".input-field label", "click", function (e) {
     $(this).parent().find("input:checkbox").click();
   })
   .delegate("select[checkbox]", "change", function (e) {
@@ -69,7 +68,8 @@
         });
       }
     });
-  }).delegate("[data-href]", "click", function (e) {
+  })
+  .delegate("[data-href]", "click", function (e) {
     document.location = $(this).data("href");
   })
   .delegate("[data-download]", "click", function (e) {
@@ -94,7 +94,7 @@
     });
   });
 
-  let $ModalTrigger = $('[data-ajax]');
+  const $ModalTrigger = $('[data-ajax]');
 
   /********************************
   Modal Templating
