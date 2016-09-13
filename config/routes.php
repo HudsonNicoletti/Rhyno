@@ -41,41 +41,41 @@ $router->add("/task/create", [
   'method'     => 'create',
 ]);
 
-$router->add("/task/overview/{task:[0-9]+}", [
+$router->add("/task/overview/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'overview',
 ]);
 
-$router->add("/task/collaborators/{task:[0-9]+}", [
+$router->add("/task/collaborators/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'modal',
   'method'     => 'collaborators'
 ]);
 
-$router->add("/task/status/{task:[0-9]+}", [
+$router->add("/task/status/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'status',
   'method'     => 'update'
 ])->via(["POST"]);
 
-$router->add("/task/cancel/{task:[0-9]+}", [
+$router->add("/task/cancel/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'status',
   'method'     => 'cancel'
 ])->via(["POST"]);
 
-$router->add("/task/job/status/{task:[0-9]+}", [
+$router->add("/task/job/status/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'status',
   'method'     => 'job'
 ])->via(["POST"]);
 
-$router->add("/task/collaborators/update/{task:[0-9]+}", [
+$router->add("/task/collaborators/update/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'collaborators',
 ])->via(["POST"]);
 
-$router->add("/task/send/{task:[0-9]+}", [
+$router->add("/task/send/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tasks',
   'action'     => 'send',
 ])->via(["POST"]);
