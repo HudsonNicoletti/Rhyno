@@ -2,13 +2,12 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs         as Logs,
-    Manager\Models\Team         as Team,
-    Manager\Models\Assignments  as Assignments,
-    Manager\Models\Tasks        as Tasks,
-    Manager\Models\TaskCollaborators as TaskCollaborators,
-    Manager\Models\TaskResponses as TaskResponses,
-    Manager\Models\Projects      as Projects;
+use Manager\Models\Team              as Team,
+    Manager\Models\Tasks             as Tasks,
+    Manager\Models\Projects          as Projects,
+    Manager\Models\Assignments       as Assignments,
+    Manager\Models\TaskResponses     as TaskResponses,
+    Manager\Models\TaskCollaborators as TaskCollaborators;
 
 use Mustache_Engine as Mustache;
 
@@ -31,6 +30,7 @@ class TasksController extends ControllerBase
     $tasks = TaskCollaborators::query()
     ->columns([
       'Manager\Models\Tasks._',
+      'Manager\Models\Tasks.unique',
       'Manager\Models\Tasks.title',
       'Manager\Models\Tasks.description',
       'Manager\Models\Tasks.deadline',
@@ -87,10 +87,11 @@ class TasksController extends ControllerBase
     $this->assets->addCss("assets/manager/css/pages/dashboard.css");
     $this->assets->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
 
-    $task = $this->dispatcher->getParam("task","int");
-    $tasks = Tasks::query()
+    $unique = $this->dispatcher->getParam("task","string");
+    $task = Tasks::query()
     ->columns([
       'Manager\Models\Tasks._',
+      'Manager\Models\Tasks.unique',
       'Manager\Models\Tasks.title',
       'Manager\Models\Tasks.description',
       'Manager\Models\Tasks.status',
@@ -103,9 +104,9 @@ class TasksController extends ControllerBase
       'Manager\Models\Projects.deadline as p_deadline',
     ])
     ->innerJoin('Manager\Models\Projects', 'Manager\Models\Tasks.project = Manager\Models\Projects._')
-    ->where("Manager\Models\Tasks._ = :task:")
+    ->where("Manager\Models\Tasks.unique = :task:")
     ->bind([
-      "task" => $task,
+      "task" => $unique,
     ])
     ->execute();
     $form = new Form();
@@ -120,7 +121,7 @@ class TasksController extends ControllerBase
     ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\TaskCollaborators.member')
     ->where("Manager\Models\TaskCollaborators.task = :task:")
     ->bind([
-      "task"=>$task,
+      "task" => $task[0]->_,
     ])
     ->orderBy("Manager\Models\Team.name ASC")
     ->execute();
@@ -137,7 +138,7 @@ class TasksController extends ControllerBase
     ->where("Manager\Models\TaskResponses.task = :task: ")
     ->orderBy("Manager\Models\TaskResponses.date ASC")
     ->bind([
-      "task" => $task
+      "task" => $task[0]->_
     ])
     ->execute();
 
@@ -151,8 +152,8 @@ class TasksController extends ControllerBase
     foreach($element as $e){ $form->add($e); }
 
     $this->view->me = $me;
-    $this->view->mystatus = TaskCollaborators::findFirst(["task = '{$task}' AND member = '{$me}' "])->status;
-    $this->view->task = $tasks[0];
+    $this->view->mystatus = TaskCollaborators::findFirst(["task = '{$task[0]->_}' AND member = '{$me}' "])->status;
+    $this->view->task = $task[0];
     $this->view->responses = $responses;
     $this->view->collaborators = $collaborators;
     $this->view->form = $form;
@@ -167,7 +168,7 @@ class TasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("task","int")):
+    elseif(!$this->dispatcher->getParam("task","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No task was assigned.";
@@ -179,12 +180,13 @@ class TasksController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id = $this->dispatcher->getParam("task","int");
+      $unique  = $this->dispatcher->getParam("task","string");
+      $task    = Tasks::findFirstByUnique($unique);
       $members = $this->request->getPost("members");
-      $manager = Tasks::findFirst($id)->assigned;
+      $manager = $task->assigned;
 
       # GET ALL Collaborators
-      $collabs = TaskCollaborators::findByTask($id);
+      $collabs = TaskCollaborators::findByTask($task->_);
       # Set array to push assigned collaborators
       $assignedCollabs = [];
       # Loop throgh already assigned collaborators
@@ -220,7 +222,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "/task/overview/{$id}";
+      $this->flags['redirect']   = "/task/overview/{$unique}";
 
     endif;
 
@@ -244,7 +246,7 @@ class TasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("task","int")):
+    elseif(!$this->dispatcher->getParam("task","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No task was assigned.";
@@ -256,11 +258,11 @@ class TasksController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id     = $this->dispatcher->getParam("task","int");
+      $unique = $this->dispatcher->getParam("task","string");
       $method = $this->dispatcher->getParam("method","string");
+      $task   = Tasks::findFirstByUnique($unique);
 
       if($method == "update"):
-        $task = Tasks::findFirst($id);
         switch($task->status)
         {
           case 1 : $task->status = 2; break;
@@ -268,13 +270,14 @@ class TasksController extends ControllerBase
           case 3 : $task->status = 1; break;
         }
         $task->save();
+
       elseif($method == "cancel"):
-        $task = Tasks::findFirst($id);
         $task->status = 3;
         $task->save();
+
       elseif($method == "job"):
         $member = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
-        $tskc = TaskCollaborators::findFirst(["task = '{$id}' AND member = '{$member}'"]);
+        $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member}'"]);
         switch ($tskc->status)
         {
           case 1 : $tskc->status = 2; break;
@@ -285,7 +288,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Status updated!";
-      $this->flags['redirect']   = "/task/overview/{$id}";
+      $this->flags['redirect']   = "/task/overview/{$unique}";
 
     endif;
 
@@ -309,7 +312,7 @@ class TasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("task","int")):
+    elseif(!$this->dispatcher->getParam("task","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No task was assigned.";
@@ -321,12 +324,13 @@ class TasksController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id      = $this->dispatcher->getParam("task","int");
+      $unique  = $this->dispatcher->getParam("task","string");
       $member  = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
       $message = $this->request->getPost("text","string");
+      $task    = Tasks::findFirstByUnique($unique);
 
       $response = new TaskResponses;
-        $response->task     = $id;
+        $response->task     = $task->_;
         $response->member   = $member;
         $response->text     = $message;
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
@@ -334,7 +338,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "/task/overview/{$id}";
+      $this->flags['redirect']   = "/task/overview/{$unique}";
 
     endif;
 
@@ -361,13 +365,13 @@ class TasksController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
+      $form   = new Form;
       $inputs = [];
-      $id = $this->dispatcher->getParam("task","int");
+      $unique = $this->dispatcher->getParam("task","string");
       $method = $this->dispatcher->getParam("method","string");
+      $task   = Tasks::findFirstByUnique($unique);
 
       if($method == "collaborators"):
-        $task = Tasks::findFirst($id);
         $members = Assignments::query()
         ->columns([
           "Manager\Models\Team._",
@@ -401,7 +405,7 @@ class TasksController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "collaborators" ):
         $modal_form   = true;
-        $modal_action = "/task/collaborators/update/{$id}";
+        $modal_action = "/task/collaborators/update/{$unique}";
         $modal_header = "Manage Task Collaborators!";
         $modal_card = [ "content" => "Remember, only assigned members to this task's project are able to be selected as the task collaborators." ];
 
@@ -409,12 +413,12 @@ class TasksController extends ControllerBase
         {
           $element[$tc->member]->setAttribute("checked",true);
         }
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
       endif;
 
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {
