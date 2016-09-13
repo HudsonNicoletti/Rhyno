@@ -34,6 +34,11 @@ class AssignmentsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif(!$this->dispatcher->getParam("project","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No project assigned.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -42,25 +47,23 @@ class AssignmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $project = $this->dispatcher->getParam("project","int");
-      $members = $this->request->getPost("members");
+      $unique      = $this->dispatcher->getParam("project","string");
+      $project     = Projects::findFirstByUnique($unique);
+      $members     = $this->request->getPost("members");
+      $assignments = Assignments::findByProject($project->_);
 
-      $assignments = Assignments::findByProject($project);
-      foreach ($assignments as $a)
-      {
-        $a->delete();
-      }
+      $assignments->delete();
       foreach ($members as $m)
       {
         $assign = new Assignments;
-          $assign->project = $project;
+          $assign->project = $project->_;
           $assign->member  = $m;
         $assign->save();
       }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "members successfully assigned to the project!";
-      $this->flags['redirect']   = "/project/overview/{$project}";
+      $this->flags['redirect']   = "/project/overview/{$unique}";
 
     endif;
 
@@ -87,14 +90,15 @@ class AssignmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
+      $form   = new Form;
       $inputs = [];
-      $uid = $this->dispatcher->getParam("project","int");
+      $unique = $this->dispatcher->getParam("project","string");
       $method = $this->dispatcher->getParam("method","string");
 
-      if($uid)
+      if($unique)
       {
-        $assignments    = Assignments::findByProject($uid);
+        $project     = Projects::findFirstByUnique($unique);
+        $assignments = Assignments::findByProject($project->_);
       }
 
       $element['departments'] = new Select( "departments[]" , Departments::find(["order"=>"department asc"]) ,[
@@ -124,7 +128,7 @@ class AssignmentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "assign" ):
         $modal_form   = true;
-        $modal_action = "/project/assign/{$uid}";
+        $modal_action = "/project/assign/{$unique}";
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
           "content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'
@@ -134,14 +138,12 @@ class AssignmentsController extends ControllerBase
         {
           $element[$d->member]->setAttribute("checked",true);
         }
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
-
       endif;
 
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {

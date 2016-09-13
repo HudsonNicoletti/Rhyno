@@ -5,12 +5,12 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/overview/<?php echo $project->_;?>">Overview</a></li>
-              <li><a href="/project/tasks/<?php echo $project->_;?>">Tasks</a></li>
-              <li><a href="/project/files/<?php echo $project->_;?>">Files</a></li>
-              <li><a href="/project/estimates/<?php echo $project->_;?>">Estimates</a></li>
-              <li class="active"><a href="/project/invoices/<?php echo $project->_;?>">Invoices</a></li>
-              <li><a href="/project/payments/<?php echo $project->_;?>">Payments</a></li>
+              <li><a href="/project/overview/<?php echo $project->unique;?>">Overview</a></li>
+              <li><a href="/project/tasks/<?php echo $project->unique;?>">Tasks</a></li>
+              <li><a href="/project/files/<?php echo $project->unique;?>">Files</a></li>
+              <li><a href="/project/estimates/<?php echo $project->unique;?>">Estimates</a></li>
+              <li class="active"><a href="/project/invoices/<?php echo $project->unique;?>">Invoices</a></li>
+              <li><a href="/project/payments/<?php echo $project->unique;?>">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -29,7 +29,7 @@
             </div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/invoices/create/<?php echo $project->_;?>">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/invoices/create/<?php echo $project->unique;?>">
                 <span class="fa fa-plus"></span>
                 New Invoice
               </button>
@@ -79,13 +79,13 @@
                       <td>$<?php echo number_format(($invoice->value / 100),2,',','.'); ?></td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/invoices/overview/<?php echo $invoice->_;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/invoices/overview/<?php echo $invoice->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/invoices/modify/<?php echo $invoice->_;?>">
+                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/invoices/modify/<?php echo $invoice->unique;?>">
                             <i class="material-icons">settings</i>
                           </button>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/invoices/remove/<?php echo $invoice->_;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/invoices/remove/<?php echo $invoice->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
                         </div>

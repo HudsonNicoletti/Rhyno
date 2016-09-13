@@ -2,14 +2,14 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Users        as Users,
-    Manager\Models\Team         as Team,
-    Manager\Models\Tasks        as Tasks,
-    Manager\Models\Clients      as Clients,
-    Manager\Models\Assignments  as Assignments,
-    Manager\Models\ProjectTypes as ProjectTypes,
-    Manager\Models\ProjectActivities as ProjectActivities,
-    Manager\Models\Projects     as Projects;
+use Manager\Models\Users             as Users,
+    Manager\Models\Team              as Team,
+    Manager\Models\Tasks             as Tasks,
+    Manager\Models\Clients           as Clients,
+    Manager\Models\Assignments       as Assignments,
+    Manager\Models\Projects          as Projects,
+    Manager\Models\ProjectTypes      as ProjectTypes,
+    Manager\Models\ProjectActivities as ProjectActivities;
 
 use Mustache_Engine as Mustache;
 
@@ -33,6 +33,7 @@ class ProjectsController extends ControllerBase
         $projects = Projects::query()
         ->columns([
           'Manager\Models\Projects._',
+          'Manager\Models\Projects.unique',
           'Manager\Models\Projects.title',
           'Manager\Models\Projects.description',
           'Manager\Models\Projects.deadline',
@@ -56,6 +57,7 @@ class ProjectsController extends ControllerBase
         $projects = Projects::query()
         ->columns([
           'Manager\Models\Projects._',
+          'Manager\Models\Projects.unique',
           'Manager\Models\Projects.title',
           'Manager\Models\Projects.description',
           'Manager\Models\Projects.deadline',
@@ -86,13 +88,14 @@ class ProjectsController extends ControllerBase
       ->addCss("assets/manager/css/pages/profile.css");
 
       $user = Users::findFirst($this->session->get($this->rhyno_token));
-      $p = $this->dispatcher->getParam("project","int");
+      $unique = $this->dispatcher->getParam("project","string");
       $form = new Form;
 
       # Project Query
       $project = Projects::query()
       ->columns([
         'Manager\Models\Projects._',
+        'Manager\Models\Projects.unique',
         'Manager\Models\Projects.title',
         'Manager\Models\Projects.description',
         'Manager\Models\Projects.created',
@@ -120,9 +123,9 @@ class ProjectsController extends ControllerBase
       ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = \Manager\Models\Projects.client')
       ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
       ->innerJoin('Manager\Models\Users', 'Manager\Models\Clients.uid = Manager\Models\Users._')
-      ->where("Manager\Models\Projects._ = :project:")
+      ->where("Manager\Models\Projects.unique = :project:")
       ->bind([
-        "project" =>  $p
+        "project" => $unique
       ])
       ->execute();
 
@@ -135,7 +138,7 @@ class ProjectsController extends ControllerBase
       ->innerJoin('Manager\Models\Team', 'Manager\Models\Assignments.member = Manager\Models\Team._')
       ->where("Manager\Models\Assignments.project = :project:")
       ->bind([
-        "project" =>  $p
+        "project" => $project[0]->_
       ])
       ->orderBy("name asc")
       ->execute();
@@ -152,13 +155,13 @@ class ProjectsController extends ControllerBase
       ->leftJoin('Manager\Models\Clients', 'Manager\Models\ProjectActivities.user = Manager\Models\Clients.uid')
       ->where("Manager\Models\ProjectActivities.project = :project:")
       ->bind([
-        "project" =>  $p
+        "project" => $project[0]->_
       ])
       ->orderBy("Manager\Models\ProjectActivities.date DESC")
       ->execute();
 
       $done  = 0;
-      $tasks = Tasks::findByProject($p);
+      $tasks = Tasks::findByProject($project[0]->_);
       $count = ($tasks->count() == 0 ? 1 : $tasks->count());
       foreach($tasks as $task)
       {
@@ -171,8 +174,9 @@ class ProjectsController extends ControllerBase
         'value' => $this->security->getToken(),
       ]));
 
-
-      if($user->permission <= $this->permissions->client):
+      if($user->permission >= $this->permissions->team):
+        $this->view->pick("projects/overview");
+      elseif($user->permission <= $this->permissions->client):
         $this->view->pick("projects/client/overview");
       endif;
 
@@ -192,7 +196,7 @@ class ProjectsController extends ControllerBase
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$this->dispatcher->getParam("project","int")):
+      elseif(!$this->dispatcher->getParam("project","string")):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "No Project was assigned!";
@@ -205,18 +209,19 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $id = $this->dispatcher->getParam("project","int");
+        $unique = $this->dispatcher->getParam("project","string");
+        $project = Projects::findFirstByUnique($unique);
 
         $act = new ProjectActivities;
-          $act->project = $id;
-          $act->text = $this->request->getPost("text","string");
-          $act->user = $this->session->get($this->rhyno_token);
-          $act->date = (new \DateTime())->format("Y-m-d H:i:s");
+          $act->project = $project->_;
+          $act->text    = $this->request->getPost("text","string");
+          $act->user    = $this->session->get($this->rhyno_token);
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
         $act->save();
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project note created!";
-        $this->flags['redirect']   = "/project/overview/{$id}";
+        $this->flags['redirect']   = "/project/overview/{$unique}";
       endif;
 
       return $this->response->setJsonContent([
@@ -248,6 +253,7 @@ class ProjectsController extends ControllerBase
       if($this->flags['status']):
 
         $project = new Projects;
+          $project->unique        = $this->uniqueCode("PRO");
           $project->title         = $this->request->getPost("title","string");
           $project->type          = $this->request->getPost("type","int");
           $project->client        = $this->request->getPost("client","int");
@@ -256,9 +262,6 @@ class ProjectsController extends ControllerBase
           $project->status        = 1;
           $project->description   = $this->request->getPost("description");
         $project->save();
-
-        $title = $this->request->getPost("title","string");
-        $this->logManager($this->logs->create,"a new project, {$title}",$project->_);
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project successfully created!";
@@ -286,6 +289,11 @@ class ProjectsController extends ControllerBase
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
+      elseif(!$this->dispatcher->getParam("project","string")):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "No project assigned.";
+
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
@@ -294,18 +302,15 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $id = $this->dispatcher->getParam("project","int");
+        $unique = $this->dispatcher->getParam("project","string");
 
-        $project = Projects::findFirst($id);
+        $project = Projects::findFirstByUnique($unique);
           $project->title         = $this->request->getPost("title","string");
           $project->type          = $this->request->getPost("type","int");
           $project->client        = $this->request->getPost("client","int");
           $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
           $project->description   = $this->request->getPost("description");
         $project->save();
-
-        $title = $this->request->getPost("title","string");
-        $this->logManager($this->logs->update,"the project, {$title} information'",$id);
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project successfully updated!";
@@ -332,6 +337,11 @@ class ProjectsController extends ControllerBase
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
+      elseif(!$this->dispatcher->getParam("project","string")):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "No project assigned.";
+
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
@@ -339,20 +349,15 @@ class ProjectsController extends ControllerBase
       endif;
 
       if($this->flags['status']):
-        $id = $this->dispatcher->getParam("project","int");
 
-        $p = Projects::findFirst($id)->delete();
+        $unique   = $this->dispatcher->getParam("project","string");
+        $project  = Projects::findFirstByUnique($unique);
+        $tasks    = Tasks::findByProject($project->_);
+        $assigns  = Assignments::findByProject($project->_);
 
-        foreach(Tasks::findByProject($id) as $t)
-        {
-          $t->delete();
-        }
-        foreach(Assignments::findByProject($id) as $a)
-        {
-          $a->delete();
-        }
-
-        $this->logManager($this->logs->delete,"the project, {$title}'",$id);
+        $project->delete();
+        $tasks->delete();
+        $assigns->delete();
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project successfully removed!";
@@ -383,12 +388,12 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $form = new Form();
+        $form   = new Form;
         $inputs = [];
-        $uid = $this->dispatcher->getParam("project","int");
+        $unique = $this->dispatcher->getParam("project","string");
         $method = $this->dispatcher->getParam("method","string");
 
-        if($uid)
+        if($unique)
         {
           $project = Projects::query()
           ->columns([
@@ -399,9 +404,9 @@ class ProjectsController extends ControllerBase
             'Manager\Models\Projects.client',
             'Manager\Models\Projects.type',
           ])
-          ->where("Manager\Models\Projects._ = :project:")
+          ->where("Manager\Models\Projects.unique = :project:")
           ->bind([
-            "project"  => $uid
+            "project"  => $unique
           ])
           ->execute();
         }
@@ -456,15 +461,10 @@ class ProjectsController extends ControllerBase
           $modal_action = "/project/new";
           $modal_header = "Create a new project!";
 
-          foreach($element as $e)
-          {
-            $form->add($e);
-          }
-
         # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
         elseif ($method == "modify"):
           $modal_form   = true;
-          $modal_action = "/project/update/{$uid}";
+          $modal_action = "/project/update/{$unique}";
           $modal_header = "Update project information!";
 
           $element['title']       ->setAttribute("active",true)->setAttribute("value",$project[0]->title);
@@ -472,28 +472,23 @@ class ProjectsController extends ControllerBase
           $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhyno_date));
           $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
           $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
-          foreach($element as $e)
-          {
-            $form->add($e);
-          }
 
         # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
         elseif ($method == "remove"):
           $modal_form   = true;
-          $modal_action = "/project/delete/{$uid}";
+          $modal_action = "/project/delete/{$unique}";
           $modal_header = "Remove Project!";
 
           $modal_card = [
             "content"  => "Are you sure? Apon removal all data such as Tasks etc. associated with this project will be also removed!"
           ];
 
-          foreach($element as $e)
-          {
-            $form->add($e);
-          }
-
         endif;
 
+        foreach($element as $e)
+        {
+          $form->add($e);
+        }
         # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
         foreach($form as $f)
         {

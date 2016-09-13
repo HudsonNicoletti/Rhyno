@@ -2,11 +2,11 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Projects        as Projects,
+use Manager\Models\Projects          as Projects,
+    Manager\Models\ProjectInvoices   as ProjectInvoices,
     Manager\Models\ProjectActivities as ProjectActivities,
-    Manager\Models\ProjectInvoices as ProjectInvoices,
-    Manager\Models\InvoicePayments as InvoicePayments,
-    Manager\Models\InvoiceItems as InvoiceItems;
+    Manager\Models\InvoicePayments   as InvoicePayments,
+    Manager\Models\InvoiceItems      as InvoiceItems;
 
 use Mustache_Engine as Mustache;
 
@@ -29,7 +29,7 @@ class ProjectInvoiceItemsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("invoice","int")):
+    elseif(!$this->dispatcher->getParam("invoice","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -42,13 +42,13 @@ class ProjectInvoiceItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $inv      = $this->dispatcher->getParam("invoice","int");
+      $unique   = $this->dispatcher->getParam("invoice","string");
       $user     = $this->session->get($this->rhyno_token);
       $title    = $this->request->getPost("title","string");
-      $invoice  = ProjectInvoices::findFirst($inv);
+      $invoice  = ProjectInvoices::findFirstByUnique($unique);
 
       $itm = new InvoiceItems;
-        $itm->invoice = $inv;
+        $itm->invoice = $invoice->_;
         $itm->title   = $title;
         $itm->text    = $this->request->getPost("text","string");
         $itm->amount  = $this->request->getPost("amount","int");
@@ -58,14 +58,14 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $act = new ProjectActivities;
         $act->project = $invoice->project;
-        $act->text    = "Created a new invoice item, '{$title}' to the project invoce '#{$invoice->unique}'.";
+        $act->text    = "Created a new invoice item, '{$title}' to the project invoce '#{$unique}'.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully created!";
-      $this->flags['redirect']   = "/project/invoices/overview/{$inv}";
+      $this->flags['redirect']   = "/project/invoices/overview/{$unique}";
 
     endif;
 
@@ -124,7 +124,7 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully updated!";
-      $this->flags['redirect']   = "/project/invoices/overview/{$itm->invoice}";
+      $this->flags['redirect']   = "/project/invoices/overview/{$invoice->unique}";
 
     endif;
 
@@ -162,11 +162,12 @@ class ProjectInvoiceItemsController extends ControllerBase
     if($this->flags['status']):
 
       $itm = InvoiceItems::findFirst($this->dispatcher->getParam("item","int"));
+      $invoice = ProjectInvoices::findFirst($itm->invoice);
       $itm->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully removed!";
-      $this->flags['redirect']   = "/project/invoices/overview/{$itm->invoice}";
+      $this->flags['redirect']   = "/project/invoices/overview/{$invoice->unique}";
 
     endif;
 
@@ -193,11 +194,11 @@ class ProjectInvoiceItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-      $inv = $this->dispatcher->getParam("invoice","int");
-      $itm = $this->dispatcher->getParam("item","int");
-      $method = $this->dispatcher->getParam("method","string");
+      $form    = new Form;
+      $inputs  = [];
+      $uniqueI = $this->dispatcher->getParam("invoice","string");
+      $itm     = $this->dispatcher->getParam("item","int");
+      $method  = $this->dispatcher->getParam("method","string");
 
       if($itm)
       {
@@ -233,7 +234,7 @@ class ProjectInvoiceItemsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/invoices/item/new/{$inv}";
+        $modal_action = "/project/invoices/item/new/{$uniqueI}";
         $modal_header = "Create a invoice item!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT

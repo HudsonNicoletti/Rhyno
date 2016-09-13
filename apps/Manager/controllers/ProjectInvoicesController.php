@@ -25,10 +25,10 @@ class ProjectInvoicesController extends ControllerBase
   public function IndexAction()
   {
     $this->VerifyInvoices();
-    $user = Users::findFirst($this->session->get($this->rhyno_token));
-    $id = $this->dispatcher->getParam("project","int");
+    $user   = Users::findFirst($this->session->get($this->rhyno_token));
+    $unique = $this->dispatcher->getParam("project","string");
 
-    $project  = Projects::findFirst($id);
+    $project  = Projects::findFirstByUnique($unique);
     $invoices = ProjectInvoices::query()
     ->columns([
       "Manager\Models\ProjectInvoices._",
@@ -43,7 +43,7 @@ class ProjectInvoicesController extends ControllerBase
     ])
     ->where("Manager\Models\ProjectInvoices.project = :project:")
     ->bind([
-      "project" => $id
+      "project" => $project->_
     ])
     ->orderBy("Manager\Models\ProjectInvoices.due ASC")
     ->execute();
@@ -61,8 +61,8 @@ class ProjectInvoicesController extends ControllerBase
   public function OverviewAction()
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
-
-    $id = $this->dispatcher->getParam("invoice","int");
+    $user    = Users::findFirst($this->session->get($this->rhyno_token)); 
+    $unique  = $this->dispatcher->getParam("invoice","string");
     $invoice = ProjectInvoices::query()
     ->columns([
       'Manager\Models\ProjectInvoices._',
@@ -76,15 +76,14 @@ class ProjectInvoicesController extends ControllerBase
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
       "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
-    ->where("Manager\Models\ProjectInvoices._ = :invoice:")
+    ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
     ->bind([
-      "invoice" =>  $id
+      "invoice" => $unique
     ])
     ->execute();
 
     $project = Projects::findFirst($invoice[0]->project);
-
-    $items = InvoiceItems::findByInvoice($id);
+    $items   = InvoiceItems::findByInvoice($invoice[0]->_);
 
     $this->view->project = $project;
     $this->view->invoice = $invoice[0];
@@ -112,7 +111,7 @@ class ProjectInvoicesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah! Issue date can't be after the due date!";
 
-    elseif(!$this->dispatcher->getParam("project","int")):
+    elseif(!$this->dispatcher->getParam("project","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -125,13 +124,14 @@ class ProjectInvoicesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $pro = $this->dispatcher->getParam("project","int");
-      $user  = $this->session->get($this->rhyno_token);
-      $title = $this->request->getPost("title","string");
+      $unique  = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($unique);
+      $user    = $this->session->get($this->rhyno_token);
+      $title   = $this->request->getPost("title","string");
 
       $inv = new ProjectInvoices;
         $inv->unique  = $this->uniqueCode("INV");
-        $inv->project = $pro;
+        $inv->project = $project->_;
         $inv->status  = 1;
         $inv->title   = $title;
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
@@ -140,7 +140,7 @@ class ProjectInvoicesController extends ControllerBase
       $inv->save();
 
       $act = new ProjectActivities;
-        $act->project = $pro;
+        $act->project = $project->_;
         $act->text    = "Created a new invoice, '{$title}' to the project.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -148,7 +148,7 @@ class ProjectInvoicesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully created!";
-      $this->flags['redirect']   = "/project/invoices/{$pro}";
+      $this->flags['redirect']   = "/project/invoices/{$project->unique}";
 
     endif;
 
@@ -177,7 +177,7 @@ class ProjectInvoicesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah! Issue date can't be after the due date!";
 
-    elseif(!$this->dispatcher->getParam("invoice","int")):
+    elseif(!$this->dispatcher->getParam("invoice","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No invoice was assigned.";
@@ -190,18 +190,20 @@ class ProjectInvoicesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("invoice","int");
+      $unique = $this->dispatcher->getParam("invoice","string");
 
-      $inv = ProjectInvoices::findFirst($id);
+      $inv = ProjectInvoices::findFirstByUnique($unique);
         $inv->title   = $this->request->getPost("title","string");
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
         $inv->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
       $inv->save();
 
+      $project = Projects::findFirst($inv->project);
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully updated!";
-      $this->flags['redirect']   = "/project/invoices/{$inv->project}";
+      $this->flags['redirect']   = "/project/invoices/{$project->unique}";
 
     endif;
 
@@ -225,7 +227,7 @@ class ProjectInvoicesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("invoice","int")):
+    elseif(!$this->dispatcher->getParam("invoice","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No Invoice Assigned";
@@ -238,15 +240,17 @@ class ProjectInvoicesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("invoice","int");
-      $inv = ProjectInvoices::findFirst($id);
+      $unique  = $this->dispatcher->getParam("invoice","string");
+      $inv     = ProjectInvoices::findFirstByUnique($unique);
+      $project = Projects::findFirst($inv->project);
+
+      # DELETE INVOICE & ITEMS
+      InvoiceItems::findByInvoice($inv->_)->delete();
       $inv->delete();
-      # DELETE INVOICE ITEMS
-      InvoiceItems::findByInvoice($id)->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully removed!";
-      $this->flags['redirect']   = "/project/invoices/{$inv->project}";
+      $this->flags['redirect']   = "/project/invoices/{$project->unique}";
 
     endif;
 
@@ -273,15 +277,15 @@ class ProjectInvoicesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-      $pro = $this->dispatcher->getParam("project","int");
-      $inv = $this->dispatcher->getParam("invoice","int");
-      $method = $this->dispatcher->getParam("method","string");
+      $form    = new Form;
+      $inputs  = [];
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $uniqueI = $this->dispatcher->getParam("invoice","string");
+      $method  = $this->dispatcher->getParam("method","string");
 
-      if($inv)
+      if($uniqueI)
       {
-        $invoice = ProjectInvoices::findFirst($inv);
+        $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
       }
 
       if($method == "remove"):
@@ -313,13 +317,13 @@ class ProjectInvoicesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/invoices/new/{$pro}";
+        $modal_action = "/project/invoices/new/{$uniqueP}";
         $modal_header = "Create a Invoice!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/invoices/update/{$inv}";
+        $modal_action = "/project/invoices/update/{$uniqueI}";
         $modal_header = "Update Project invoice!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$invoice->title);
@@ -330,7 +334,7 @@ class ProjectInvoicesController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/invoices/delete/{$inv}";
+        $modal_action = "/project/invoices/delete/{$uniqueI}";
         $modal_header = "Remove Project invoice!";
 
         $modal_card = [

@@ -24,10 +24,9 @@ class ProjectEstimatesController extends ControllerBase
 {
   public function IndexAction()
   {
-    $id = $this->dispatcher->getParam("project","int");
-    $user = Users::findFirst($this->session->get($this->rhyno_token));
-
-    $project   = Projects::findFirst($id);
+    $unique  = $this->dispatcher->getParam("project","string");
+    $user    = Users::findFirst($this->session->get($this->rhyno_token));
+    $project = Projects::findFirstByUnique($unique);
 
     if($user->permission >= $this->permissions->team):
 
@@ -45,7 +44,7 @@ class ProjectEstimatesController extends ControllerBase
       ])
       ->where("Manager\Models\ProjectEstimates.project = :project:")
       ->bind([
-        "project" => $id
+        "project" => $project->_
       ])
       ->orderBy("Manager\Models\ProjectEstimates.due ASC")
       ->execute();
@@ -66,7 +65,7 @@ class ProjectEstimatesController extends ControllerBase
       ])
       ->where("Manager\Models\ProjectEstimates.project = :project: AND Manager\Models\ProjectEstimates.status != :pending:")
       ->bind([
-        "project" => $id,
+        "project" => $project->_,
         "pending" => 1
       ])
       ->orderBy("Manager\Models\ProjectEstimates.due ASC")
@@ -80,8 +79,10 @@ class ProjectEstimatesController extends ControllerBase
 
   public function OverviewAction()
   {
-    $form = new Form;
-    $id = $this->dispatcher->getParam("estimate","int");
+    $form     = new Form;
+    $user     = Users::findFirst($this->session->get($this->rhyno_token));
+    $unique   = $this->dispatcher->getParam("estimate","string");
+
     $estimate = ProjectEstimates::query()
     ->columns([
       "Manager\Models\ProjectEstimates._",
@@ -93,14 +94,14 @@ class ProjectEstimatesController extends ControllerBase
       "Manager\Models\ProjectEstimates.recurring",
       "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as total",
     ])
-    ->where("Manager\Models\ProjectEstimates._ = :estimate:")
+    ->where("Manager\Models\ProjectEstimates.unique = :estimate:")
     ->bind([
-      "estimate" => $id
+      "estimate" => $unique
     ])
     ->execute();
 
-    $project = Projects::findFirst($estimate[0]->project);
-    $items = EstimateItems::findByEstimate($id);
+    $project  = Projects::findFirst($estimate[0]->project);
+    $items    = EstimateItems::findByEstimate($estimate[0]->_);
 
     $form->add(new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
@@ -133,7 +134,7 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah! Issue date can't be after the due date!";
 
-    elseif(!$this->dispatcher->getParam("project","int")):
+    elseif(!$this->dispatcher->getParam("project","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -146,13 +147,14 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $pro = $this->dispatcher->getParam("project","int");
-      $user  = $this->session->get($this->rhyno_token);
-      $title = $this->request->getPost("title","string");
+      $unique  = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($unique);
+      $user    = $this->session->get($this->rhyno_token);
+      $title   = $this->request->getPost("title","string");
 
       $est = new ProjectEstimates;
         $est->unique  = $this->uniqueCode("EST");
-        $est->project = $pro;
+        $est->project = $project->_;
         $est->status  = 1;
         $est->title   = $title;
         $est->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
@@ -161,7 +163,7 @@ class ProjectEstimatesController extends ControllerBase
       $est->save();
 
       $act = new ProjectActivities;
-        $act->project = $pro;
+        $act->project = $project->_;
         $act->text    = "Created a new estimate, '{$title}' to the project.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -169,7 +171,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully created!";
-      $this->flags['redirect']   = "/project/estimates/{$pro}";
+      $this->flags['redirect']   = "/project/estimates/{$unique}";
 
     endif;
 
@@ -198,10 +200,10 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah! Issue date can't be after the due date!";
 
-    elseif(!$this->dispatcher->getParam("estimate","int")):
+    elseif(!$this->dispatcher->getParam("estimate","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No invoice was assigned.";
+      $this->flags['title']  = "No estimate was assigned.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -211,9 +213,9 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("estimate","int");
+      $unique = $this->dispatcher->getParam("estimate","string");
 
-      $est = ProjectEstimates::findFirst($id);
+      $est = ProjectEstimates::findFirstByUnique($unique);
         $est->status  = 1;
         $est->title   = $this->request->getPost("title","string");
         $est->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
@@ -221,9 +223,11 @@ class ProjectEstimatesController extends ControllerBase
         $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
       $est->save();
 
+      $project = Projects::findFirst($est->project);
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully updated!";
-      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+      $this->flags['redirect']   = "/project/estimates/{$project->unique}";
 
     endif;
 
@@ -247,7 +251,7 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("estimate","int")):
+    elseif(!$this->dispatcher->getParam("estimate","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No Estimate Assigned";
@@ -260,15 +264,16 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("estimate","int");
-      $est = ProjectEstimates::findFirst($id);
-      $est->delete();
+      $unique   = $this->dispatcher->getParam("estimate","string");
+      $estimate = ProjectEstimates::findFirstByUnique($unique);
+      $project  = Projects::findFirst($estimate->project);
+      $estimate->delete();
       # DELETE INVOICE ITEMS
-      EstimateItems::findByEstimate($id)->delete();
+      EstimateItems::findByEstimate($estimate->_)->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully removed!";
-      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+      $this->flags['redirect']   = "/project/estimates/{$project->unique}";
 
     endif;
 
@@ -292,7 +297,7 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("estimate","int")):
+    elseif(!$this->dispatcher->getParam("estimate","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No estimate was assigned.";
@@ -305,23 +310,24 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $est = $this->dispatcher->getParam("estimate","int");
-      $user  = $this->session->get($this->rhyno_token);
+      $unique   = $this->dispatcher->getParam("estimate","string");
+      $estimate = ProjectEstimates::findFirstByUnique($unique);
+      $project  = Projects::findFirst($estimate->project);
+      $user     = $this->session->get($this->rhyno_token);
 
-      $est = ProjectEstimates::findFirst($est);
-        $est->status  = 2;
-      $est->save();
+      $estimate->status  = 2;
+      $estimate->save();
 
       $act = new ProjectActivities;
-        $act->project = $pro;
-        $act->text    = "Estimate '#{$est->unique}' sent to client.";
+        $act->project = $project->_;
+        $act->text    = "Estimate '#{$estimate->unique}' sent to client.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully sent to client!";
-      $this->flags['redirect']   = "/project/estimates/{$est->project}";
+      $this->flags['redirect']   = "/project/estimates/{$project->unique}";
 
     endif;
 
@@ -348,15 +354,15 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-      $pro = $this->dispatcher->getParam("project","int");
-      $est = $this->dispatcher->getParam("estimate","int");
-      $method = $this->dispatcher->getParam("method","string");
+      $form     = new Form;
+      $inputs   = [];
+      $uniqueP  = $this->dispatcher->getParam("project","string");
+      $uniqueE  = $this->dispatcher->getParam("estimate","string");
+      $method   = $this->dispatcher->getParam("method","string");
 
-      if($est)
+      if($uniqueE)
       {
-        $estimate = ProjectEstimates::findFirst($est);
+        $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
       }
 
       if($method == "remove"):
@@ -388,13 +394,13 @@ class ProjectEstimatesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/estimates/new/{$pro}";
+        $modal_action = "/project/estimates/new/{$uniqueP}";
         $modal_header = "Create a Estimate!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/estimates/update/{$est}";
+        $modal_action = "/project/estimates/update/{$uniqueE}";
         $modal_header = "Update Project estimate!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$estimate->title);

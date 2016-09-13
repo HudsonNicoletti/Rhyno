@@ -2,11 +2,10 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs         as Logs,
-    Manager\Models\ProjectFiles as ProjectFiles,
-    Manager\Models\ProjectTypes as ProjectTypes,
-    Manager\Models\ProjectActivities as ProjectActivities,
-    Manager\Models\Projects     as Projects;
+use Manager\Models\Projects          as Projects,
+    Manager\Models\ProjectFiles      as ProjectFiles,
+    Manager\Models\ProjectTypes      as ProjectTypes,
+    Manager\Models\ProjectActivities as ProjectActivities;
 
 use Mustache_Engine as Mustache;
 
@@ -22,9 +21,9 @@ class ProjectFilesController extends ControllerBase
 {
   public function IndexAction()
   {
-    $id = $this->dispatcher->getParam("project","int");
+    $unique  = $this->dispatcher->getParam("project","string");
+    $project = Projects::findFirstByUnique($unique);
 
-    $project = Projects::findFirst($id);
     $files = ProjectFiles::query()
     ->columns([
       'Manager\Models\ProjectFiles._',
@@ -40,11 +39,11 @@ class ProjectFilesController extends ControllerBase
     ->leftJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\ProjectFiles.user')
     ->where("Manager\Models\ProjectFiles.project = :project:")
     ->orderBy("uploaded DESC ,  title ASC")
-    ->bind(["project" => $id ])
+    ->bind(["project" => $project->_ ])
     ->execute();
     # use uid because clients can upload to
 
-    $this->view->files = $files;
+    $this->view->files   = $files;
     $this->view->project = $project;
     $this->view->pick("projects/files");
   }
@@ -58,7 +57,7 @@ class ProjectFilesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("project","int")):
+    elseif(!$this->dispatcher->getParam("project","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -76,9 +75,10 @@ class ProjectFilesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("project","int");
-      $user  = $this->session->get($this->rhyno_token);
-      $title = $this->request->getPost("title","string");
+      $unique   = $this->dispatcher->getParam("project","string");
+      $project  = Projects::findFirstByUnique($unique);
+      $user     = $this->session->get($this->rhyno_token);
+      $title    = $this->request->getPost("title","string");
 
       foreach($this->request->getUploadedFiles() as $file):
         $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
@@ -86,7 +86,7 @@ class ProjectFilesController extends ControllerBase
       endforeach;
 
       $file = new ProjectFiles;
-        $file->project   = $id;
+        $file->project   = $project->_;
         $file->user      = $user;
         $file->title     = $title;
         $file->file      = $filename;
@@ -94,7 +94,7 @@ class ProjectFilesController extends ControllerBase
       $file->save();
 
       $act = new ProjectActivities;
-        $act->project = $id;
+        $act->project = $project->_;
         $act->text    = "Uploaded '{$title}' to the project's files.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -102,7 +102,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "/project/files/{$id}";
+      $this->flags['redirect']   = "/project/files/{$unique}";
 
     endif;
 
@@ -126,6 +126,11 @@ class ProjectFilesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif(!$this->dispatcher->getParam("file","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No file was assigned.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -134,14 +139,13 @@ class ProjectFilesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("file","int");
-      $user  = $this->session->get($this->rhyno_token);
-
-      $file = ProjectFiles::findFirst($id);
-      $file->delete();
+      $id      = $this->dispatcher->getParam("file","int");
+      $file    = ProjectFiles::findFirst($id);
+      $project = Projects::findFirst($file->project);
+      $user    = $this->session->get($this->rhyno_token);
 
       unlink("assets/manager/files/{$file->file}");
-
+      $file->delete();
 
       $act = new ProjectActivities;
         $act->project = $file->project;
@@ -152,7 +156,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "/project/files/{$file->project}";
+      $this->flags['redirect']   = "/project/files/{$project->unique}";
 
     endif;
 
@@ -181,13 +185,13 @@ class ProjectFilesController extends ControllerBase
 
       $form = new Form();
       $inputs = [];
-      $pid = $this->dispatcher->getParam("project","int");
-      $uid = $this->dispatcher->getParam("file","int");
-      $method = $this->dispatcher->getParam("method","string");
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $uniqueF = $this->dispatcher->getParam("file","int");
+      $method  = $this->dispatcher->getParam("method","string");
 
-      if($uid)
+      if($uniqueF)
       {
-        $file = ProjectFiles::findFirst($uid);
+        $file = ProjectFiles::findFirst($uniqueF);
       }
 
       if($method == "remove"):
@@ -211,31 +215,25 @@ class ProjectFilesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/files/new/{$pid}";
+        $modal_action = "/project/files/new/{$uniqueP}";
         $modal_header = "Upload project files!";
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/files/delete/{$uid}";
+        $modal_action = "/project/files/delete/{$uniqueF}";
         $modal_header = "Remove Project files!";
 
         $modal_card = [
           "content"  => "Are you sure? The selected file will me permanently removed from the server."
         ];
 
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
-
       endif;
 
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {

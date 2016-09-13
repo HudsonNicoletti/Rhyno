@@ -2,10 +2,10 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Projects as Projects,
+use Manager\Models\Projects          as Projects,
     Manager\Models\ProjectActivities as ProjectActivities,
-    Manager\Models\ProjectInvoices as ProjectInvoices,
-    Manager\Models\InvoicePayments as InvoicePayments;
+    Manager\Models\ProjectInvoices   as ProjectInvoices,
+    Manager\Models\InvoicePayments   as InvoicePayments;
 
 use Mustache_Engine as Mustache;
 
@@ -21,12 +21,13 @@ class ProjectPaymentsController extends ControllerBase
 {
   public function IndexAction()
   {
-    $id = $this->dispatcher->getParam("project","int");
+    $unique = $this->dispatcher->getParam("project","string");
 
-    $project  = Projects::findFirst($id);
+    $project  = Projects::findFirstByUnique($unique);
     $payments = InvoicePayments::query()
     ->columns([
       "Manager\Models\InvoicePayments._",
+      "Manager\Models\InvoicePayments.unique",
       "Manager\Models\InvoicePayments.invoice as invoiceid",
       "Manager\Models\ProjectInvoices.unique as invoice",
       "Manager\Models\ProjectInvoices.title",
@@ -35,6 +36,10 @@ class ProjectPaymentsController extends ControllerBase
       "Manager\Models\InvoicePayments.date",
     ])
     ->innerJoin("Manager\Models\ProjectInvoices","Manager\Models\ProjectInvoices._ = Manager\Models\InvoicePayments.invoice")
+    ->where("Manager\Models\InvoicePayments.project = :project:")
+    ->bind([
+      "project" => $project->_
+    ])
     ->orderBy("date ASC")
     ->execute();
 
@@ -52,7 +57,7 @@ class ProjectPaymentsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("project","int")):
+    elseif(!$this->dispatcher->getParam("project","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -65,18 +70,21 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $pro = $this->dispatcher->getParam("project","int");
-      $user = $this->session->get($this->rhyno_token);
+      $unique   = $this->dispatcher->getParam("project","string");
+      $project  = Projects::findFirstByUnique($unique);
+      $user     = $this->session->get($this->rhyno_token);
 
       $pay = new InvoicePayments;
+        $pay->unique  = $this->uniqueCode("PAY");
         $pay->invoice = $this->request->getPost("invoice","int");
+        $pay->project = $project->_;
         $pay->amount  = $this->request->getPost("value","int");
         $pay->method  = $this->request->getPost("method","int");
         $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
       $pay->save();
 
       $act = new ProjectActivities;
-        $act->project = $pro;
+        $act->project = $project->_;
         $act->text    = "Added a new Payment.";
         $act->user    = $user;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -84,7 +92,7 @@ class ProjectPaymentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully added!";
-      $this->flags['redirect']   = "/project/payments/{$pro}";
+      $this->flags['redirect']   = "/project/payments/{$unique}";
 
     endif;
 
@@ -108,7 +116,7 @@ class ProjectPaymentsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("payment","int")):
+    elseif(!$this->dispatcher->getParam("payment","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No Payment Assigned";
@@ -121,15 +129,16 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("payment","int");
-      $pay = InvoicePayments::findFirst($id);
+      $unique = $this->dispatcher->getParam("payment","string");
+      $pay    = InvoicePayments::findFirstByUnique($unique);
       $pay->delete();
 
-      $project = ProjectInvoices::findFirst($pay->invoice)->project;
+      $invoice = ProjectInvoices::findFirst($pay->invoice);
+      $project = Projects::findFirst($invoice->project);
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully removed!";
-      $this->flags['redirect']   = "/project/payments/{$project}";
+      $this->flags['redirect']   = "/project/payments/{$project->unique}";
 
     endif;
 
@@ -156,19 +165,20 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-      $pro = $this->dispatcher->getParam("project","int");
-      $pay = $this->dispatcher->getParam("payment","int");
-      $method = $this->dispatcher->getParam("method","string");
+      $form     = new Form;
+      $inputs   = [];
+      $uniqueP  = $this->dispatcher->getParam("project","string");
+      $uniqueY  = $this->dispatcher->getParam("payment","string");
+      $method   = $this->dispatcher->getParam("method","string");
+      $project  = Projects::findFirstByUnique($uniqueP);
 
       if($method == "remove"):
 
       else:
         # CREATING ELEMENTS
-        $element['invoice'] = new Select( "invoice" , ProjectInvoices::findByProject($pro) ,[
+        $element['invoice'] = new Select( "invoice" , ProjectInvoices::findByProject($project->_) ,[
           'using' => ["_","title"],
-          'label' => "Payment Method",
+          'label' => "Invoice",
         ]);
         $element['method'] = new Select( "method" ,[
           1 => "Cash",
@@ -196,12 +206,12 @@ class ProjectPaymentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/payments/new/{$pro}";
+        $modal_action = "/project/payments/new/{$uniqueP}";
         $modal_header = "Add a Payment!";
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/payments/delete/{$pay}";
+        $modal_action = "/project/payments/delete/{$uniqueY}";
         $modal_header = "Remove Payment!";
 
         $modal_card = [

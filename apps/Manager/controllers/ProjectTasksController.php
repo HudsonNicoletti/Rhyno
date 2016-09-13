@@ -2,13 +2,12 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs         as Logs,
-    Manager\Models\Team         as Team,
-    Manager\Models\Assignments  as Assignments,
-    Manager\Models\Tasks        as Tasks,
-    Manager\Models\TaskCollaborators as TaskCollaborators,
-    Manager\Models\TaskResponses as TaskResponses,
-    Manager\Models\Projects      as Projects;
+use Manager\Models\Team              as Team,
+    Manager\Models\Tasks             as Tasks,
+    Manager\Models\Projects          as Projects,
+    Manager\Models\Assignments       as Assignments,
+    Manager\Models\TaskResponses     as TaskResponses,
+    Manager\Models\TaskCollaborators as TaskCollaborators;
 
 use Mustache_Engine as Mustache;
 
@@ -25,11 +24,13 @@ class ProjectTasksController extends ControllerBase
 {
   public function IndexAction()
   {
-    $id = $this->dispatcher->getParam("project","int");
+    $unique = $this->dispatcher->getParam("project","string");
+    $project = Projects::findFirstByUnique($unique);
 
     $tasks = Tasks::query()
     ->columns([
       'Manager\Models\Tasks._',
+      'Manager\Models\Tasks.unique',
       'Manager\Models\Tasks.title',
       'Manager\Models\Tasks.created',
       'Manager\Models\Tasks.deadline',
@@ -41,7 +42,7 @@ class ProjectTasksController extends ControllerBase
     ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\Tasks.assigned')
     ->where("Manager\Models\Tasks.project = :project:")
     ->bind([
-      "project" =>  $id
+      "project" => $project->_
     ])
     ->orderBy("status ASC ,deadline DESC")
     ->execute();
@@ -58,8 +59,8 @@ class ProjectTasksController extends ControllerBase
       ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\TaskCollaborators.member')
       ->where("Manager\Models\TaskCollaborators.task = :task: AND Manager\Models\TaskCollaborators.member != :manager:")
       ->bind([
-        "task"=>$task->_,
-        "manager"=>$task->assigned
+        "task"    => $task->_,
+        "manager" => $task->assigned
       ])
       ->orderBy("Manager\Models\Team.name ASC")
       ->execute();
@@ -73,7 +74,7 @@ class ProjectTasksController extends ControllerBase
 
     $this->view->tasks = $tasks;
     $this->view->collaborators = $collaborators;
-    $this->view->project = Projects::findFirst($id);
+    $this->view->project = $project;
     $this->view->pick("projects/tasks");
   }
 
@@ -86,7 +87,7 @@ class ProjectTasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("project","int")):
+    elseif(!$this->dispatcher->getParam("project","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No project was assigned.";
@@ -98,18 +99,20 @@ class ProjectTasksController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id = $this->dispatcher->getParam("project","int");
+      $unique  = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($unique);
       $manager = $this->request->getPost("manager","int");
       $members = $this->request->getPost("members");
 
       $task = new Tasks;
-        $task->project  = $id;
-        $task->title    = $this->request->getPost("title","string");
+        $task->unique       = $this->uniqueCode("TSK");
+        $task->project      = $project->_;
+        $task->title        = $this->request->getPost("title","string");
         $task->description  = $this->request->getPost("description","string");
-        $task->status   = 1;
-        $task->assigned = $this->request->getPost("manager","int");
-        $task->deadline = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
-        $task->created  = (new \DateTime())->format("Y-m-d H:i:s");
+        $task->status       = 1;
+        $task->assigned     = $this->request->getPost("manager","int");
+        $task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $task->created      = (new \DateTime())->format("Y-m-d H:i:s");
       if($task->save())
       {
         if(!in_array($manager,$members))
@@ -132,7 +135,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully created!";
-      $this->flags['redirect']   = "/project/tasks/{$id}";
+      $this->flags['redirect']   = "/project/tasks/{$unique}";
 
     endif;
 
@@ -156,7 +159,7 @@ class ProjectTasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("task","int")):
+    elseif(!$this->dispatcher->getParam("task","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No task was assigned.";
@@ -168,19 +171,19 @@ class ProjectTasksController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $id = $this->dispatcher->getParam("task","int");
+      $unique  = $this->dispatcher->getParam("task","string");
       $manager = $this->request->getPost("manager","int");
       $members = $this->request->getPost("members");
 
-      $task = Tasks::findFirst($id);
-        $task->title    = $this->request->getPost("title","string");
+      $task = Tasks::findFirstByUnique($unique);
+        $task->title        = $this->request->getPost("title","string");
         $task->description  = $this->request->getPost("description","string");
-        $task->assigned = $this->request->getPost("manager","int");
-        $task->deadline = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $task->assigned     = $this->request->getPost("manager","int");
+        $task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
       if($task->save())
       {
         # GET ALL Collaborators
-        $collabs = TaskCollaborators::findByTask($id);
+        $collabs = TaskCollaborators::findByTask($task->_);
         # Set array to push assigned collaborators
         $assignedCollabs = [];
         # Loop throgh already assigned collaborators
@@ -207,7 +210,7 @@ class ProjectTasksController extends ControllerBase
           if(!in_array($member,$assignedCollabs))
           {
             $tc = new TaskCollaborators;
-              $tc->task = $id;
+              $tc->task   = $task->_;
               $tc->member = $member;
               $tc->status = 1;
             $tc->save();
@@ -215,9 +218,11 @@ class ProjectTasksController extends ControllerBase
         }
       }
 
+      $project = Projects::findFirst($task->project);
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "/project/tasks/{$task->project}";
+      $this->flags['redirect']   = "/project/tasks/{$project->unique}";
 
     endif;
 
@@ -241,6 +246,11 @@ class ProjectTasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif(!$this->dispatcher->getParam("task","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "No task was assigned.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -249,11 +259,11 @@ class ProjectTasksController extends ControllerBase
 
     if($this->flags['status']):
 
-      $id = $this->dispatcher->getParam("task","int");
-
-      $task  = Tasks::findFirst($id);
-      $colab = TaskCollaborators::findByTask($id);
-      $resp   = TaskResponses::findByTask($id);
+      $unique  = $this->dispatcher->getParam("task","string");
+      $task    = Tasks::findFirstByUnique($unique);
+      $project = Projects::findFirst($task->project);
+      $colab   = TaskCollaborators::findByTask($task->_);
+      $resp    = TaskResponses::findByTask($task->_);
 
       $task->delete();
       $colab->delete();
@@ -261,7 +271,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully removed!";
-      $this->flags['redirect']   = "/project/tasks/{$task->project}";
+      $this->flags['redirect']   = "/project/tasks/{$project->unique}";
 
     endif;
 
@@ -288,16 +298,13 @@ class ProjectTasksController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-      $pid = $this->dispatcher->getParam("project","int");
-      $tid = $this->dispatcher->getParam("task","int");
-      $method = $this->dispatcher->getParam("method","string");
-
-      (!$pid) ? $pid = Tasks::findFirst($tid)->project : $pid = $pid;
-      if($tid){
-        $task = Tasks::findFirst($tid);
-      }
+      $form    = new Form;
+      $inputs  = [];
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $uniqueT = $this->dispatcher->getParam("task","string");
+      $method  = $this->dispatcher->getParam("method","string");
+      $task    = Tasks::findFirstByUnique($uniqueT);
+      $project = (!$uniqueP) ? Projects::findFirst($task->project) : Projects::findFirstByUnique($uniqueP);
 
       $members = Assignments::query()
       ->columns([
@@ -307,7 +314,7 @@ class ProjectTasksController extends ControllerBase
       ->innerJoin('Manager\Models\Team', 'Manager\Models\Team._ = Manager\Models\Assignments.member')
       ->where("Manager\Models\Assignments.project = :project:")
       ->bind([
-        "project" =>  $pid
+        "project" => $project->_
       ])
       ->orderBy("Manager\Models\Team.name ASC")
       ->execute();
@@ -355,48 +362,34 @@ class ProjectTasksController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/tasks/new/{$pid}";
+        $modal_action = "/project/tasks/new/{$uniqueP}";
         $modal_header = "Create a new Task!";
         $modal_card = [ "content" => "Notice that only assigned members to the project are able to be selected as the task collaborators. Also it's not necessary to select the task manager in the project collaborators section, It will be done automaticly ;)" ];
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/tasks/update/{$tid}";
+        $modal_action = "/project/tasks/update/{$uniqueT}";
         $modal_header = "Update Task Information!";
 
         $element['title']       ->setAttribute("active",true)->setAttribute("value",$task->title);
         $element['description'] ->setAttribute("active",true)->setAttribute("value",$task->description);
         $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($task->deadline))->format($this->rhyno_date));
         $element['manager']     ->setAttribute("active",false)->setAttribute("value", $task->assigned);
-        foreach(TaskCollaborators::findByTask($tid) as $tc)
+        foreach(TaskCollaborators::findByTask($task->_) as $tc)
         {
           $element[$tc->member]->setAttribute("checked",true);
-        }
-        foreach($element as $e)
-        {
-          $form->add($e);
         }
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/tasks/delete/{$tid}";
+        $modal_action = "/project/tasks/delete/{$uniqueT}";
         $modal_header = "Remove Project Task!";
 
         $modal_card = [
           "content"  => "Are you sure? The selected task will me permanently removed from the project."
         ];
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
 
       # IF REQUEST IS TO VIEW POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "view"):
@@ -434,6 +427,14 @@ class ProjectTasksController extends ControllerBase
 
       endif;
 
+
+      if($method != "view")
+      {
+        foreach($element as $e)
+        {
+          $form->add($e);
+        }
+      }
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {
