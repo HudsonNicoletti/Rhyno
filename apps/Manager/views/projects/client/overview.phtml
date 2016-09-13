@@ -5,11 +5,11 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li class="active"><a href="/project/overview/<?php echo $project->_;?>">Overview</a></li>
-              <li><a href="/project/files/<?php echo $project->_;?>">Files</a></li>
-              <li><a href="/project/estimates/<?php echo $project->_;?>">Estimates</a></li>
-              <li><a href="/project/invoices/<?php echo $project->_;?>">Invoices</a></li>
-              <li><a href="/project/payments/<?php echo $project->_;?>">Payments</a></li>
+              <li class="active"><a href="/project/overview/<?php echo $project->unique;?>">Overview</a></li>
+              <li><a href="/project/files/<?php echo $project->unique;?>">Files</a></li>
+              <li><a href="/project/estimates/<?php echo $project->unique;?>">Estimates</a></li>
+              <li><a href="/project/invoices/<?php echo $project->unique;?>">Invoices</a></li>
+              <li><a href="/project/payments/<?php echo $project->unique;?>">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -130,7 +130,7 @@
       <div class="col s12 m8">
 
         <div class="panel panel-bordered z-depth-1">
-          <form action="/project/note/<?php echo $project->_ ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+          <form action="/project/note/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
             <?php echo $form->render("security"); ?>
             <div class="panel-body">
               <textarea class="materialize-textarea" placeholder="Add a note to the project ..." name="text"></textarea>
