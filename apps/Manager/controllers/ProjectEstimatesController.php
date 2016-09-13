@@ -2,7 +2,8 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Projects           as Projects,
+use Manager\Models\Users              as Users,
+    Manager\Models\Projects           as Projects,
     Manager\Models\ProjectActivities  as ProjectActivities,
     Manager\Models\ProjectEstimates   as ProjectEstimates,
     Manager\Models\EstimateItems      as EstimateItems,
@@ -24,6 +25,7 @@ class ProjectEstimatesController extends ControllerBase
   public function IndexAction()
   {
     $id = $this->dispatcher->getParam("project","int");
+    $user = Users::findFirst($this->session->get($this->rhyno_token));
 
     $project   = Projects::findFirst($id);
     $estimates = ProjectEstimates::query()

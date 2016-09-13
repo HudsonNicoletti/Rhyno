@@ -118,6 +118,8 @@ class ControllerBase extends Controller
         return $this->response->redirect("/login");
       endif;
     }
+
+    $this->view->pagetitle = $this->configuration->app->title;
   }
 
   protected function URLGenerator($str)
