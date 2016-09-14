@@ -301,41 +301,41 @@ $router->add("/project/tasks/{project:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'index',
 ]);
 
-$router->add("/project/tasks/create/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/create", [
   'controller' => 'projecttasks',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/tasks/modify/{task:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/modify/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projecttasks',
   'action'     => 'modal',
   'method'     => 'modify',
 ]);
 
-$router->add("/project/tasks/overview/{task:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/overview/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projecttasks',
   'action'     => 'modal',
   'method'     => 'view',
 ]);
 
-$router->add("/project/tasks/remove/{task:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/remove/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projecttasks',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/tasks/new/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/new", [
   'controller' => 'projecttasks',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/tasks/update/{task:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/update/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projecttasks',
   'action'     => 'update',
 ])->via(["POST"]);
 
-$router->add("/project/tasks/delete/{task:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/delete/{task:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projecttasks',
   'action'     => 'delete',
 ])->via(["POST"]);

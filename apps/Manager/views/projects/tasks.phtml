@@ -29,7 +29,7 @@
             </div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/tasks/create/<?php echo $project->unique;?>">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique; ?>/tasks/create">
                 <span class="fa fa-plus"></span>
                 New Task
               </button>
@@ -72,13 +72,13 @@
                       </td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/tasks/overview/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/overview/<?php echo $task->unique ;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/tasks/modify/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/modify/<?php echo $task->unique ;?>">
                             <i class="material-icons">settings</i>
                           </button>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/tasks/remove/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/remove/<?php echo $task->unique ;?>">
                             <i class="material-icons">close</i>
                           </button>
                         </div>
