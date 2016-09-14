@@ -138,11 +138,14 @@
   }
 
   function maskup() {
-    let $this = $("[data-mask]"),
-        mask = $this.data("mask"),
-        reverse = $this.data("mask-reverse");
-    $this.mask(mask, {
-      "reverse": reverse
+    let $this = $("[data-mask]");
+
+    $this.each(function () {
+      let mask = $(this).data("mask"),
+          reverse = $(this).data("mask-reverse");
+      $(this).mask(mask, {
+        "reverse": reverse
+      });
     });
   }
 })(jQuery);
