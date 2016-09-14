@@ -26,15 +26,26 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueE = $this->dispatcher->getParam("estimate","string");
+
+    $project  = Projects::findFirstByUnique($uniqueP);
+    $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("estimate","string")):
+    elseif(!$uniqueP || !$uniqueE):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No estimate was assigned.";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project || !$estimate):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -44,12 +55,10 @@ class ProjectEstimateItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $unique   = $this->dispatcher->getParam("estimate","string");
-      $user     = Users::findFirst($this->session->get($this->rhyno_token));
       $title    = $this->request->getPost("title","string");
-      $estimate = ProjectEstimates::findFirstByUnique($unique);
 
       $itm = new EstimateItems;
+        $itm->unique   = $this->uniqueCode("ITM");
         $itm->estimate = $estimate->_;
         $itm->title    = $title;
         $itm->text     = $this->request->getPost("text","string");
@@ -58,15 +67,15 @@ class ProjectEstimateItemsController extends ControllerBase
       $itm->save();
 
       $act = new ProjectActivities;
-        $act->project = $estimate->project;
-        $act->text    = "Added a new estimate item, '{$title}' to the project estimate '#{$unique}'.";
-        $act->user    = $user->_;
+        $act->project = $project->_;
+        $act->text    = "Added a new estimate item, '{$title}' to the project estimate '#{$uniqueE}'.";
+        $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Estimate item successfully created!";
-      $this->flags['redirect']   = "/project/estimates/overview/{$unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates/overview/{$uniqueE}";
 
     endif;
 
@@ -85,15 +94,28 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueE = $this->dispatcher->getParam("estimate","string");
+    $uniqueI = $this->dispatcher->getParam("item","string");
+
+    $project  = Projects::findFirstByUnique($uniqueP);
+    $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
+    $item     = EstimateItems::findFirstByUnique($uniqueI);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("item","int")):
+    elseif(!$uniqueP || !$uniqueE || !$uniqueI):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No item was assigned.";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project || !$estimate || !$item):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -103,29 +125,24 @@ class ProjectEstimateItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $item     = $this->dispatcher->getParam("item","int");
-      $user     = Users::findFirst($this->session->get($this->rhyno_token));
       $title    = $this->request->getPost("title","string");
 
-      $itm = EstimateItems::findFirst($item);
-        $itm->title   = $title;
-        $itm->text    = $this->request->getPost("text","string");
-        $itm->amount  = $this->request->getPost("amount","int");
-        $itm->price   = $this->request->getPost("price","int");
-      $itm->save();
-
-      $estimate  = ProjectEstimates::findFirst($itm->estimate);
+      $item->title   = $title;
+      $item->text    = $this->request->getPost("text","string");
+      $item->amount  = $this->request->getPost("amount","int");
+      $item->price   = $this->request->getPost("price","int");
+      $item->save();
 
       $act = new ProjectActivities;
-        $act->project = $estimate->project;
-        $act->text    = "Updated a estimate item, '{$title}' to the project estimate '#{$estimate->unique}'.";
-        $act->user    = $user->_;
+        $act->project = $rpoject->_;
+        $act->text    = "Updated a estimate item, '{$title}' to the project estimate '#{$uniqueE}'.";
+        $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully updated!";
-      $this->flags['redirect']   = "/project/estimates/overview/{$estimate->unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates/overview/{$uniqueE}";
 
     endif;
 
@@ -144,15 +161,28 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueE = $this->dispatcher->getParam("estimate","string");
+    $uniqueI = $this->dispatcher->getParam("item","string");
+
+    $project  = Projects::findFirstByUnique($uniqueP);
+    $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
+    $item     = EstimateItems::findFirstByUnique($uniqueI);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("item","int")):
+    elseif(!$uniqueP || !$uniqueE || !$uniqueI):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No Item Assigned";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project || !$estimate || !$item):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -162,13 +192,11 @@ class ProjectEstimateItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $itm = EstimateItems::findFirst($this->dispatcher->getParam("item","int"));
-      $est = ProjectEstimates::findFirst($itm->estimate);
-      $itm->delete();
+      $item->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Estimate item successfully removed!";
-      $this->flags['redirect']   = "/project/estimates/overview/{$est->unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates/overview/{$uniqueE}";
 
     endif;
 
@@ -187,6 +215,11 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueE = $this->dispatcher->getParam("estimate","string");
+    $uniqueI = $this->dispatcher->getParam("item","string");
+    $method  = $this->dispatcher->getParam("method","string");
+
     if(!$this->request->isGet()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -197,13 +230,10 @@ class ProjectEstimateItemsController extends ControllerBase
 
       $form   = new Form;
       $inputs = [];
-      $unique = $this->dispatcher->getParam("estimate","string");
-      $itm    = $this->dispatcher->getParam("item","int");
-      $method = $this->dispatcher->getParam("method","string");
 
-      if($itm)
+      if($uniqueI)
       {
-        $item = EstimateItems::findFirst($itm);
+        $item = EstimateItems::findFirstByUnique($uniqueI);
       }
 
       if($method == "remove"):
@@ -235,13 +265,13 @@ class ProjectEstimateItemsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/estimates/item/new/{$unique}";
+        $modal_action = "/project/{$uniqueP}/estimates/{$uniqueE}/item/new";
         $modal_header = "Create a estimate item!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/estimates/item/update/{$itm}";
+        $modal_action = "/project/{$uniqueP}/estimates/{$uniqueE}/item/update/{$uniqueI}";
         $modal_header = "Update Project estimate item!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$item->title);
@@ -252,7 +282,7 @@ class ProjectEstimateItemsController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/estimates/item/delete/{$itm}";
+        $modal_action = "/project/{$uniqueP}/estimates/{$uniqueE}/item/delete/{$uniqueI}";
         $modal_header = "Remove Project estimate item!";
 
         $modal_card = [

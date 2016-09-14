@@ -429,45 +429,45 @@ $router->add("/project/estimates/{project:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'index',
 ]);
 
-$router->add("/project/estimates/create/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/create", [
   'controller' => 'projectestimates',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/estimates/modify/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/modify/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'modal',
   'method'     => 'modify',
 ]);
 
-$router->add("/project/estimates/remove/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/remove/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/estimates/overview/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/overview/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'overview',
 ]);
 
-$router->add("/project/estimates/new/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/new", [
   'controller' => 'projectestimates',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/estimates/update/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/update/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'update',
 ])->via(["POST"]);
 
-$router->add("/project/estimates/delete/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/delete/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'delete',
 ])->via(["POST"]);
 
-$router->add("/project/estimates/send/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/send/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'send',
 ])->via(["POST"]);
@@ -475,35 +475,35 @@ $router->add("/project/estimates/send/{estimate:[a-zA-Z0-9\_\-\.]+}", [
 # END   - ProjectEstimatesController
 # START - ProjectEstimateItemsController
 
-$router->add("/project/estimates/item/create/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/create", [
   'controller' => 'projectestimateitems',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/estimates/item/modify/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/modify/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimateitems',
   'action'     => 'modal',
   'method'     => 'modify',
 ]);
 
-$router->add("/project/estimates/item/remove/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/remove/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimateitems',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/estimates/item/new/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/new", [
   'controller' => 'projectestimateitems',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/estimates/item/update/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/update/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimateitems',
   'action'     => 'update',
 ])->via(["POST"]);
 
-$router->add("/project/estimates/item/delete/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0-9\_\-\.]+}/item/delete/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimateitems',
   'action'     => 'delete',
 ])->via(["POST"]);

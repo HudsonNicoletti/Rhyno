@@ -22,7 +22,7 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <form action="/project/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm">
+          <form action="/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm">
             <?php echo $form->render("security"); ?>
             <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
               <i class="material-icons">send</i>
@@ -96,7 +96,7 @@
             <div class="row">
               <br>
               <div class="col s12">
-                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/estimates/item/create/<?php echo $estimate->unique;?>">
+                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/create">
                   <span class="fa fa-plus"></span>
                   New Item
                 </button>
@@ -118,9 +118,9 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <?php foreach($items as $id => $item):?>
+                    <?php foreach($items as $item):?>
                       <tr data-searchable >
-                        <td><?php echo ($id + 1); ?></td>
+                        <td>#<?php echo $item->unique; ?></td>
                         <td><?php echo $item->title; ?></td>
                         <td><?php echo substr($item->text,0,50); ?> ...</td>
                         <td><?php echo $item->amount; ?></td>
@@ -128,10 +128,10 @@
                         <td>$<?php echo number_format(( ($item->price * $item->amount ) / 100),2,',','.'); ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/estimates/item/modify/<?php echo $item->_;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/modify/<?php echo $item->unique;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/estimates/item/remove/<?php echo $item->_;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/remove/<?php echo $item->unique;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>
