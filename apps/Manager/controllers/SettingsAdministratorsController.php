@@ -111,7 +111,7 @@ class SettingsAdministratorsController extends ControllerBase
 
     if(!$this->request->isGet()):
       $this->flags['status'] = false ;
-      $this->flags['title']  = "Erro ao Alterar!";
+      $this->flags['title']  = "Invalid Method.";
       $this->flags['text']   = "Metodo Inválido.";
     endif;
 

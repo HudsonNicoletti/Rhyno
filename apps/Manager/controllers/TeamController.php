@@ -51,6 +51,21 @@ class TeamController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif(!$this->request->getPost("name","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's name.";
+
+    elseif(!$email):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's e-mail address.";
+
+    elseif(!$username || !$password):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's login information.";
+
     elseif(!$this->isEmail($email)):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -98,9 +113,6 @@ class TeamController extends ControllerBase
         $member->save();
       }
 
-      $name = $this->request->getPost("name","string");
-      $this->logManager($this->logs->create,"a new team member, {$name}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Member successfully created!";
       $this->flags['redirect']   = "/team";
@@ -134,6 +146,21 @@ class TeamController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("name","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's name.";
+
+    elseif(!$email):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's e-mail address.";
+
+    elseif(!$username):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the member's login information.";
 
     elseif(!$this->isEmail($email)):
       $this->flags['status'] = false ;
@@ -178,9 +205,6 @@ class TeamController extends ControllerBase
         $m->phone         = $this->request->getPost("phone","string");
         $m->image         = $filename;
         $m->save();
-
-      $name = $this->request->getPost("name","string");
-      $this->logManager($this->logs->update,"{$name}\'s information");
 
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Member information successfully updated!";
@@ -264,8 +288,8 @@ class TeamController extends ControllerBase
 
     if(!$this->request->isGet()):
       $this->flags['status'] = false ;
-      $this->flags['title']  = "Erro ao Alterar!";
-      $this->flags['text']   = "Metodo Inválido.";
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
     endif;
 
     if($this->flags['status']):
