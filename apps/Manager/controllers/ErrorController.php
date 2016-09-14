@@ -15,4 +15,10 @@ class ErrorController extends ControllerBase
     $this->assets->addCss("assets/manager/css/error.css");
     $this->view->pick("error/500");
   }
+
+  public function ForbiddenAction()
+  {
+    $this->assets->addCss("assets/manager/css/error.css");
+    $this->view->pick("error/403");
+  }
 }
