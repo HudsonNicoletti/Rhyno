@@ -54,6 +54,21 @@ class ClientsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
+    elseif(!$this->request->getPost("name","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients name.";
+
+    elseif(!$email):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients e-mail address.";
+
+    elseif(!$username || !$password):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients login information.";
+
     elseif(!$this->isEmail($email)):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -111,9 +126,6 @@ class ClientsController extends ControllerBase
         $client->save();
       }
 
-      $name = $this->request->getPost("name","string");
-      $this->logManager($this->logs->create,"a new client, {$name}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Client successfully created!";
       $this->flags['redirect']   = "/clients";
@@ -147,6 +159,21 @@ class ClientsController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("name","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients name.";
+
+    elseif(!$email):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients e-mail address.";
+
+    elseif(!$username):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input the clients login information.";
 
     elseif(!$this->isEmail($email)):
       $this->flags['status'] = false ;
