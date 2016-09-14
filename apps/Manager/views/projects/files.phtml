@@ -29,7 +29,7 @@
       				</div>
 
               <div class="col s12">
-                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/files/create/<?php echo $project->unique;?>">
+                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/files/create">
                   <span class="fa fa-plus"></span>
                   New File
                 </button>
@@ -61,7 +61,7 @@
                             <button type="button" class="btn green lighten-1 waves-effect waves-light" data-download="<?php echo $file->file ;?>">
                               <span class="fa fa-cloud-download"></span>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/files/remove/<?php echo $file->_ ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/files/remove/<?php echo $file->unique ;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

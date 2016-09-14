@@ -348,13 +348,13 @@ $router->add("/project/files/{project:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'index',
 ]);
 
-$router->add("/project/files/create/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/files/create", [
   'controller' => 'projectfiles',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/files/remove/{file:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/files/remove/{file:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectfiles',
   'action'     => 'modal',
   'method'     => 'remove',
@@ -370,12 +370,12 @@ $router->add("/download/file/{file:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'downloadfile',
 ]);
 
-$router->add("/project/files/new/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/files/new", [
   'controller' => 'projectfiles',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/files/delete/{file:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/files/delete/{file:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectfiles',
   'action'     => 'delete',
 ])->via(["POST"]);
