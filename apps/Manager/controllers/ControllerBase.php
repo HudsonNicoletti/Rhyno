@@ -20,6 +20,7 @@ class ControllerBase extends Controller
   protected $rhyno_id;
   protected $rhyno_date;
   protected $rhyno_datetime;
+  protected $rhyno_user;
   protected $flags = [
     "status"    =>  true,
     "toast"     =>  "default",
@@ -52,10 +53,10 @@ class ControllerBase extends Controller
          ->addJs('assets/manager/js/main.js');
 
     #    SETS SESSION TOKENS GLOBALY ACCESSABLE
-    $this->rhyno_token = $this->configuration->app->token;
-    $this->rhyno_id    = $this->session->get($this->rhyno_token);
-    $this->rhyno_date  = $this->configuration->app->date_format;
-    $this->rhyno_datetime  = $this->configuration->app->datetime_format;
+    $this->rhyno_token    = $this->configuration->app->token;
+    $this->rhyno_id       = $this->session->get($this->rhyno_token);
+    $this->rhyno_date     = $this->configuration->app->date_format;
+    $this->rhyno_datetime = $this->configuration->app->datetime_format;
 
     if($this->session->has($this->rhyno_token))
     {
@@ -65,9 +66,12 @@ class ControllerBase extends Controller
 
       $id   = $this->session->get($this->rhyno_token);
       $user = Users::findFirst($id);
-      $info = ( $user->permission == $this->permissions->client ? Clients::findFirstByUid($id) : Team::findFirstByUid($id) );
-      $cont = $this->dispatcher->getControllerName();
 
+      $this->rhyno_user = $user;
+
+      $info = ( $this->rhyno_user->permission <= $this->permissions->client ) ? Clients::findFirstByUid($this->rhyno_user->_) : Team::findFirstByUid($this->rhyno_user->_);
+
+      $cont = $this->dispatcher->getControllerName();
       # Define as TeamController
       $team = ["team","departments"];
       $proj = ["projects","projectcategories","projectfiles","projectinvoices","projectestimates"];
@@ -204,5 +208,15 @@ class ControllerBase extends Controller
       $inv->save();
     }
 
+  }
+
+  protected function permissionHandler($permission)
+  {
+    switch ($permission)
+    {
+      case 'client': ($this->rhyno_user->permission >= $this->permissions->client) ? true : $this->response->redirect("error/forbidden"); break;
+      case 'team':   ($this->rhyno_user->permission >= $this->permissions->team)   ? true : $this->response->redirect("error/forbidden"); break;
+      case 'admin':  ($this->rhyno_user->permission >= $this->permissions->admin)  ? true : $this->response->redirect("error/forbidden"); break;
+    }
   }
 }
