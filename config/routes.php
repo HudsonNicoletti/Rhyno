@@ -239,13 +239,13 @@ $router->add("/client/delete/{client:[0-9]+}", [
 ])->via(["POST"]);
 # END   - ClientsController
 # START - AssignmentsController
-$router->add("/project/assignments/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/assignments", [
   'controller' => 'assignments',
   'action'     => 'modal',
   'method'     => 'assign',
 ]);
 
-$router->add("/project/assign/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/assign", [
   'controller' => 'assignments',
   'action'     => 'assign',
 ])->via(["POST"]);
@@ -263,7 +263,7 @@ $router->add("/project/modify/{project:[a-zA-Z0-9\_\-\.]+}", [
   'method'     => 'modify',
 ]);
 
-$router->add("/project/overview/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/overview", [
   'controller' => 'projects',
   'action'     => 'overview',
 ]);
@@ -296,7 +296,7 @@ $router->add("/project/note/{project:[a-zA-Z0-9\_\-\.]+}", [
 
 # END   - ProjectsController
 # START - ProjectTasksController
-$router->add("/project/tasks/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks", [
   'controller' => 'projecttasks',
   'action'     => 'index',
 ]);
@@ -343,7 +343,7 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/tasks/delete/{task:[a-zA-Z0-
 # END   - ProjectTasksController
 # START - ProjectFilesController
 
-$router->add("/project/files/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/files", [
   'controller' => 'projectfiles',
   'action'     => 'index',
 ]);
@@ -424,7 +424,7 @@ $router->add("/project/categories/delete/{category:[0-9]+}", [
 # END   - ProjectCategoriesController
 # START - ProjectEstimatesController
 
-$router->add("/project/estimates/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates", [
   'controller' => 'projectestimates',
   'action'     => 'index',
 ]);
@@ -511,45 +511,45 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/{estimate:[a-zA-Z0
 # END   - ProjectEstimateItemsController
 # START - ProjectInvoicesController
 
-$router->add("/project/invoices/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices", [
   'controller' => 'projectinvoices',
   'action'     => 'index',
 ]);
 
-$router->add("/project/invoices/create/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/create", [
   'controller' => 'projectinvoices',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/invoices/modify/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/modify/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoices',
   'action'     => 'modal',
   'method'     => 'modify',
 ]);
 
-$router->add("/project/invoices/remove/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/remove/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoices',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/invoices/overview/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/overview/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoices',
   'action'     => 'overview',
 ]);
 
-$router->add("/project/invoices/new/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/new", [
   'controller' => 'projectinvoices',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/invoices/update/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/update/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoices',
   'action'     => 'update',
 ])->via(["POST"]);
 
-$router->add("/project/invoices/delete/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/delete/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoices',
   'action'     => 'delete',
 ])->via(["POST"]);
@@ -557,35 +557,35 @@ $router->add("/project/invoices/delete/{invoice:[a-zA-Z0-9\_\-\.]+}", [
 # END   - ProjectInvoicesController
 # START - ProjectInvoiceItemsController
 
-$router->add("/project/invoices/item/create/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/create", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/invoices/item/modify/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/modify/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'modal',
   'method'     => 'modify',
 ]);
 
-$router->add("/project/invoices/item/remove/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/remove/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/invoices/item/new/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/new", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/invoices/item/update/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/update/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'update',
 ])->via(["POST"]);
 
-$router->add("/project/invoices/item/delete/{item:[0-9]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/item/delete/{item:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectinvoiceitems',
   'action'     => 'delete',
 ])->via(["POST"]);
@@ -593,29 +593,29 @@ $router->add("/project/invoices/item/delete/{item:[0-9]+}", [
 # END   - ProjectInvoiceItemsController
 # START - ProjectPaymentsController
 
-$router->add("/project/payments/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments", [
   'controller' => 'projectpayments',
   'action'     => 'index',
 ]);
 
-$router->add("/project/payments/create/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/create", [
   'controller' => 'projectpayments',
   'action'     => 'modal',
   'method'     => 'create',
 ]);
 
-$router->add("/project/payments/remove/{payment:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/remove/{payment:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectpayments',
   'action'     => 'modal',
   'method'     => 'remove',
 ]);
 
-$router->add("/project/payments/new/{project:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/new", [
   'controller' => 'projectpayments',
   'action'     => 'new',
 ])->via(["POST"]);
 
-$router->add("/project/payments/delete/{payment:[a-zA-Z0-9\_\-\.]+}", [
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/delete/{payment:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectpayments',
   'action'     => 'delete',
 ])->via(["POST"]);

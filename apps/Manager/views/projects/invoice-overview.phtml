@@ -5,12 +5,12 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/overview/<?php echo $project->unique;?>">Overview</a></li>
-              <li><a href="/project/tasks/<?php echo $project->unique;?>">Tasks</a></li>
-              <li><a href="/project/files/<?php echo $project->unique;?>">Files</a></li>
-              <li><a href="/project/estimates/<?php echo $project->unique;?>">Estimates</a></li>
-              <li class="active"><a href="/project/invoices/<?php echo $project->unique;?>">Invoices</a></li>
-              <li><a href="/project/payments/<?php echo $project->unique;?>">Payments</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li class="active"><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -75,7 +75,7 @@
             <div class="row">
               <br>
               <div class="col s12">
-                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/invoices/item/create/<?php echo $invoice->unique;?>">
+                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/invoices/<?php echo $invoice->unique;?>/item/create">
                   <span class="fa fa-plus"></span>
                   New Item
                 </button>
@@ -85,6 +85,7 @@
                 <table class="responsive-table">
                   <thead>
                     <tr>
+                      <th>ID</th>
                       <th>Title</th>
                       <th>Description</th>
                       <th>Issued</th>
@@ -99,6 +100,7 @@
                   <tbody>
                     <?php foreach($items as $item):?>
                       <tr data-searchable >
+                        <td><?php echo $item->unique; ?></td>
                         <td><?php echo $item->title; ?></td>
                         <td><?php echo substr($item->text,0,50); ?> ...</td>
                         <td><?php echo (new DateTime($item->issued))->format($date_format); ?></td>
@@ -107,10 +109,10 @@
                         <td>$<?php echo number_format(( ($item->price * $item->amount ) / 100),2,',','.'); ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/invoices/item/modify/<?php echo $item->_;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/<?php echo $invoice->unique;?>/item/modify/<?php echo $item->unique;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/invoices/item/remove/<?php echo $item->_;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/<?php echo $invoice->unique;?>/item/remove/<?php echo $item->unique;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

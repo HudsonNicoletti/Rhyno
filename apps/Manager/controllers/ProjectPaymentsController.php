@@ -21,9 +21,9 @@ class ProjectPaymentsController extends ControllerBase
 {
   public function IndexAction()
   {
-    $unique = $this->dispatcher->getParam("project","string");
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $project  = Projects::findFirstByUnique($uniqueP);
 
-    $project  = Projects::findFirstByUnique($unique);
     $payments = InvoicePayments::query()
     ->columns([
       "Manager\Models\InvoicePayments._",
@@ -52,15 +52,33 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $project = Projects::findFirstByUnique($uniqueP);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("project","string")):
+    elseif(!$uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No project was assigned.";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$this->request->getPost("value","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a payment value.";
+
+    elseif(!$this->request->getPost("date","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a date.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -69,10 +87,6 @@ class ProjectPaymentsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-
-      $unique   = $this->dispatcher->getParam("project","string");
-      $project  = Projects::findFirstByUnique($unique);
-      $user     = $this->session->get($this->rhyno_token);
 
       $pay = new InvoicePayments;
         $pay->unique  = $this->uniqueCode("PAY");
@@ -85,14 +99,14 @@ class ProjectPaymentsController extends ControllerBase
 
       $act = new ProjectActivities;
         $act->project = $project->_;
-        $act->text    = "Added a new Payment.";
-        $act->user    = $user;
+        $act->text    = "Added a new Payment '#{$pay->unique}'.";
+        $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully added!";
-      $this->flags['redirect']   = "/project/payments/{$unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/payments";
 
     endif;
 
@@ -111,15 +125,25 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueY = $this->dispatcher->getParam("payment","string");
+    $project = Projects::findFirstByUnique($uniqueP);
+    $payment = InvoicePayments::findFirstByUnique($uniqueY);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("payment","string")):
+    elseif(!$uniqueP || !$uniqueY):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No Payment Assigned";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project || !$payment):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -129,16 +153,11 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $unique = $this->dispatcher->getParam("payment","string");
-      $pay    = InvoicePayments::findFirstByUnique($unique);
-      $pay->delete();
-
-      $invoice = ProjectInvoices::findFirst($pay->invoice);
-      $project = Projects::findFirst($invoice->project);
+      $payment->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully removed!";
-      $this->flags['redirect']   = "/project/payments/{$project->unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/payments";
 
     endif;
 
@@ -206,12 +225,12 @@ class ProjectPaymentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/payments/new/{$uniqueP}";
+        $modal_action = "/project/{$uniqueP}/payments/new";
         $modal_header = "Add a Payment!";
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/payments/delete/{$uniqueY}";
+        $modal_action = "/project/{$uniqueP}/payments/delete/{$uniqueY}";
         $modal_header = "Remove Payment!";
 
         $modal_card = [

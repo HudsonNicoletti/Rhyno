@@ -110,7 +110,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "/project/files/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/files";
 
     endif;
 
@@ -170,7 +170,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "/project/files/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/files";
 
     endif;
 

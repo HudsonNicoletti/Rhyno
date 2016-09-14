@@ -108,6 +108,16 @@ class ProjectTasksController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "You don't have permission to complete this action.";
 
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("deadline","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a deadline.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -150,7 +160,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully created!";
-      $this->flags['redirect']   = "/project/tasks/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/tasks";
 
     endif;
 
@@ -199,6 +209,16 @@ class ProjectTasksController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah, thats not valid! This task is not part of this project!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("deadline","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a deadline.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -255,7 +275,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "/project/tasks/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/tasks";
 
     endif;
 
@@ -319,7 +339,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully removed!";
-      $this->flags['redirect']   = "/project/tasks/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/tasks";
 
     endif;
 

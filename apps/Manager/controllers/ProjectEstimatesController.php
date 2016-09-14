@@ -177,7 +177,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully created!";
-      $this->flags['redirect']   = "/project/estimates/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
 
     endif;
 
@@ -240,7 +240,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully updated!";
-      $this->flags['redirect']   = "/project/estimates/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
 
     endif;
 
@@ -294,7 +294,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully removed!";
-      $this->flags['redirect']   = "/project/estimates/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
 
     endif;
 
@@ -354,7 +354,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully sent to client!";
-      $this->flags['redirect']   = "/project/estimates/{$uniqueP}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
 
     endif;
 

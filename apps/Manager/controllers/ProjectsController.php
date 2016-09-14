@@ -25,10 +25,8 @@ class ProjectsController extends ControllerBase
 {
     public function IndexAction()
     {
-      $user = Users::findFirst($this->session->get($this->rhyno_token));
-
       # SELECT VIEW
-      if($user->permission >= $this->permissions->team):
+      if($this->rhyno_user->permission >= $this->permissions->team):
 
         $projects = Projects::query()
         ->columns([
@@ -52,7 +50,7 @@ class ProjectsController extends ControllerBase
         $this->view->projects = $projects;
         $this->view->pick("projects/index");
 
-      elseif($user->permission <= $this->permissions->client):
+      elseif($this->rhyno_user->permission <= $this->permissions->client):
 
         $projects = Projects::query()
         ->columns([
@@ -87,7 +85,6 @@ class ProjectsController extends ControllerBase
       ->addCss("assets/manager/css/progressbar.css")
       ->addCss("assets/manager/css/pages/profile.css");
 
-      $user = Users::findFirst($this->session->get($this->rhyno_token));
       $unique = $this->dispatcher->getParam("project","string");
       $form = new Form;
 
@@ -174,9 +171,9 @@ class ProjectsController extends ControllerBase
         'value' => $this->security->getToken(),
       ]));
 
-      if($user->permission >= $this->permissions->team):
+      if($this->rhyno_user->permission >= $this->permissions->team):
         $this->view->pick("projects/overview");
-      elseif($user->permission <= $this->permissions->client):
+      elseif($this->rhyno_user->permission <= $this->permissions->client):
         $this->view->pick("projects/client/overview");
       endif;
 
@@ -191,15 +188,23 @@ class ProjectsController extends ControllerBase
     {
       $this->response->setContentType("application/json");
 
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($uniqueP);
+
       if(!$this->request->isPost()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$this->dispatcher->getParam("project","string")):
+      elseif(!$uniqueP):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "No Project was assigned!";
+        $this->flags['title']  = "Wrong number of parameters.";
+
+      elseif(!$project):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Unable to locate in database.";
 
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
@@ -209,19 +214,16 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $unique = $this->dispatcher->getParam("project","string");
-        $project = Projects::findFirstByUnique($unique);
-
         $act = new ProjectActivities;
           $act->project = $project->_;
           $act->text    = $this->request->getPost("text","string");
-          $act->user    = $this->session->get($this->rhyno_token);
+          $act->user    = $this->rhyno_user->_;
           $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
         $act->save();
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project note created!";
-        $this->flags['redirect']   = "/project/overview/{$unique}";
+        $this->flags['redirect']   = "/project/{$uniqueP}/overview";
       endif;
 
       return $this->response->setJsonContent([
@@ -244,6 +246,16 @@ class ProjectsController extends ControllerBase
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
+      elseif(!$this->request->getPost("title","string")):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Please input a project title.";
+
+      elseif(!$this->request->getPost("deadline","string")):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Please select a deadline.";
+
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
@@ -260,7 +272,7 @@ class ProjectsController extends ControllerBase
           $project->created       = (new \DateTime())->format("Y-m-d H:i:s");
           $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
           $project->status        = 1;
-          $project->description   = $this->request->getPost("description");
+          $project->description   = $this->request->getPost("description","string");
         $project->save();
 
         $this->flags['toast']      = "success";
@@ -284,15 +296,23 @@ class ProjectsController extends ControllerBase
     {
       $this->response->setContentType("application/json");
 
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($uniqueP);
+
       if(!$this->request->isPost()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$this->dispatcher->getParam("project","string")):
+      elseif(!$uniqueP):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "No project assigned.";
+        $this->flags['title']  = "Wrong number of parameters.";
+
+      elseif(!$project):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Unable to locate in database.";
 
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
@@ -302,14 +322,11 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $unique = $this->dispatcher->getParam("project","string");
-
-        $project = Projects::findFirstByUnique($unique);
-          $project->title         = $this->request->getPost("title","string");
-          $project->type          = $this->request->getPost("type","int");
-          $project->client        = $this->request->getPost("client","int");
-          $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
-          $project->description   = $this->request->getPost("description");
+        $project->title         = $this->request->getPost("title","string");
+        $project->type          = $this->request->getPost("type","int");
+        $project->client        = $this->request->getPost("client","int");
+        $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $project->description   = $this->request->getPost("description","string");
         $project->save();
 
         $this->flags['toast']      = "success";
@@ -332,15 +349,23 @@ class ProjectsController extends ControllerBase
     {
       $this->response->setContentType("application/json");
 
+      $uniqueP = $this->dispatcher->getParam("project","string");
+      $project = Projects::findFirstByUnique($uniqueP);
+
       if(!$this->request->isPost()):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$this->dispatcher->getParam("project","string")):
+      elseif(!$uniqueP):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "No project assigned.";
+        $this->flags['title']  = "Wrong number of parameters.";
+
+      elseif(!$project):
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = "Unable to locate in database.";
 
       elseif(!$this->security->checkToken()):
         $this->flags['status'] = false ;
@@ -350,8 +375,6 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $unique   = $this->dispatcher->getParam("project","string");
-        $project  = Projects::findFirstByUnique($unique);
         $tasks    = Tasks::findByProject($project->_);
         $assigns  = Assignments::findByProject($project->_);
 
@@ -468,8 +491,8 @@ class ProjectsController extends ControllerBase
           $modal_header = "Update project information!";
 
           $element['title']       ->setAttribute("active",true)->setAttribute("value",$project[0]->title);
-          $element['deadline']    ->setAttribute("active",true)->setAttribute("value",$project[0]->deadline);
-          $element['description'] ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->description))->format($this->rhyno_date));
+          $element['description'] ->setAttribute("active",true)->setAttribute("value",$project[0]->description);
+          $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->deadline))->format($this->rhyno_date));
           $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
           $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
 

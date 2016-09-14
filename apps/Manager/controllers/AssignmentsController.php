@@ -29,15 +29,23 @@ class AssignmentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $project = Projects::findFirstByUnique($uniqueP);
+
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("project","string")):
+    elseif(!$uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No project assigned.";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -47,8 +55,6 @@ class AssignmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $unique      = $this->dispatcher->getParam("project","string");
-      $project     = Projects::findFirstByUnique($unique);
       $members     = $this->request->getPost("members");
       $assignments = Assignments::findByProject($project->_);
 
@@ -63,7 +69,7 @@ class AssignmentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "members successfully assigned to the project!";
-      $this->flags['redirect']   = "/project/overview/{$unique}";
+      $this->flags['redirect']   = "/project/{$uniqueP}/overview";
 
     endif;
 
@@ -128,7 +134,7 @@ class AssignmentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "assign" ):
         $modal_form   = true;
-        $modal_action = "/project/assign/{$unique}";
+        $modal_action = "/project/{$unique}/assign";
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
           "content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'
