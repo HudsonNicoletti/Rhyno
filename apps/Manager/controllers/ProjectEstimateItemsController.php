@@ -47,6 +47,26 @@ class ProjectEstimateItemsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
+    elseif(!$estimate->project == $project->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Whoah, this estimate is not part of this project!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("amount","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input an amount.";
+
+    elseif(!$this->request->getPost("price","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a unit price.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -117,6 +137,26 @@ class ProjectEstimateItemsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
+    elseif(!$item->estimate == $estimate->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Whoah, this item is not part of this project's estimate!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("amount","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input an amount.";
+
+    elseif(!$this->request->getPost("price","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a unit price.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -183,6 +223,11 @@ class ProjectEstimateItemsController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$item->estimate == $estimate->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Whoah, this item is not part of this project's estimate!";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;

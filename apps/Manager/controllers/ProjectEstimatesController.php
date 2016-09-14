@@ -133,11 +133,6 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
-
     elseif(!$uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -147,6 +142,26 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("issue","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a issue date.";
+
+    elseif(!$this->request->getPost("due","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a due date.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -207,11 +222,6 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
-
     elseif(!$uniqueP || !$uniqueE):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -221,6 +231,31 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$estimate->project == $project->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Estimate is not part of this project!";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title.";
+
+    elseif(!$this->request->getPost("issue","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a issue date.";
+
+    elseif(!$this->request->getPost("due","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a due date.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -280,6 +315,11 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
+    elseif(!$estimate->project == $project->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Estimate is not part of this project!";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -333,6 +373,11 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$estimate->project == $project->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Estimate is not part of this project!";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
