@@ -219,4 +219,43 @@ class ControllerBase extends Controller
       case 'admin':  ($this->rhyno_user->permission >= $this->permissions->admin)  ? true : $this->response->redirect("error/forbidden"); break;
     }
   }
+
+  protected function CurrencyConverter($value, $currency)
+  {
+    settype($value, "float");
+    $c = $this->CurrencyRateCheck();
+
+    if(!array_key_exists($currency,$c->rates))
+    {
+      return false;
+    }
+    else
+    {
+      return (object) [
+        "values"  => (object)[
+          "original"   => $value,
+          "converted"  => ($c->rates[$currency] * $value),
+        ],
+        "codes"  => (object)[
+          "original"   => $this->configuration->app->currency,
+          "converted"  => $currency,
+        ]
+      ];
+    }
+  }
+
+  private function CurrencyRateCheck()
+  {
+    # Set api base to app's default
+    $api = "http://api.fixer.io/latest?base={$this->configuration->app->currency}";
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_URL,$api);
+    $result = curl_exec($ch);
+    curl_close($ch);
+
+    return (object) json_decode($result, true);
+  }
 }
