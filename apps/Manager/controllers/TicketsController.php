@@ -23,8 +23,7 @@ class TicketsController extends ControllerBase
 {
   public function IndexAction()
   {
-    $user = Users::findFirst($this->session->get($this->rhyno_token));
-    if($user->permission >= $this->permissions->team):
+    if($this->rhyno_user->permission >= $this->permissions->team):
       $tickets = Tickets::query()
       ->columns([
         'Manager\Models\Tickets._',
@@ -44,7 +43,7 @@ class TicketsController extends ControllerBase
       $this->view->tickets = $tickets;
       $this->view->pick("tickets/index");
 
-    elseif($user->permission <= $this->permissions->client):
+    elseif($this->rhyno_user->permission <= $this->permissions->client):
       $tickets = Tickets::query()
       ->columns([
         'Manager\Models\Tickets._',
@@ -57,7 +56,7 @@ class TicketsController extends ControllerBase
       ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
       ->where("Manager\Models\Tickets.uid = :client:")
       ->bind([
-        "client" => $user->_
+        "client" => $this->rhyno_user->_
       ])
       ->execute();
 
@@ -73,7 +72,6 @@ class TicketsController extends ControllerBase
                  ->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
 
     $unique = $this->dispatcher->getParam("ticket","string");
-    $user = Users::findFirst($this->session->get($this->rhyno_token));
 
     $ticket = Tickets::query()
     ->columns([
@@ -132,13 +130,13 @@ class TicketsController extends ControllerBase
     ]));
 
 
-    if($user->permission >= $this->permissions->team):
+    if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("tickets/overview");
-    elseif($user->permission <= $this->permissions->client):
+    elseif($this->rhyno_user->permission <= $this->permissions->client):
       $this->view->pick("tickets/client/overview");
     endif;
 
-    $this->view->me = $user->_;
+    $this->view->me = $this->rhyno_user->_;
     $this->view->form = $form;
     $this->view->ticket = $ticket[0];
     $this->view->responses = $responses;
