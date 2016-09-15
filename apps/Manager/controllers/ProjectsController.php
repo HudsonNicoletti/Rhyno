@@ -67,7 +67,7 @@ class ProjectsController extends ControllerBase
         ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
         ->where("Manager\Models\Clients.uid = :client:")
         ->bind([
-          "client" => $user->_
+          "client" => $this->rhyno_user->_
         ])
         ->orderBy("deadline ASC")
         ->execute();
