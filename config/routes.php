@@ -80,7 +80,7 @@ $router->add("/task/send/{task:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'send',
 ])->via(["POST"]);
 # END   - TasksController
-# START - MyTicketsController
+# START - TicketsController
 $router->add("/tickets/create", [
   'controller' => 'tickets',
   'action'     => 'modal',
@@ -113,7 +113,40 @@ $router->add("/ticket/status/close/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'status',
   'method'     => 'close'
 ])->via(["POST"]);
-# END   - MyTicketsController
+# END   - TicketsController
+# START - TicketCategoriesController
+$router->add("/ticket/categories", [
+  'controller' => 'ticketcategories',
+  'action'     => 'index'
+]);
+$router->add("/ticket/categories/create", [
+  'controller' => 'ticketcategories',
+  'action'     => 'modal',
+  'method'     => 'create'
+]);
+$router->add("/ticket/categories/modify/{category:[0-9]+}", [
+  'controller' => 'ticketcategories',
+  'action'     => 'modal',
+  'method'     => 'modify'
+]);
+$router->add("/ticket/categories/remove/{category:[0-9]+}", [
+  'controller' => 'ticketcategories',
+  'action'     => 'modal',
+  'method'     => 'remove'
+]);
+$router->add("/ticket/categories/new", [
+  'controller' => 'ticketcategories',
+  'action'     => 'new',
+])->via(["POST"]);
+$router->add("/ticket/categories/update/{category:[0-9]+}", [
+  'controller' => 'ticketcategories',
+  'action'     => 'update',
+])->via(["POST"]);
+$router->add("/ticket/categories/delete/{category:[0-9]+}", [
+  'controller' => 'ticketcategories',
+  'action'     => 'delete',
+])->via(["POST"]);
+# END   - TicketCategoriesController
 # START - TeamController
 $router->add("/team/create", [
   'controller' => 'team',
