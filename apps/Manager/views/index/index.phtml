@@ -62,16 +62,16 @@
 
 					<div class="panel-footer valign-wrapper">
 						<div class="col s4 valign center-align bordered">
-							<div class="value">37</div>
+							<div class="value"><?php echo $tickets['open']; ?></div>
 							<div class="description">Open</div>
 						</div>
 						<div class="col s4 valign center-align bordered">
-							<div class="value">30</div>
-							<div class="description">Completed</div>
+							<div class="value"><?php echo $tickets['pending']; ?></div>
+							<div class="description">In Progress</div>
 						</div>
 						<div class="col s4 valign center-align">
-							<div class="value">67</div>
-							<div class="description">Total</div>
+							<div class="value"><?php echo $tickets['closed']; ?></div>
+							<div class="description">Closed</div>
 						</div>
 					</div>
 				</div>
