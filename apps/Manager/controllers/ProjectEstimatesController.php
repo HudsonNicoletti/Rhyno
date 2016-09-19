@@ -114,9 +114,7 @@ class ProjectEstimatesController extends ControllerBase
     ])
     ->execute();
 
-    $items = EstimateItems::findByEstimate($estimate[0]->_);
-
-    $form->add(new Hidden( "security" ,[
+        $form->add(new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken(),
     ]));
@@ -129,10 +127,18 @@ class ProjectEstimatesController extends ControllerBase
 
     $c = Clients::findFirst($project->client);
     $y = Currencies::findFirst($c->currency);
+    $itemval = [];
+
+    $items = EstimateItems::findByEstimate($estimate[0]->_);
+    foreach ($items as $i)
+    {
+      $itemval[$i->_] = $this->CurrencyConverter($i->price,$y->code);
+    }
 
     $this->view->project  = $project;
     $this->view->estimate = $estimate[0];
     $this->view->value    = $this->CurrencyConverter($estimate[0]->total,$y->code);
+    $this->view->itemval  = $itemval;
     $this->view->items    = $items;
     $this->view->form     = $form;
   }

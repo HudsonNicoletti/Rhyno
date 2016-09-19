@@ -120,8 +120,12 @@
                         <td><?php echo $item->title; ?></td>
                         <td><?php echo substr($item->text,0,50); ?> ...</td>
                         <td><?php echo $item->amount; ?></td>
-                        <td>$<?php echo number_format(( $item->price / 100),2,',','.'); ?></td>
-                        <td>$<?php echo number_format(( ($item->price * $item->amount ) / 100),2,',','.'); ?></td>
+                        <td>
+                          <a class="tooltipped pointer" data-position="top" data-tooltip="$<?php echo number_format(( $itemval[$item->_]->values->original / 100),2,',','.'). " {$itemval[$item->_]->codes->original} "; ?>" >$<?php echo number_format(( $itemval[$item->_]->values->converted / 100),2,',','.'). " {$itemval[$item->_]->codes->converted} "; ?></a>
+                        </td>
+                        <td>
+                          <a class="tooltipped pointer" data-position="top" data-tooltip="$<?php echo number_format(( ($itemval[$item->_]->values->original * $item->amount)/ 100),2,',','.'). " {$itemval[$item->_]->codes->original} "; ?>" >$<?php echo number_format(( ($itemval[$item->_]->values->converted * $item->amount) / 100),2,',','.'). " {$itemval[$item->_]->codes->converted} "; ?></a>
+                        </td>
                       </tr>
                     <?php endforeach; ?>
                   </tbody>
