@@ -4,6 +4,8 @@ namespace Manager\Controllers;
 
 use Manager\Models\Users              as Users,
     Manager\Models\Projects           as Projects,
+    Manager\Models\Clients           as Clients,
+    Manager\Models\Currencies         as Currencies,
     Manager\Models\ProjectActivities  as ProjectActivities,
     Manager\Models\ProjectEstimates   as ProjectEstimates,
     Manager\Models\EstimateItems      as EstimateItems,
@@ -70,9 +72,20 @@ class ProjectEstimatesController extends ControllerBase
       ])
       ->orderBy("Manager\Models\ProjectEstimates.due ASC")
       ->execute();
-      $this->view->pick("projects/client/estimates");
-    endif;
 
+      $c = Clients::findFirstByUid($this->rhyno_user->_);
+      $y = Currencies::findFirst($c->currency);
+      $v = [];
+
+      foreach($estimates as $e)
+      {
+        $v[$e->_] = $this->CurrencyConverter($e->value,$y->code);
+      }
+
+      $this->view->value = $v;
+      $this->view->pick("projects/client/estimates");
+
+    endif;
     $this->view->project   = $project;
     $this->view->estimates = $estimates;
   }
@@ -114,8 +127,12 @@ class ProjectEstimatesController extends ControllerBase
       $this->view->pick("projects/client/estimate-overview");
     endif;
 
+    $c = Clients::findFirst($project->client);
+    $y = Currencies::findFirst($c->currency);
+
     $this->view->project  = $project;
     $this->view->estimate = $estimate[0];
+    $this->view->value    = $this->CurrencyConverter($estimate[0]->total,$y->code);
     $this->view->items    = $items;
     $this->view->form     = $form;
   }

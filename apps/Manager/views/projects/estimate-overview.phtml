@@ -74,8 +74,12 @@
             <h5>Overview</h5>
           </li>
         	<li class="collection-item">
-        	  <strong class='teal-text text-darken-2'>Total Value:</strong>
-            <span class="pull-right">$<?php echo number_format(($estimate->total/100),2,',','.'); ?></span>
+        	  <strong class='teal-text text-darken-2'>Total Value ( Original ):</strong>
+            <span class="pull-right">$<?php echo number_format(($value->values->original/100),2,',','.')." {$value->codes->original} "; ?></span>
+        	</li>
+        	<li class="collection-item">
+        	  <strong class='teal-text text-darken-2'>Total Value ( Converted ):</strong>
+            <span class="pull-right">$<?php echo number_format(($value->values->converted/100),2,',','.')." {$value->codes->converted} "; ?></span>
         	</li>
         	<li class="collection-item">
         	  <strong class='amber-text text-darken-4'>Recurrent Invoice:</strong>

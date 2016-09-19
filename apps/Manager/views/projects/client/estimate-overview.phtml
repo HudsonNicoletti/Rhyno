@@ -5,12 +5,11 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/overview/<?php echo $project->unique;?>">Overview</a></li>
-              <li><a href="/project/tasks/<?php echo $project->unique;?>">Tasks</a></li>
-              <li><a href="/project/files/<?php echo $project->unique;?>">Files</a></li>
-              <li class="active"><a href="/project/estimates/<?php echo $project->unique;?>">Estimates</a></li>
-              <li><a href="/project/invoices/<?php echo $project->unique;?>">Invoices</a></li>
-              <li><a href="/project/payments/<?php echo $project->unique;?>">Payments</a></li>
+              <li><a href="/project/<?php echo $project->unique ;?>/overview">Overview</a></li>
+              <li><a href="/project/<?php echo $project->unique ;?>/files">Files</a></li>
+              <li class="active"><a href="/project/<?php echo $project->unique ;?>/estimates">Estimates</a></li>
+              <li><a href="/project/<?php echo $project->unique ;?>/invoices">Invoices</a></li>
+              <li><a href="/project/<?php echo $project->unique ;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -48,10 +47,9 @@
                 <?php
                   switch($estimate->status)
                   {
-                    case 1 : echo "<i class='material-icons tooltipped pointer small amber-text text-accent-4' data-tooltip='Pending'>warning</i>"; break;
-                    case 2 : echo "<i class='material-icons tooltipped pointer small indigo-text text-darken-2' data-tooltip='Sent'>send</i>"; break;
-                    case 3 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Invoiced'>done</i>"; break;
-                    case 4 : echo "<i class='material-icons tooltipped pointer small blue-text  text-accent-4' data-tooltip='Revised'>settings_backup_restore</i>"; break;
+                    case 2 : echo "<i class='material-icons tooltipped pointer small amber-text text-accent-4' data-tooltip='Pending Confirmation'>warning</i>"; break;
+                    case 3 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Confirmed and Invoiced'>done</i>"; break;
+                    case 4 : echo "<i class='material-icons tooltipped pointer small blue-text  text-accent-4' data-tooltip='Being Revised'>settings_backup_restore</i>"; break;
                     case 5 : echo "<i class='material-icons tooltipped pointer small red-text   text-darken-2' data-tooltip='Declined'>clear</i>"; break;
                   }
                 ?>
@@ -78,8 +76,12 @@
             <h5>Overview</h5>
           </li>
         	<li class="collection-item">
-        	  <strong class='teal-text text-darken-2'>Total Value:</strong>
-            <span class="pull-right">$<?php echo number_format(($estimate->total/100),2,',','.'); ?></span>
+        	  <strong class='teal-text text-darken-2'>Total Value ( Original ):</strong>
+            <span class="pull-right">$<?php echo number_format(($value->values->original/100),2,',','.')." {$value->codes->original} "; ?></span>
+        	</li>
+        	<li class="collection-item">
+        	  <strong class='teal-text text-darken-2'>Total Value ( Converted ):</strong>
+            <span class="pull-right">$<?php echo number_format(($value->values->converted/100),2,',','.')." {$value->codes->converted} "; ?></span>
         	</li>
         	<li class="collection-item">
         	  <strong class='amber-text text-darken-4'>Recurrent Invoice:</strong>
