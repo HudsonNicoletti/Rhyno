@@ -95,6 +95,19 @@ $di['mail'] = function () use ($cf) {
 };
 
 #   Configure system login permissions
+$di['payment'] = function () use ($cf) {
+
+  $paypal_credentials = explode(":?:", $cf->credentials->paypal);
+  $stripe_credentials = explode(":?:", $cf->credentials->stripe);
+
+  $api = new \PayPal\Rest\ApiContext(new \PayPal\Auth\OAuthTokenCredential(
+    $paypal_credentials[0], // ClientID
+    $paypal_credentials[1]  // ClientSecret
+  ));
+    return $cf->permissions;
+};
+
+#   Configure system login permissions
 $di['permissions'] = function () use ($cf) {
     return $cf->permissions;
 };
