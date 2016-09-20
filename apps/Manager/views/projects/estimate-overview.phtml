@@ -75,7 +75,7 @@
           </li>
         	<li class="collection-item">
         	  <strong class='teal-text text-darken-2'>Total Value:</strong>
-            <span class="pull-right">$<?php echo number_format(($value->values->original/100),2,',','.')." {$value->codes->original} "; ?></span>
+            <span class="pull-right">$<?php echo number_format(($estimate->total / 100),2,',','.'); ?></span>
         	</li>
         	<li class="collection-item">
         	  <strong class='amber-text text-darken-4'>Recurrent Invoice:</strong>

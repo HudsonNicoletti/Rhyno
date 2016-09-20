@@ -227,7 +227,16 @@ class ControllerBase extends Controller
 
     if(!array_key_exists($currency,$c->rates))
     {
-      return false;
+      return (object) [
+        "values"  => (object)[
+          "original"   => $value,
+          "converted"  => $value,
+        ],
+        "codes"  => (object)[
+          "original"   => $this->configuration->app->currency,
+          "converted"  => $this->configuration->app->currency,
+        ]
+      ];
     }
     else
     {
