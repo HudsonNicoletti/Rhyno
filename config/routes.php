@@ -485,6 +485,24 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/overview/{estimate
   'action'     => 'overview',
 ]);
 
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/decline/{estimate:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectestimates',
+  'action'     => 'modal',
+  'method'     => 'decline',
+]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/accept/{estimate:[a-zA-Z0-9\_\-\.]+}/submit", [
+  'controller' => 'projectestimates',
+  'action'     => 'submit',
+  'method'     => 'accept',
+]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/decline/{estimate:[a-zA-Z0-9\_\-\.]+}/submit", [
+  'controller' => 'projectestimates',
+  'action'     => 'submit',
+  'method'     => 'decline',
+]);
+
 $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/new", [
   'controller' => 'projectestimates',
   'action'     => 'new',

@@ -4,11 +4,14 @@ namespace Manager\Controllers;
 
 use Manager\Models\Users              as Users,
     Manager\Models\Projects           as Projects,
-    Manager\Models\Clients           as Clients,
+    Manager\Models\Clients            as Clients,
     Manager\Models\Currencies         as Currencies,
     Manager\Models\ProjectActivities  as ProjectActivities,
     Manager\Models\ProjectEstimates   as ProjectEstimates,
+    Manager\Models\ProjectInvoices    as ProjectInvoices,
+    Manager\Models\InvoiceItems       as InvoiceItems,
     Manager\Models\EstimateItems      as EstimateItems,
+    Manager\Models\EstimateReviews    as EstimateReviews,
     Manager\Models\EstimateRequests   as EstimateRequests;
 
 use Mustache_Engine as Mustache;
@@ -439,6 +442,122 @@ class ProjectEstimatesController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
+  public function SubmitAction()
+  {
+    $this->response->setContentType("application/json");
+
+    $method  = $this->dispatcher->getParam("method","string");
+    $uniqueP = $this->dispatcher->getParam("project","string");
+    $uniqueE = $this->dispatcher->getParam("estimate","string");
+
+    $project  = Projects::findFirstByUnique($uniqueP);
+    $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$method || !$uniqueP || !$uniqueE):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project || !$estimate):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$estimate->project == $project->_):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Estimate is not part of this project!";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      if($method == "accept")
+      {
+
+        $this->flags['title'] = "Project estimate successfully accepted & invoiced!";
+
+        $estimate->status = 3;
+        $estimate->save();
+
+        $inv = new ProjectInvoices;
+          $inv->unique  = $this->uniqueCode("INV");
+          $inv->project = $project->_;
+          $inv->status  = 1;
+          $inv->title   = $estimate->title;
+          $inv->issue   = (new \DateTime($estimate->issue))->format("Y-m-d H:i:s");
+          $inv->due     = (new \DateTime($estimate->due))->format("Y-m-d H:i:s");
+          $inv->recurring = $estimate->recurring;
+        if($inv->save()){
+          foreach(EstimateItems::findByEstimate($estimate->_) as $i)
+          {
+            $itm = new InvoiceItems;
+              $itm->unique  = $this->uniqueCode("ITM");
+              $itm->invoice = $inv->_;
+              $itm->title   = $i->title;
+              $itm->text    = $i->text;
+              $itm->amount  = $i->amount;
+              $itm->price   = $i->price;
+              $itm->issued  = $i->issued;
+            $itm->save();
+          }
+        }
+
+      }
+      elseif($method == "decline")
+      {
+        if($this->request->getPost("review"))
+        {
+          $this->flags['title'] = "Project estimate successfully declined & will be revised!";
+
+          $estimate->status = 4;
+          $review = new EstimateReviews;
+            $review->estimate = $estimate->_;
+            $review->text     = $this->request->getPost("text","string");
+            $review->date     = (new \DateTime())->format("Y-m-d H:i:s");
+          $review->save();
+        }
+        else
+        {
+          $this->flags['title'] = "Project estimate successfully declined!";
+          $estimate->status = 5;
+        }
+
+        $estimate->save();
+      }
+      else {}
+      // $act = new ProjectActivities;
+      //   $act->project = $project->_;
+      //   $act->text    = "Estimate '#{$uniqueE}' sent to client.";
+      //   $act->user    = $this->rhyno_user->_;
+      //   $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      // $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
   public function ModalAction()
   {
     $this->response->setContentType("application/json");
@@ -464,6 +583,16 @@ class ProjectEstimatesController extends ControllerBase
 
       if($method == "remove"):
 
+      elseif($method == "decline"):
+        # CREATING ELEMENTS
+        $element['text'] = new Textarea( "text" ,[
+          'class' => "materialize-textarea",
+          'label' => "Please describe whats wrong.",
+        ]);
+        $element['review'] = new Check( "review" ,[
+          'label' => "Send a modification request?",
+          'switch' => true
+        ]);
       else:
         # CREATING ELEMENTS
         $element['title'] = new Text( "title" ,[
@@ -513,6 +642,14 @@ class ProjectEstimatesController extends ControllerBase
 
         $modal_card = [
           "content"  => "Are you sure? The selected estimate will me permanently removed from the server along with it's items."
+        ];
+      elseif ($method == "decline"):
+        $modal_form   = true;
+        $modal_action = "/project/{$uniqueP}/estimates/decline/{$uniqueE}/submit";
+        $modal_header = "What's Wrong?";
+
+        $modal_card = [
+          "content"  => "Hmm, seems that you're not satisfied with this estimate. You can request a modification to this estimate or just cancel and forget about it ;)"
         ];
 
       endif;
