@@ -512,12 +512,15 @@ class ProjectEstimatesController extends ControllerBase
           }
         }
 
+        $activity = "Estimate '#{$uniqueE}' was accepted and invoiced as '#{$inv->unique}' ";
+
       }
       elseif($method == "decline")
       {
         if($this->request->getPost("review"))
         {
           $this->flags['title'] = "Project estimate successfully declined & will be revised!";
+          $activity = "Estimate '#{$uniqueE}' was declined and requested a review.";
 
           $estimate->status = 4;
           $review = new EstimateReviews;
@@ -529,18 +532,20 @@ class ProjectEstimatesController extends ControllerBase
         else
         {
           $this->flags['title'] = "Project estimate successfully declined!";
+          $activity = "Estimate '#{$uniqueE}' was declined.";
           $estimate->status = 5;
         }
 
         $estimate->save();
       }
       else {}
-      // $act = new ProjectActivities;
-      //   $act->project = $project->_;
-      //   $act->text    = "Estimate '#{$uniqueE}' sent to client.";
-      //   $act->user    = $this->rhyno_user->_;
-      //   $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      // $act->save();
+
+      $act = new ProjectActivities;
+        $act->project = $project->_;
+        $act->text    = $activity;
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
