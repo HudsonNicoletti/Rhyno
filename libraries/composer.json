@@ -4,8 +4,9 @@
   },
 
   "require": {
-    "mustache/mustache"  : "2.*",
-    "phpmailer/phpmailer": "5.*",
-    "gregwar/image": "2.*"
+    "mustache/mustache"       : "*",
+    "phpmailer/phpmailer"     : "*",
+    "gregwar/image"           : "*",
+    "paypal/rest-api-sdk-php" : "*"
   }
 }
