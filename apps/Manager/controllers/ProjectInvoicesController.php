@@ -3,7 +3,9 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Users              as Users,
+    Manager\Models\Clients            as Clients,
     Manager\Models\Projects           as Projects,
+    Manager\Models\Currencies         as Currencies,
     Manager\Models\ProjectActivities  as ProjectActivities,
     Manager\Models\ProjectInvoices    as ProjectInvoices,
     Manager\Models\InvoicePayments    as InvoicePayments,
@@ -51,6 +53,16 @@ class ProjectInvoicesController extends ControllerBase
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoices");
     elseif($this->rhyno_user->permission <= $this->permissions->client):
+      $c = Clients::findFirstByUid($this->rhyno_user->_);
+      $y = Currencies::findFirst($c->currency);
+      $v = [];
+
+      foreach($invoices as $i)
+      {
+        $v[$i->_] = $this->CurrencyConverter($i->value,$y->code);
+      }
+
+      $this->view->value = $v;
       $this->view->pick("projects/client/invoices");
     endif;
 
