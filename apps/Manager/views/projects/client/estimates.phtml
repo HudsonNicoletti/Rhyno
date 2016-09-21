@@ -43,8 +43,7 @@
                     <th>Due Date</th>
                     <th>Recurrent Invoice</th>
                     <th>Items</th>
-                    <th>Original Value</th>
-                    <th>Converted Value</th>
+                    <th>Value</th>
                     <th><i class="fa fa-cogs"></i></th>
                   </tr>
                 </thead>
@@ -75,8 +74,11 @@
                         ?>
                       </td>
                       <td><?php echo (!$estimate->items ? 0 : $estimate->items); ?></td>
-                      <td>$<?php echo number_format(($value[$estimate->_]->values->original/100),2,',','.')." {$value[$estimate->_]->codes->original} "; ?></td>
-                      <td>$<?php echo number_format(($value[$estimate->_]->values->converted/100),2,',','.')." {$value[$estimate->_]->codes->converted} "; ?></td>
+                      <td>
+                        <a class="tooltipped pointer" data-tooltip="$<?php echo number_format(($value[$estimate->_]->values->original/100),2,',','.')." {$value[$estimate->_]->codes->original} "; ?>">
+                          $<?php echo number_format(($value[$estimate->_]->values->converted/100),2,',','.')." {$value[$estimate->_]->codes->converted} "; ?>
+                        </a>
+                      </td>
                       <td>
                         <div class="btn-group">
                           <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $estimate->unique;?>">
