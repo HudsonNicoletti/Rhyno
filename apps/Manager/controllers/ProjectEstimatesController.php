@@ -586,10 +586,20 @@ class ProjectEstimatesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
-    elseif(!$this->reuqest->getPost("title")):
+    elseif(!$this->request->getPost("title")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Please input a title for this request.";
+
+    elseif(!$this->request->getPost("text")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please describe what you need.";
+
+    elseif(!$this->request->getPost("budget")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a budget for this request.";
 
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
@@ -599,73 +609,24 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
-      if($method == "accept")
-      {
-
-        $this->flags['title'] = "Project estimate successfully accepted & invoiced!";
-
-        $estimate->status = 3;
-        $estimate->save();
-
-        $inv = new ProjectInvoices;
-          $inv->unique  = $this->uniqueCode("INV");
-          $inv->project = $project->_;
-          $inv->status  = 1;
-          $inv->title   = $estimate->title;
-          $inv->issue   = (new \DateTime($estimate->issue))->format("Y-m-d H:i:s");
-          $inv->due     = (new \DateTime($estimate->due))->format("Y-m-d H:i:s");
-          $inv->recurring = $estimate->recurring;
-        if($inv->save()){
-          foreach(EstimateItems::findByEstimate($estimate->_) as $i)
-          {
-            $itm = new InvoiceItems;
-              $itm->unique  = $this->uniqueCode("ITM");
-              $itm->invoice = $inv->_;
-              $itm->title   = $i->title;
-              $itm->text    = $i->text;
-              $itm->amount  = $i->amount;
-              $itm->price   = $i->price;
-              $itm->issued  = $i->issued;
-            $itm->save();
-          }
-        }
-
-        $activity = "Estimate '#{$uniqueE}' was accepted and invoiced as '#{$inv->unique}' ";
-
-      }
-      elseif($method == "decline")
-      {
-        if($this->request->getPost("review"))
-        {
-          $this->flags['title'] = "Project estimate successfully declined & will be revised!";
-          $activity = "Estimate '#{$uniqueE}' was declined and requested a review.";
-
-          $estimate->status = 4;
-          $review = new EstimateReviews;
-            $review->estimate = $estimate->_;
-            $review->text     = $this->request->getPost("text","string");
-            $review->date     = (new \DateTime())->format("Y-m-d H:i:s");
-          $review->save();
-        }
-        else
-        {
-          $this->flags['title'] = "Project estimate successfully declined!";
-          $activity = "Estimate '#{$uniqueE}' was declined.";
-          $estimate->status = 5;
-        }
-
-        $estimate->save();
-      }
-      else {}
+      $req = new EstimateRequests;
+        $req->project   = $project->_;
+        $req->title     = $this->request->getPost("title","string");
+        $req->text      = $this->request->getPost("text","string");
+        $req->budget    = $this->request->getPost("budget","int");
+        $req->reference = $this->request->getPost("reference","string");
+        $req->date      = (new \DateTime())->format("Y-m-d H:i:s");
+      $req->save();
 
       $act = new ProjectActivities;
         $act->project = $project->_;
-        $act->text    = $activity;
+        $act->text    = "Requested an estimate.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
+      $this->flags['title']      = "Estimate request sent!";
       $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
 
     endif;
