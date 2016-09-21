@@ -474,6 +474,17 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/modify/{estimate:[
   'method'     => 'modify',
 ]);
 
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/create/request", [
+  'controller' => 'projectestimates',
+  'action'     => 'modal',
+  'method'     => 'request',
+]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/request", [
+  'controller' => 'projectestimates',
+  'action'     => 'request',
+])->via(["POST"]);
+
 $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates/remove/{estimate:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectestimates',
   'action'     => 'modal',
