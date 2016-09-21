@@ -563,6 +563,124 @@ class ProjectEstimatesController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
+  public function RequestAction()
+  {
+    $this->response->setContentType("application/json");
+
+    $uniqueP = $this->dispatcher->getParam("project","string");
+
+    $project  = Projects::findFirstByUnique($uniqueP);
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$uniqueP):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$this->reuqest->getPost("title")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title for this request.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      if($method == "accept")
+      {
+
+        $this->flags['title'] = "Project estimate successfully accepted & invoiced!";
+
+        $estimate->status = 3;
+        $estimate->save();
+
+        $inv = new ProjectInvoices;
+          $inv->unique  = $this->uniqueCode("INV");
+          $inv->project = $project->_;
+          $inv->status  = 1;
+          $inv->title   = $estimate->title;
+          $inv->issue   = (new \DateTime($estimate->issue))->format("Y-m-d H:i:s");
+          $inv->due     = (new \DateTime($estimate->due))->format("Y-m-d H:i:s");
+          $inv->recurring = $estimate->recurring;
+        if($inv->save()){
+          foreach(EstimateItems::findByEstimate($estimate->_) as $i)
+          {
+            $itm = new InvoiceItems;
+              $itm->unique  = $this->uniqueCode("ITM");
+              $itm->invoice = $inv->_;
+              $itm->title   = $i->title;
+              $itm->text    = $i->text;
+              $itm->amount  = $i->amount;
+              $itm->price   = $i->price;
+              $itm->issued  = $i->issued;
+            $itm->save();
+          }
+        }
+
+        $activity = "Estimate '#{$uniqueE}' was accepted and invoiced as '#{$inv->unique}' ";
+
+      }
+      elseif($method == "decline")
+      {
+        if($this->request->getPost("review"))
+        {
+          $this->flags['title'] = "Project estimate successfully declined & will be revised!";
+          $activity = "Estimate '#{$uniqueE}' was declined and requested a review.";
+
+          $estimate->status = 4;
+          $review = new EstimateReviews;
+            $review->estimate = $estimate->_;
+            $review->text     = $this->request->getPost("text","string");
+            $review->date     = (new \DateTime())->format("Y-m-d H:i:s");
+          $review->save();
+        }
+        else
+        {
+          $this->flags['title'] = "Project estimate successfully declined!";
+          $activity = "Estimate '#{$uniqueE}' was declined.";
+          $estimate->status = 5;
+        }
+
+        $estimate->save();
+      }
+      else {}
+
+      $act = new ProjectActivities;
+        $act->project = $project->_;
+        $act->text    = $activity;
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
   public function ModalAction()
   {
     $this->response->setContentType("application/json");
@@ -587,6 +705,24 @@ class ProjectEstimatesController extends ControllerBase
       }
 
       if($method == "remove"):
+
+      elseif($method == "request"):
+        # CREATING ELEMENTS
+        $element['title'] = new Text( "title" ,[
+          'label' => "Estimate Title",
+        ]);
+        $element['text'] = new Textarea( "text" ,[
+          'class' => "materialize-textarea",
+          'label' => "What you want done?",
+        ]);
+        $element['budget'] = new Text( "budget" ,[
+          'label' => "What budget do you have in mind?",
+          'data-mask'         => "000.000.000.000.000,00",
+          'data-mask-reverse' => true,
+        ]);
+        $element['reference'] = new Text( "reference" ,[
+          'label' => "Do you have any reference link?",
+        ]);
 
       elseif($method == "decline"):
         # CREATING ELEMENTS
@@ -648,6 +784,16 @@ class ProjectEstimatesController extends ControllerBase
         $modal_card = [
           "content"  => "Are you sure? The selected estimate will me permanently removed from the server along with it's items."
         ];
+
+      elseif ($method == "request"):
+        $modal_form   = true;
+        $modal_action = "/project/{$uniqueP}/estimates/request";
+        $modal_header = "Estimate Request";
+
+        $modal_card = [
+          "content"  => "Please fill out the form with all the details so we can analyze your request and send you an estimate."
+        ];
+
       elseif ($method == "decline"):
         $modal_form   = true;
         $modal_action = "/project/{$uniqueP}/estimates/decline/{$uniqueE}/submit";
