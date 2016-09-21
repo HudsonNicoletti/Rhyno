@@ -255,16 +255,25 @@ class ControllerBase extends Controller
 
   private function CurrencyRateCheck()
   {
-    # Set api base to app's default
-    $api = "http://api.fixer.io/latest?base={$this->configuration->app->currency}";
+    $json      = (object) json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json"),true);
+    $today     = new \DateTime("now");
+    $json_date = new \DateTime($json->date);
 
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_URL,$api);
-    $result = curl_exec($ch);
-    curl_close($ch);
+    if($json_date < $today)
+    {
+      $api = "http://api.fixer.io/latest?base={$this->configuration->app->currency}";
 
-    return (object) json_decode($result, true);
+      $ch = curl_init();
+      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_setopt($ch, CURLOPT_URL,$api);
+      $result = curl_exec($ch);
+      curl_close($ch);
+
+      file_put_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json", $result);
+      $json = (object) json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json"),true);
+    }
+
+    return $json;
   }
 }
