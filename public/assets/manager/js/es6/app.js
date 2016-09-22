@@ -110,7 +110,8 @@
           let value = ($this.data("convert") / 100)
 
           if(!rate){
-            console.log(value)
+            $this.attr("data-tooltip", currencyFormat(value, "$") +" "+ r.base )
+            $this.text( currencyFormat(value, "$")  +" "+ r.base )
           }
           else{
             $this.attr("data-tooltip", currencyFormat(value, "$") +" "+ r.base )
