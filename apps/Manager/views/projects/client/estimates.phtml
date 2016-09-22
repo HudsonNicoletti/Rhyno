@@ -75,7 +75,20 @@
                       </td>
                       <td><?php echo (!$estimate->items ? 0 : $estimate->items); ?></td>
                       <td>
-                        <a class="tooltipped pointer convert" data-convert="<?php echo $estimate->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip=""></a>
+                        <a class="tooltipped pointer convert" data-convert="<?php echo $estimate->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip="">
+                          <!--  Preloader -->
+                          <div class="preloader-wrapper small active">
+                            <div class="spinner-layer spinner-teal-only">
+                              <div class="circle-clipper left">
+                                <div class="circle"></div>
+                              </div><div class="gap-patch">
+                                <div class="circle"></div>
+                              </div><div class="circle-clipper right">
+                                <div class="circle"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
                       </td>
                       <td>
                         <div class="btn-group">

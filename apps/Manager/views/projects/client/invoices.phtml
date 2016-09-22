@@ -72,7 +72,20 @@
                       </td>
                       <td><?php echo (!$invoice->items ? 0 : $invoice->items); ?></td>
                       <td>
-                        <a class="tooltipped pointer" data-convert="<?php echo $invoice->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip=""></a>
+                        <a class="tooltipped pointer convert" data-convert="<?php echo $invoice->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip="">
+                          <!--  Preloader -->
+                          <div class="preloader-wrapper small active">
+                            <div class="spinner-layer spinner-teal-only">
+                              <div class="circle-clipper left">
+                                <div class="circle"></div>
+                              </div><div class="gap-patch">
+                                <div class="circle"></div>
+                              </div><div class="circle-clipper right">
+                                <div class="circle"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
                       </td>
                       <td>
                         <div class="btn-group">
