@@ -275,7 +275,7 @@ class ControllerBase extends Controller
     $today     = new \DateTime("now");
     $json_date = new \DateTime($json->date);
 
-    if($json_date < $today)
+    if(!$json->base ||$json_date < $today)
     {
       $api = "http://api.fixer.io/latest?base={$this->configuration->app->currency}";
 
