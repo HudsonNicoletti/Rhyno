@@ -75,9 +75,7 @@
                       </td>
                       <td><?php echo (!$estimate->items ? 0 : $estimate->items); ?></td>
                       <td>
-                        <a class="tooltipped pointer" data-tooltip="$<?php echo number_format(($value[$estimate->_]->values->original/100),2,',','.')." {$value[$estimate->_]->codes->original} "; ?>">
-                          $<?php echo number_format(($value[$estimate->_]->values->converted/100),2,',','.')." {$value[$estimate->_]->codes->converted} "; ?>
-                        </a>
+                        <a class="tooltipped pointer convert" data-convert="<?php echo $estimate->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip=""></a>
                       </td>
                       <td>
                         <div class="btn-group">

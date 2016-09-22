@@ -21,6 +21,10 @@ $router->add("/logout", [
   'controller' => 'login',
   'action'     => 'logout',
 ]);
+$router->add("/currencyRates", [
+  'controller' => 'index',
+  'action'     => 'currencyRates',
+]);
 # END   - IndexController
 
 # START - AccountController

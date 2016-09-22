@@ -76,19 +76,11 @@ class ProjectEstimatesController extends ControllerBase
       ->orderBy("Manager\Models\ProjectEstimates.due ASC")
       ->execute();
 
-      $c = Clients::findFirstByUid($this->rhyno_user->_);
-      $y = Currencies::findFirst($c->currency);
-      $v = [];
-
-      foreach($estimates as $e)
-      {
-        $v[$e->_] = $this->CurrencyConverter($e->value,$y->code);
-      }
-
-      $this->view->value = $v;
+      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $this->view->pick("projects/client/estimates");
 
     endif;
+
     $this->view->project   = $project;
     $this->view->estimates = $estimates;
   }

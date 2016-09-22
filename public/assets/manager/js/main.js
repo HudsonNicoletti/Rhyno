@@ -243,6 +243,10 @@
     });
   }
 
+  function currencyFormat(n, currency) {
+    return currency + " " + n.toFixed(2).replace(/(\d)(?=(\d{3})+\.)/g, "$1.");
+  }
+
   $("body").delegate("form[role='AjaxForm']", "submit", function () {
     AjaxForm(this);
     return false;
@@ -285,6 +289,27 @@
       }
     });
   });
+
+  if ($("[data-convert]").length) {
+    $.get("/currencyRates", function (r) {
+      const currency = $("[data-convert]").eq(0).data('currency'),
+            rate = r.rates[currency];
+
+      $("[data-convert]").each(function () {
+        const $this = $(this);
+        $this.ready(function () {
+          let value = $this.data("convert") / 100;
+
+          if (!rate) {
+            console.log(value);
+          } else {
+            $this.attr("data-tooltip", currencyFormat(value, "$") + " " + r.base);
+            $this.text(currencyFormat(value * rate, "$") + " " + currency);
+          }
+        });
+      });
+    });
+  }
 
   const $ModalTrigger = $('[data-ajax]');
 

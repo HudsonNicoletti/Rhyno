@@ -4,13 +4,14 @@ namespace Manager\Controllers;
 
 use Mustache_Engine as Mustache;
 
-use Manager\Models\Logs     as Logs,
-    Manager\Models\Team     as Team,
-    Manager\Models\Users    as Users,
-    Manager\Models\Clients  as Clients,
+use Manager\Models\Logs            as Logs,
+    Manager\Models\Team            as Team,
+    Manager\Models\Users           as Users,
+    Manager\Models\Clients         as Clients,
+    Manager\Models\Currencies      as Currencies,
     Manager\Models\ProjectInvoices as ProjectInvoices,
     Manager\Models\InvoicePayments as InvoicePayments,
-    Manager\Models\InvoiceItems as InvoiceItems;
+    Manager\Models\InvoiceItems    as InvoiceItems;
 
 use Phalcon\Mvc\Controller;
 
@@ -21,6 +22,7 @@ class ControllerBase extends Controller
   protected $rhyno_date;
   protected $rhyno_datetime;
   protected $rhyno_user;
+  protected $rhyno_user_info;
   protected $flags = [
     "status"    =>  true,
     "toast"     =>  "default",
@@ -67,9 +69,13 @@ class ControllerBase extends Controller
       $id   = $this->session->get($this->rhyno_token);
       $user = Users::findFirst($id);
 
+      # SET User data
       $this->rhyno_user = $user;
 
       $info = ( $this->rhyno_user->permission <= $this->permissions->client ) ? Clients::findFirstByUid($this->rhyno_user->_) : Team::findFirstByUid($this->rhyno_user->_);
+
+      # set team or client info
+      $this->rhyno_user_info = $info;
 
       $cont = $this->dispatcher->getControllerName();
       # Define as TeamController
@@ -124,6 +130,16 @@ class ControllerBase extends Controller
     }
 
     $this->view->pagetitle = $this->configuration->app->title;
+  }
+
+  public function currencyRatesaction()
+  {
+    $this->response->setContentType("application/json");
+
+    return $this->response->setJsonContent($this->CurrencyRateCheck());
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   protected function URLGenerator($str)
