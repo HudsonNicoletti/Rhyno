@@ -72,9 +72,7 @@
                       </td>
                       <td><?php echo (!$invoice->items ? 0 : $invoice->items); ?></td>
                       <td>
-                        <a class="tooltipped pointer" data-tooltip="$<?php echo number_format(($value[$invoice->_]->values->original/100),2,',','.')." {$value[$invoice->_]->codes->original} "; ?>">
-                          $<?php echo number_format(($value[$invoice->_]->values->converted/100),2,',','.')." {$value[$invoice->_]->codes->converted} "; ?>
-                        </a>
+                        <a class="tooltipped pointer" data-convert="<?php echo $invoice->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip=""></a>
                       </td>
                       <td>
                         <div class="btn-group">

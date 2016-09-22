@@ -132,7 +132,7 @@ class ControllerBase extends Controller
     $this->view->pagetitle = $this->configuration->app->title;
   }
 
-  public function currencyRatesaction()
+  public function CurrencyRatesAction()
   {
     $this->response->setContentType("application/json");
 

@@ -120,16 +120,7 @@ class ProjectEstimatesController extends ControllerBase
       $this->view->pick("projects/estimate-overview");
     elseif($this->rhyno_user->permission <= $this->permissions->client):
 
-      $c = Clients::findFirst($project->client);
-      $y = Currencies::findFirst($c->currency);
-      $itemval = [];
-
-      foreach ($items as $i)
-      {
-        $itemval[$i->_] = $this->CurrencyConverter($i->price,$y->code);
-      }
-
-      $this->view->value = $this->CurrencyConverter($estimate[0]->total,$y->code);
+      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $this->view->pick("projects/client/estimate-overview");
     endif;
 

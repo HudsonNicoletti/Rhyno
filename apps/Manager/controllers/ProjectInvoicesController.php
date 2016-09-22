@@ -53,16 +53,8 @@ class ProjectInvoicesController extends ControllerBase
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoices");
     elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $c = Clients::findFirstByUid($this->rhyno_user->_);
-      $y = Currencies::findFirst($c->currency);
-      $v = [];
 
-      foreach($invoices as $i)
-      {
-        $v[$i->_] = $this->CurrencyConverter($i->value,$y->code);
-      }
-
-      $this->view->value = $v;
+      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $this->view->pick("projects/client/invoices");
     endif;
 
@@ -106,6 +98,7 @@ class ProjectInvoicesController extends ControllerBase
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoice-overview");
     elseif($this->rhyno_user->permission <= $this->permissions->client):
+      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $this->view->pick("projects/client/invoice-overview");
     endif;
 
