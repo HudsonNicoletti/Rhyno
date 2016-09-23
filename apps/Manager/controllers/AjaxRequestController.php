@@ -19,8 +19,9 @@ class AjaxRequestController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isGet() && $this->request->isAjax()):
-      $this->flags['status'] = false ;
+    if(!$this->request->isGet() || !$this->request->isAjax()):
+      $this->flags['status'] = false;
+      return $this->response->redirect("/error/notfound");
     endif;
 
     if($this->flags['status']):

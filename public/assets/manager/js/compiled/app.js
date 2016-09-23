@@ -92,24 +92,32 @@
   });
 
   if ($("[data-convert]").length) {
-    $.get("/currencyRates", function (r) {
-      const currency = $("[data-convert]").eq(0).data('currency'),
-            rate = r.rates[currency];
 
-      $("[data-convert]").each(function () {
-        const $this = $(this);
-        $this.ready(function () {
-          let value = $this.data("convert") / 100;
+    $.ajax({
+      url: "/currencyRates",
+      type: "GET",
+      success: function (r) {
+        const currency = $("[data-convert]").eq(0).data('currency'),
+              rate = r.rates[currency];
 
-          if (!rate) {
-            $this.attr("data-tooltip", currencyFormat(value, "$") + " " + r.base);
-            $this.text(currencyFormat(value, "$") + " " + r.base);
-          } else {
-            $this.attr("data-tooltip", currencyFormat(value, "$") + " " + r.base);
-            $this.text(currencyFormat(value * rate, "$") + " " + currency);
-          }
+        $("[data-convert]").each(function () {
+          const $this = $(this);
+          $this.ready(function () {
+            let value = $this.data("convert") / 100;
+
+            if (!rate) {
+              $this.attr("data-tooltip", currencyFormat(value, "$") + " " + r.base);
+              $this.text(currencyFormat(value, "$") + " " + r.base);
+            } else {
+              $this.attr("data-tooltip", currencyFormat(value, "$") + " " + r.base);
+              $this.text(currencyFormat(value * rate, "$") + " " + currency);
+            }
+          });
         });
-      });
+      },
+      error: function (r) {
+        Materialize.toast(response.title, response.time, response.toast);
+      }
     });
   }
 
