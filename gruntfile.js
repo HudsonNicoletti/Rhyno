@@ -11,19 +11,8 @@ module.exports = function(grunt){
            ]
           }
         }
-        //,
-        //
-        // uglify: {
-        //   my_target: {
-        //       files: {
-        //           'public/assets/manager/js/main.min.js': ['public/assets/manager/js/main.js']
-        //       }
-        //   }
-        // }
-
     });
 
     grunt.loadNpmTasks('grunt-contrib-concat');
-    grunt.loadNpmTasks('grunt-contrib-uglify');
     grunt.registerTask('compile', ['concat']);
 }
