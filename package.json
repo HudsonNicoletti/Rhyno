@@ -4,9 +4,11 @@
   "devDependencies": {
     "babel-cli": "^6.10.1",
     "grunt": "^1.0.1",
-    "grunt-contrib-concat": "^1.0.1",
+    "grunt-contrib-concat": "^1.0.1"
   },
   "scripts": {
-    "start": "babel public/assets/manager/js/es6/ -d public/assets/manager/js/compiled/ && grunt compile"
+    "babel": "babel public/assets/manager/js/es6/ -d public/assets/manager/js/compiled/",
+    "grunt": "grunt concat",
+    "start": "npm run babel && npm run grunt"
   }
 }
