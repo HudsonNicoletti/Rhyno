@@ -17,7 +17,7 @@
     </div>
 
 
-    <?php if($invoice->status != 3): ?>
+    <?php if(!in_array($invoice->status,[3,5])): ?>
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
@@ -40,10 +40,11 @@
                 <?php
                   switch($invoice->status)
                   {
-                    case 2 : echo "<i class='material-icons tooltipped pointer small amber-text text-accent-4' data-tooltip='Pending Confirmation'>warning</i>"; break;
-                    case 3 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Confirmed and Invoiced'>done</i>"; break;
-                    case 4 : echo "<i class='material-icons tooltipped pointer small blue-text  text-accent-4' data-tooltip='Being Revised'>settings_backup_restore</i>"; break;
-                    case 5 : echo "<i class='material-icons tooltipped pointer small red-text   text-darken-2' data-tooltip='Declined'>clear</i>"; break;
+                    case 1 : echo "<i class='material-icons tooltipped pointer small amber-text text-darken-2' data-tooltip='Pending'>warning</i>"; break;
+                    case 2 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Partially Paid'>done</i>"; break;
+                    case 3 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Paid'>done_all</i>"; break;
+                    case 4 : echo "<i class='material-icons tooltipped pointer small red-text   text-darken-2' data-tooltip='Overdue'>report</i>"; break;
+                    case 5 : echo "<i class='material-icons tooltipped pointer small red-text   text-darken-2' data-tooltip='Canceled'>clear</i>"; break;
                   }
                 ?>
               </span>
