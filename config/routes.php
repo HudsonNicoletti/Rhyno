@@ -21,11 +21,14 @@ $router->add("/logout", [
   'controller' => 'login',
   'action'     => 'logout',
 ]);
+# END   - IndexController
+
+# START - AjaxRequestController
 $router->add("/currencyRates", [
-  'controller' => 'index',
+  'controller' => 'ajaxrequest',
   'action'     => 'currencyRates',
 ]);
-# END   - IndexController
+# START - AjaxRequestController
 
 # START - AccountController
 $router->add("/account", [

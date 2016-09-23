@@ -132,16 +132,6 @@ class ControllerBase extends Controller
     $this->view->pagetitle = $this->configuration->app->title;
   }
 
-  public function CurrencyRatesAction()
-  {
-    $this->response->setContentType("application/json");
-
-    return $this->response->setJsonContent($this->CurrencyRateCheck());
-
-    $this->response->send();
-    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-  }
-
   protected function URLGenerator($str)
   {
     setlocale(LC_ALL, 'en_US.UTF8');
@@ -269,7 +259,7 @@ class ControllerBase extends Controller
     }
   }
 
-  private function CurrencyRateCheck()
+  protected function CurrencyRateCheck()
   {
     $json      = (object) json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json"),true);
     $today     = new \DateTime("now");
