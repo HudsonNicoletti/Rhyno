@@ -151,7 +151,8 @@ class ControllerBase extends Controller
   protected function uniqueCode($prefix = null, $limit = 10)
   {
     $limit = ($prefix ? $limit - strlen($prefix) : $limit);
-    return $prefix.str_shuffle(substr(round(time().uniqid()), 0, $limit));
+
+    return $prefix.str_shuffle(substr(md5(round(time().uniqid())), 0, $limit));
   }
 
   protected function payMethod(string $method)
