@@ -218,17 +218,17 @@ class LoginController extends ControllerBase
 
       if( $this->flags['status'] )
       {
-        // # UPDATE Password
-        // $user = Users::findFirst($data->user);
-        //   $user->password = password_hash($pass , PASSWORD_BCRYPT );
-        // $user->save();
-        //
-        // # REMOVE THE REQUEST CODE
-        // $data->delete();
+        # UPDATE Password
+        $user = Users::findFirst($data->user);
+          $user->password = password_hash($pass , PASSWORD_BCRYPT );
+        $user->save();
+
+        # REMOVE THE REQUEST CODE
+        $data->delete();
 
         $this->flags['toast']  = "success";
         $this->flags['title']  = "Your password has been reset! You will be redirected to the login screen.";
-        // $this->flags['redirect'] = "/login";
+        $this->flags['redirect'] = "/login";
       }
 
       return $this->response->setJsonContent([
