@@ -485,6 +485,12 @@ class ClientsController extends ControllerBase
         $modal_action = "/client/new";
         $modal_header = "Create a new client!";
 
+        $currency = Currencies::findFirstByCode($this->configuration->app->currency);
+        if($currency)
+        {
+          $element['currency']->setAttribute("active",false)->setAttribute("value",$currency->_);
+        }
+
         foreach($element as $e)
         {
           $form->add($e);
@@ -584,7 +590,6 @@ class ClientsController extends ControllerBase
         ];
 
       endif;
-
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {
