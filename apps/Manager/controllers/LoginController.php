@@ -108,6 +108,7 @@ class LoginController extends ControllerBase
           $request_code->user = $user->_;
           $request_code->code = password_hash($code, PASSWORD_BCRYPT );
           $request_code->hash = $hash;
+          $request_code->date = (new \DateTime("now"))->format("Y-m-d H:i:s");
         $request_code->save();
 
         # send email
