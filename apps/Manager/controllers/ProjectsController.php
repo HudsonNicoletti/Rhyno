@@ -2,14 +2,23 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Users             as Users,
-    Manager\Models\Team              as Team,
-    Manager\Models\Tasks             as Tasks,
+use Manager\Models\Team              as Team,
     Manager\Models\Clients           as Clients,
     Manager\Models\Assignments       as Assignments,
+    Manager\Models\Tasks             as Tasks,
+    Manager\Models\TaskResponses     as TaskResponses,
+    Manager\Models\TaskCollaborators as TaskCollaborators,
     Manager\Models\Projects          as Projects,
     Manager\Models\ProjectTypes      as ProjectTypes,
-    Manager\Models\ProjectActivities as ProjectActivities;
+    Manager\Models\ProjectFiles      as ProjectFiles,
+    Manager\Models\ProjectInvoices   as ProjectInvoices,
+    Manager\Models\ProjectEstimates  as ProjectEstimates,
+    Manager\Models\ProjectActivities as ProjectActivities,
+    Manager\Models\InvoiceItems      as InvoiceItems,
+    Manager\Models\InvoicePayments   as InvoicePayments,
+    Manager\Models\EstimateItems     as EstimateItems,
+    Manager\Models\EstimateRequests  as EstimateRequests,
+    Manager\Models\EstimateReviews   as EstimateReviews;
 
 use Mustache_Engine as Mustache;
 
@@ -375,12 +384,38 @@ class ProjectsController extends ControllerBase
 
       if($this->flags['status']):
 
-        $tasks    = Tasks::findByProject($project->_);
-        $assigns  = Assignments::findByProject($project->_);
+        foreach(Tasks::findByProject($project->_) as $task)
+        {
+          TaskCollaborators::findByTask($task->_)->delete();
+          TaskResponses::findByTask($task->_)->delete();
+          $task->delete();
+        }
+
+        foreach(ProjectEstimates::findByProject($project->_) as $estimate)
+        {
+          EstimateItems::findByEstimate($estimate->_)->delete();
+          EstimateRequests::findByProject($project->_)->delete();
+          EstimateReviews::findByEstimate($estimate->_)->delete();
+          $estimate->delete();
+        }
+
+        foreach(ProjectInvoices::findByProject($project->_) as $invoice)
+        {
+          InvoiceItems::findByInvoice($invoice->_)->delete();
+          InvoicePayments::findByInvoice($invoice->_)->delete();
+          $invoice->delete();
+        }
+
+        foreach(ProjectFiles::findByProject($project->_) as $file)
+        {
+          @unlink("assets/manager/files/{$file->file}");
+          $file->delete();
+        }
+
+        Assignments::findByProject($project->_)->delete();
+        ProjectActivities::findByProject($project->_)->delete();
 
         $project->delete();
-        $tasks->delete();
-        $assigns->delete();
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Project successfully removed!";
