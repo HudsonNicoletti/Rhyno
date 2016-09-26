@@ -105,10 +105,10 @@ class LoginController extends ControllerBase
         $hash = sha1($code);
         # Set Request Code
         $request_code = new RequestCodes;
-          $request_code->user = $user->_;
-          $request_code->code = password_hash($code, PASSWORD_BCRYPT );
-          $request_code->hash = $hash;
-          $request_code->date = (new \DateTime("now"))->format("Y-m-d H:i:s");
+          $request_code->user    = $user->_;
+          $request_code->code    = password_hash($code, PASSWORD_BCRYPT );
+          $request_code->hash    = $hash;
+          $request_code->expires = (new \DateTime("+25 minutes"))->format("Y-m-d H:i:s");
         $request_code->save();
 
         # send email
