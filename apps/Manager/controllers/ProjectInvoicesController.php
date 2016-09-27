@@ -26,9 +26,9 @@ class ProjectInvoicesController extends ControllerBase
 {
   public function IndexAction()
   {
-    $this->VerifyInvoices();
-    $unique = $this->dispatcher->getParam("project","string");
+    $unique   = $this->dispatcher->getParam("project","string");
     $project  = Projects::findFirstByUnique($unique);
+    $this->VerifyInvoices($unique);
 
     $invoices = ProjectInvoices::query()
     ->columns([

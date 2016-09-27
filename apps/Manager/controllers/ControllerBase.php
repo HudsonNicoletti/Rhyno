@@ -9,6 +9,7 @@ use Manager\Models\Logs            as Logs,
     Manager\Models\Users           as Users,
     Manager\Models\Clients         as Clients,
     Manager\Models\Currencies      as Currencies,
+    Manager\Models\Projects        as Projects,
     Manager\Models\ProjectInvoices as ProjectInvoices,
     Manager\Models\InvoicePayments as InvoicePayments,
     Manager\Models\InvoiceItems    as InvoiceItems;
@@ -177,8 +178,10 @@ class ControllerBase extends Controller
     return ($log->save() ? true : false);
   }
 
-  protected function VerifyInvoices($status = 1)
+  protected function VerifyInvoices($unique)
   {
+    $status  = 1;
+    $project = Projects::findFirstByUnique($unique);
     // 1 Pending
     // 2 Partially Paid
     // 3 Paid
@@ -194,26 +197,34 @@ class ControllerBase extends Controller
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
       "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
-    ->where("status != :canceled:")
+    ->where("project = :project: AND status != :canceled:")
     ->bind([
+      "project"  => $project->_,
       "canceled" => 5,
     ])
     ->execute();
 
     $today = new \DateTime();
 
-    foreach($invoices as $i)
-    {
-      $due = new \DateTime($i->due);
-      ($i->paid == null) ? $status = 1 : $status = $status;
-      ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
-      ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
-      ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
+    if($invoices):
 
-      $inv = ProjectInvoices::findFirst($i->_);
-      $inv->status = $status;
-      $inv->save();
-    }
+      foreach($invoices as $i)
+      {
+        $due = new \DateTime($i->due);
+        ($i->paid == null) ? $status = 1 : $status = $status;
+        ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
+        ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
+        ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
+
+        $inv = ProjectInvoices::findFirst($i->_);
+        $inv->status = $status;
+        $inv->save();
+      }
+
+      return true;
+    else:
+      return false;
+    endif;
 
   }
 
