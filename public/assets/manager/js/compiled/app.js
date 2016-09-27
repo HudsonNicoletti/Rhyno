@@ -121,12 +121,6 @@
     });
   }
 
-  if ($("[data-search]").length) {
-    $('[data-search]').filtr({
-      target: "[data-searchable]"
-    });
-  }
-
   const $ModalTrigger = $('[data-ajax]');
 
   /********************************
