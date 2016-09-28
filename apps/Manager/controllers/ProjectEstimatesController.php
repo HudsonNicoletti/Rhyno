@@ -597,6 +597,7 @@ class ProjectEstimatesController extends ControllerBase
       $budget   = $convert->values->converted;
 
       $req = new EstimateRequests;
+        $req->unique    = $this->uniqueCode("REQ");
         $req->project   = $project->_;
         $req->title     = $this->request->getPost("title","string");
         $req->text      = $this->request->getPost("text","string");
