@@ -30,7 +30,7 @@
             Edit Invoice
           </button>
           <?php if(!in_array($invoice->status,[2,3,5])): ?>
-          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/invoices/cancel/<?php echo $invoice->unique; ?>">
+          <button type="button" class="btn amber accent-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/invoices/cancel/<?php echo $invoice->unique; ?>">
             <i class="material-icons">clear</i>
               Cancel Invoice
           </button>
