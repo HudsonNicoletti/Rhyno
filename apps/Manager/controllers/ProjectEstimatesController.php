@@ -412,7 +412,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully sent to client!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/estimates";
+      $this->flags['redirect']   = $this->request->getHTTPReferer();
 
     endif;
 
