@@ -18,15 +18,18 @@
       </div>
     </div>
 
-
-    <?php if($estimate->status == 1 || $estimate->status == 4 || $estimate->status == 5): ?>
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
+          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $estimate->unique;?>">
+            <i class="material-icons">clear</i>
+            Delete Estimate
+          </button>
           <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/modify/<?php echo $estimate->unique;?>">
             <i class="material-icons">settings</i>
             Edit Estimate
           </button>
+          <?php if(in_array($estimate->status,[1,4,5])): ?>
           <form action="/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
             <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
@@ -34,10 +37,10 @@
               Send To Client
             </button>
           </form>
+          <?php endif;?>
         </div>
       </div>
     </div>
-    <?php endif;?>
 
     <div class="row">
       <div class="col s12 m6 ">

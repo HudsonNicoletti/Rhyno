@@ -18,29 +18,31 @@
       </div>
     </div>
 
-    <?php if(!in_array($invoice->status,[2,3,5])): ?>
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
+          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/remove/<?php echo $invoice->unique;?>">
+            <i class="material-icons">clear</i>
+            Delete Invoice
+          </button>
+          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/modify/<?php echo $invoice->unique;?>">
+            <i class="material-icons">settings</i>
+            Edit Invoice
+          </button>
+          <?php if(!in_array($invoice->status,[2,3,5])): ?>
           <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/invoices/cancel/<?php echo $invoice->unique; ?>">
             <i class="material-icons">clear</i>
               Cancel Invoice
           </button>
-        </div>
-      </div>
-    </div>
-    <?php elseif(in_array($invoice->status,[5])): ?>
-    <div class="row">
-      <div class="col s12">
-        <div class="btn-group pull-right">
+          <?php elseif(in_array($invoice->status,[5])): ?>
           <button type="button" class="btn green lighten-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/invoices/set/<?php echo $invoice->unique; ?>">
             <i class="material-icons">check</i>
               Set Invoice
           </button>
+          <?php endif;?>
         </div>
       </div>
     </div>
-    <?php endif;?>
 
     <div class="row">
       <div class="col s12 m6 ">
