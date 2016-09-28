@@ -592,13 +592,18 @@ class ProjectEstimatesController extends ControllerBase
 
     if($this->flags['status']):
 
+      $currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      $convert  = $this->CurrencyConverter($this->request->getPost("budget","int"), $currency->code);
+      $budget   = $convert->values->converted;
+
       $req = new EstimateRequests;
         $req->project   = $project->_;
         $req->title     = $this->request->getPost("title","string");
         $req->text      = $this->request->getPost("text","string");
-        $req->budget    = $this->request->getPost("budget","int");
+        $req->budget    = $budget;
         $req->reference = $this->request->getPost("reference","string");
         $req->date      = (new \DateTime())->format("Y-m-d H:i:s");
+        $req->status    = 1;
       $req->save();
 
       $act = new ProjectActivities;
@@ -647,6 +652,20 @@ class ProjectEstimatesController extends ControllerBase
       {
         $estimate = ProjectEstimates::findFirstByUnique($uniqueE);
       }
+      if($uniqueP)
+      {
+        $project = Projects::findFirstByUnique($uniqueP);
+        $client = Clients::query()
+        ->columns([
+          "Manager\Models\Currencies.code",
+        ])
+        ->innerJoin("Manager\Models\Currencies","Manager\Models\Currencies._ =  Manager\Models\Clients.currency")
+        ->where("Manager\Models\Clients._ = :client:")
+        ->bind([
+          "client" => $project->client
+        ])
+        ->execute();
+      }
 
       if($method == "remove"):
 
@@ -660,7 +679,7 @@ class ProjectEstimatesController extends ControllerBase
           'label' => "What you want done?",
         ]);
         $element['budget'] = new Text( "budget" ,[
-          'label' => "What budget do you have in mind?",
+          'label'             => "What budget do you have in mind? ({$client[0]->code})",
           'data-mask'         => "000.000.000.000.000,00",
           'data-mask-reverse' => true,
         ]);
