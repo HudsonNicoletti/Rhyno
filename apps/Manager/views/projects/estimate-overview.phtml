@@ -23,7 +23,11 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <form action="/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm">
+          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/modify/<?php echo $estimate->unique;?>">
+            <i class="material-icons">settings</i>
+            Edit Estimate
+          </button>
+          <form action="/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
             <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
               <i class="material-icons">send</i>
