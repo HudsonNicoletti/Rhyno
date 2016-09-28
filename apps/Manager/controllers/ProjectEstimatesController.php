@@ -114,7 +114,8 @@ class ProjectEstimatesController extends ControllerBase
       'value' => $this->security->getToken(),
     ]));
 
-    $items = EstimateItems::findByEstimate($estimate[0]->_);
+    $items   = EstimateItems::findByEstimate($estimate[0]->_);
+    $reviews = EstimateReviews::findByEstimate($estimate[0]->_);
 
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/estimate-overview");
@@ -128,6 +129,7 @@ class ProjectEstimatesController extends ControllerBase
     $this->view->estimate = $estimate[0];
     $this->view->itemval  = $itemval;
     $this->view->items    = $items;
+    $this->view->reviews  = $reviews;
     $this->view->form     = $form;
   }
 
@@ -277,7 +279,6 @@ class ProjectEstimatesController extends ControllerBase
     if($this->flags['status']):
 
       $est = ProjectEstimates::findFirstByUnique($uniqueE);
-        $est->status  = 1;
         $est->title   = $this->request->getPost("title","string");
         $est->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $est->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
@@ -342,6 +343,7 @@ class ProjectEstimatesController extends ControllerBase
       $estimate->delete();
       # DELETE INVOICE ITEMS
       EstimateItems::findByEstimate($estimate->_)->delete();
+      EstimateRequests::findByEstimate($estimate->_)->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully removed!";
