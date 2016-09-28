@@ -460,10 +460,16 @@ $router->add("/project/categories/delete/{category:[0-9]+}", [
   'controller' => 'projectcategories',
   'action'     => 'delete',
 ])->via(["POST"]);
-
 # END   - ProjectCategoriesController
-# START - ProjectEstimatesController
 
+# START - ProjectEstimateRequestsController
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests", [
+  'controller' => 'projectestimaterequests',
+  'action'     => 'index',
+]);
+# END   - ProjectEstimateRequestsController
+
+# START - ProjectEstimatesController
 $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/estimates", [
   'controller' => 'projectestimates',
   'action'     => 'index',
