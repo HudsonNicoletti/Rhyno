@@ -8,6 +8,7 @@ use Manager\Models\Users              as Users,
     Manager\Models\Currencies         as Currencies,
     Manager\Models\ProjectActivities  as ProjectActivities,
     Manager\Models\ProjectInvoices    as ProjectInvoices,
+    Manager\Models\ProjectRecursions  as ProjectRecursions,
     Manager\Models\InvoicePayments    as InvoicePayments,
     Manager\Models\InvoiceItems       as InvoiceItems;
 
@@ -49,6 +50,9 @@ class ProjectInvoicesController extends ControllerBase
     ])
     ->orderBy("Manager\Models\ProjectInvoices.due ASC")
     ->execute();
+
+    # check recursions
+    $this->RecurringInvoices($project->_);
 
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoices");
@@ -158,6 +162,7 @@ class ProjectInvoicesController extends ControllerBase
         $inv->title   = $title;
         $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $inv->last_recursion = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
         $inv->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
       $inv->save();
 
@@ -431,6 +436,53 @@ class ProjectInvoicesController extends ControllerBase
 
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  private function RecurringInvoices($project)
+  {
+
+    $recursions = ProjectRecursions::findByProject($project);
+    $today = new \DateTime("NOW");
+
+    foreach($recursions as $r)
+    {
+      $invoice = ProjectInvoices::findFirst($r->invoice);
+      $items   = InvoiceItems::findByInvoice($r->invoice);
+
+      # duplicate invoice
+      $copy    = new ProjectInvoices;
+        $copy->unique         = $this->uniqueCode("REC");
+        $copy->project        = $invoice->project;
+        $copy->status         = 1;
+        $copy->title          = "Recursion from #{$invoice->unique} ";
+        $copy->issue          = $today->format("Y-m-d H:i:s");
+        $copy->due            = (new \DateTime("+1 month"))->format("Y-m-d H:i:s");
+        $copy->recurring      = 0;
+        $copy->last_recursion = $today->format("Y-m-d H:i:s");
+      $copy->save();
+
+      # duplicate invoice items
+      foreach($items as $item)
+      {
+        $newI = new InvoiceItems;
+          $newI->unique     = $this->uniqueCode("ITM");
+          $newI->invoice    = $copy->_;
+          $newI->title      = $item->title;
+          $newI->text       = $item->text;
+          $newI->amount     = $item->amount;
+          $newI->price      = $item->price;
+          $newI->issued     = $today->format("Y-m-d H:i:s");
+        $newI->save();
+      }
+
+      # update original invoice last recursion date
+      $invoice->last_recursion = $today->format("Y-m-d H:i:s");
+      $invoice->save();
+
+      # remove recursion history
+      $r->delete();
+    }
+
   }
 
 }
