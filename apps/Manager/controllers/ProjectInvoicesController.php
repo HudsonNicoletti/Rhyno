@@ -48,7 +48,7 @@ class ProjectInvoicesController extends ControllerBase
     ->bind([
       "project" => $project->_
     ])
-    ->orderBy("Manager\Models\ProjectInvoices.due ASC")
+    ->orderBy("Manager\Models\ProjectInvoices.issue DESC, Manager\Models\ProjectInvoices.due ASC")
     ->execute();
 
     # check recursions
