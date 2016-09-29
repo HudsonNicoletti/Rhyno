@@ -305,7 +305,7 @@ class ProjectInvoicesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully removed!";
-      $this->flags['redirect']   = $this->request->getHTTPReferer();
+      $this->flags['redirect']   = "/project/{$uniqueP}/invoices";
 
     endif;
 
