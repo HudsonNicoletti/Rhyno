@@ -2,8 +2,7 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Users            as Users,
-    Manager\Models\Clients          as Clients,
+use Manager\Models\Clients          as Clients,
     Manager\Models\Currencies       as Currencies,
     Manager\Models\Projects         as Projects,
     Manager\Models\Tasks            as Tasks,
@@ -229,9 +228,6 @@ class ClientsController extends ControllerBase
           $c->save();
         }
 
-      $name = $this->request->getPost("name","string");
-      $this->logManager($this->logs->update,"{$name}'s client information");
-
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Client information successfully updated!";
       $this->flags['redirect']  = "/clients";
@@ -301,8 +297,6 @@ class ClientsController extends ControllerBase
 
       $c->delete();
       $u->delete();
-
-      $this->logManager($this->logs->delete,"the client, {$c->name}");
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Client deleted!";

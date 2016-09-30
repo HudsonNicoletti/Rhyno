@@ -19,11 +19,25 @@ use Phalcon\Forms\Form,
 
 class ProjectPaymentsController extends ControllerBase
 {
+  private $uniqueP;
+  private $uniqueY;
+  private $rmethod;
+  private $project;
+  private $payment;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueY = $this->dispatcher->getParam("payment","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->project = Projects::findFirstByUnique($this->uniqueP);
+    $this->payment = InvoicePayments::findFirstByUnique($this->uniqueY);
+  }
+
   public function IndexAction()
   {
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project  = Projects::findFirstByUnique($uniqueP);
-
     $payments = InvoicePayments::query()
     ->columns([
       "Manager\Models\InvoicePayments._",
@@ -38,12 +52,12 @@ class ProjectPaymentsController extends ControllerBase
     ->innerJoin("Manager\Models\ProjectInvoices","Manager\Models\ProjectInvoices._ = Manager\Models\InvoicePayments.invoice")
     ->where("Manager\Models\InvoicePayments.project = :project:")
     ->bind([
-      "project" => $project->_
+      "project" => $this->project->_
     ])
     ->orderBy("date ASC")
     ->execute();
 
-    $this->view->project  = $project;
+    $this->view->project  = $this->project;
     $this->view->payments = $payments;
     $this->view->pick("projects/payments");
   }
@@ -52,20 +66,17 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP):
+    elseif(!$this->uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project):
+    elseif(!$this->project):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
@@ -91,14 +102,14 @@ class ProjectPaymentsController extends ControllerBase
       $pay = new InvoicePayments;
         $pay->unique  = $this->uniqueCode("PAY");
         $pay->invoice = $this->request->getPost("invoice","int");
-        $pay->project = $project->_;
+        $pay->project = $this->project->_;
         $pay->amount  = $this->request->getPost("value","int");
         $pay->method  = $this->request->getPost("method","int");
         $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
       $pay->save();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
+        $act->project = $this->project->_;
         $act->text    = "Added a new Payment '#{$pay->unique}'.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -106,7 +117,7 @@ class ProjectPaymentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully added!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/payments";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/payments";
 
     endif;
 
@@ -125,22 +136,17 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueY = $this->dispatcher->getParam("payment","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-    $payment = InvoicePayments::findFirstByUnique($uniqueY);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueY):
+    elseif(!$this->uniqueP || !$this->uniqueY):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$payment):
+    elseif(!$this->project || !$this->payment):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
@@ -153,11 +159,11 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $payment->delete();
+      $this->payment->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully removed!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/payments";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/payments";
 
     endif;
 
@@ -186,16 +192,12 @@ class ProjectPaymentsController extends ControllerBase
 
       $form     = new Form;
       $inputs   = [];
-      $uniqueP  = $this->dispatcher->getParam("project","string");
-      $uniqueY  = $this->dispatcher->getParam("payment","string");
-      $method   = $this->dispatcher->getParam("method","string");
-      $project  = Projects::findFirstByUnique($uniqueP);
 
-      if($method == "remove"):
+      if($this->rmethod == "remove"):
 
       else:
         # CREATING ELEMENTS
-        $element['invoice'] = new Select( "invoice" , ProjectInvoices::findByProject($project->_) ,[
+        $element['invoice'] = new Select( "invoice" , ProjectInvoices::findByProject($this->project->_) ,[
           'using' => ["_","title"],
           'label' => "Invoice",
         ]);
@@ -223,14 +225,14 @@ class ProjectPaymentsController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
+      if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/payments/new";
+        $modal_action = "/project/{$this->uniqueP}/payments/new";
         $modal_header = "Add a Payment!";
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "remove"):
+      elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/payments/delete/{$uniqueY}";
+        $modal_action = "/project/{$this->uniqueP}/payments/delete/{$this->uniqueY}";
         $modal_header = "Remove Payment!";
 
         $modal_card = [

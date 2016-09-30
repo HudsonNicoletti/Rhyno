@@ -56,9 +56,6 @@ class ProjectCategoriesController extends ControllerBase
         $category->title = $this->request->getPost("title","string");
       $category->save();
 
-      $title = $this->request->getPost("title","string");
-      $this->logManager($this->logs->create,"a new project category, {$title}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully created!";
       $this->flags['redirect']   = "/project/categories";
@@ -99,9 +96,6 @@ class ProjectCategoriesController extends ControllerBase
         $category->title = $this->request->getPost("title","string");
       $category->save();
 
-      $title = $this->request->getPost("title","string");
-      $this->logManager($this->logs->update,"the project category, {$title}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully updated!";
       $this->flags['redirect']   = "/project/categories";
@@ -114,6 +108,7 @@ class ProjectCategoriesController extends ControllerBase
       "redirect"  =>  $this->flags['redirect'],
       "time"      =>  $this->flags['time']
     ]);
+
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
@@ -145,8 +140,6 @@ class ProjectCategoriesController extends ControllerBase
         $project->type = $this->request->getPost("category","int");
         $project->save();
       }
-
-      $this->logManager($this->logs->delete,"the project category, {$category->title}");
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully removed!";

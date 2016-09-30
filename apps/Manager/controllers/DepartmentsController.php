@@ -83,9 +83,6 @@ class DepartmentsController extends ControllerBase
         }
       }
 
-      $title = $this->request->getPost("title","string");
-      $this->logManager($this->logs->create,"a new department, {$title}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully created!";
       $this->flags['redirect']   = "/departments";
@@ -138,9 +135,6 @@ class DepartmentsController extends ControllerBase
           $dm->save();
         }
       }
-
-      $title = $this->request->getPost("title","string");
-      $this->logManager($this->logs->update,"the department, {$title}");
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully updated!";
@@ -196,8 +190,6 @@ class DepartmentsController extends ControllerBase
           }
         }
       }
-
-      $this->logManager($this->logs->delete,"the department, {$d->department}");
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully removed!";
