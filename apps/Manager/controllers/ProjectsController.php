@@ -32,546 +32,530 @@ use Phalcon\Forms\Form,
 
 class ProjectsController extends ControllerBase
 {
-    public function IndexAction()
-    {
-      # SELECT VIEW
-      if($this->rhyno_user->permission >= $this->permissions->team):
+  private $uniqueP;
+  private $rmethod;
+  private $project;
 
-        $projects = Projects::query()
-        ->columns([
-          'Manager\Models\Projects._',
-          'Manager\Models\Projects.unique',
-          'Manager\Models\Projects.title',
-          'Manager\Models\Projects.description',
-          'Manager\Models\Projects.deadline',
-          'Manager\Models\Projects.status',
-          'Manager\Models\Clients.name',
-          'Manager\Models\Clients.company',
-          'Manager\Models\Clients.image',
-          'Manager\Models\ProjectTypes.title as type',
-          "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
-        ])
-        ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
-        ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
-        ->orderBy("deadline ASC")
-        ->execute();
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
 
-        $this->view->projects = $projects;
-        $this->view->pick("projects/index");
+    $this->project = Projects::findFirstByUnique($this->uniqueP);
+  }
 
-      elseif($this->rhyno_user->permission <= $this->permissions->client):
+  public function IndexAction()
+  {
+    # SELECT VIEW
+    if($this->rhyno_user->permission >= $this->permissions->team):
 
-        $projects = Projects::query()
-        ->columns([
-          'Manager\Models\Projects._',
-          'Manager\Models\Projects.unique',
-          'Manager\Models\Projects.title',
-          'Manager\Models\Projects.description',
-          'Manager\Models\Projects.deadline',
-          'Manager\Models\Projects.status',
-          'Manager\Models\ProjectTypes.title as type',
-          "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
-        ])
-        ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
-        ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
-        ->where("Manager\Models\Clients.uid = :client:")
-        ->bind([
-          "client" => $this->rhyno_user->_
-        ])
-        ->orderBy("deadline ASC")
-        ->execute();
-
-        $this->view->projects = $projects;
-        $this->view->pick("projects/client/index");
-
-      endif;
-    }
-
-    public function OverviewAction()
-    {
-      $this->assets
-      ->addCss("assets/manager/css/timeline.css")
-      ->addCss("assets/manager/css/progressbar.css")
-      ->addCss("assets/manager/css/pages/profile.css");
-
-      $unique = $this->dispatcher->getParam("project","string");
-      $form = new Form;
-
-      # Project Query
-      $project = Projects::query()
+      $projects = Projects::query()
       ->columns([
         'Manager\Models\Projects._',
         'Manager\Models\Projects.unique',
         'Manager\Models\Projects.title',
         'Manager\Models\Projects.description',
-        'Manager\Models\Projects.created',
         'Manager\Models\Projects.deadline',
-        'Manager\Models\Projects.finished',
         'Manager\Models\Projects.status',
-        'Manager\Models\Projects.client',
-        'Manager\Models\Projects.type as filter',
         'Manager\Models\Clients.name',
         'Manager\Models\Clients.company',
         'Manager\Models\Clients.image',
-        'Manager\Models\Clients.domain',
-        'Manager\Models\Clients.role',
-        'Manager\Models\Clients.domain',
-        'Manager\Models\Clients.phone',
-        'Manager\Models\Clients.city',
-        'Manager\Models\Clients.state',
-        'Manager\Models\Clients.country',
-        'Manager\Models\Clients.vat',
-        'Manager\Models\Clients.address',
-        'Manager\Models\Clients.zip',
-        'Manager\Models\Users.email',
         'Manager\Models\ProjectTypes.title as type',
+        "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
       ])
-      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = \Manager\Models\Projects.client')
+      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
       ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
-      ->innerJoin('Manager\Models\Users', 'Manager\Models\Clients.uid = Manager\Models\Users._')
-      ->where("Manager\Models\Projects.unique = :project:")
-      ->bind([
-        "project" => $unique
-      ])
+      ->orderBy("deadline ASC")
       ->execute();
 
-      $assigned = Assignments::query()
+      $this->view->projects = $projects;
+      $this->view->pick("projects/index");
+
+    elseif($this->rhyno_user->permission <= $this->permissions->client):
+
+      $projects = Projects::query()
       ->columns([
-        'Manager\Models\Team._',
-        'Manager\Models\Team.name',
-        'Manager\Models\Team.image',
+        'Manager\Models\Projects._',
+        'Manager\Models\Projects.unique',
+        'Manager\Models\Projects.title',
+        'Manager\Models\Projects.description',
+        'Manager\Models\Projects.deadline',
+        'Manager\Models\Projects.status',
+        'Manager\Models\ProjectTypes.title as type',
+        "(((SELECT COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.status = 2 and Manager\Models\Tasks.project = Manager\Models\Projects._) * 100) / (SELECT  COUNT(Manager\Models\Tasks._) from Manager\Models\Tasks where Manager\Models\Tasks.project = Manager\Models\Projects._)) as percentage "
       ])
-      ->innerJoin('Manager\Models\Team', 'Manager\Models\Assignments.member = Manager\Models\Team._')
-      ->where("Manager\Models\Assignments.project = :project:")
+      ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = Manager\Models\Projects.client')
+      ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
+      ->where("Manager\Models\Clients.uid = :client:")
       ->bind([
-        "project" => $project[0]->_
+        "client" => $this->rhyno_user->_
       ])
-      ->orderBy("name asc")
+      ->orderBy("deadline ASC")
       ->execute();
 
-      $activities = ProjectActivities::query()
-      ->columns([
-        'Manager\Models\ProjectActivities._',
-        'Manager\Models\ProjectActivities.text',
-        'Manager\Models\ProjectActivities.date',
-        'COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name',
-        'COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image',
-      ])
-      ->leftJoin('Manager\Models\Team', 'Manager\Models\ProjectActivities.user = Manager\Models\Team.uid')
-      ->leftJoin('Manager\Models\Clients', 'Manager\Models\ProjectActivities.user = Manager\Models\Clients.uid')
-      ->where("Manager\Models\ProjectActivities.project = :project:")
-      ->bind([
-        "project" => $project[0]->_
-      ])
-      ->orderBy("Manager\Models\ProjectActivities.date DESC")
-      ->execute();
+      $this->view->projects = $projects;
+      $this->view->pick("projects/client/index");
 
-      $done  = 0;
-      $tasks = Tasks::findByProject($project[0]->_);
-      $count = ($tasks->count() == 0 ? 1 : $tasks->count());
-      foreach($tasks as $task)
-      {
-        ($task->status == 2) ? $done = $done + 1 : $done = $done;
-      }
-      $progress = round(($done * 100) / $count);
+    endif;
+  }
 
-      $form->add(new Hidden( "security" ,[
-        'name'  => $this->security->getTokenKey(),
-        'value' => $this->security->getToken(),
-      ]));
+  public function OverviewAction()
+  {
+    $this->assets
+    ->addCss("assets/manager/css/timeline.css")
+    ->addCss("assets/manager/css/progressbar.css")
+    ->addCss("assets/manager/css/pages/profile.css");
 
-      if($this->rhyno_user->permission >= $this->permissions->team):
-        $this->view->pick("projects/overview");
-      elseif($this->rhyno_user->permission <= $this->permissions->client):
-        $this->view->pick("projects/client/overview");
-      endif;
+    $form = new Form;
 
-      $this->view->project    = $project[0];
-      $this->view->assigned   = $assigned;
-      $this->view->activities = $activities;
-      $this->view->progress   = $progress;
-      $this->view->form       = $form;
-    }
+    # Project Query
+    $project = Projects::query()
+    ->columns([
+      'Manager\Models\Projects._',
+      'Manager\Models\Projects.unique',
+      'Manager\Models\Projects.title',
+      'Manager\Models\Projects.description',
+      'Manager\Models\Projects.created',
+      'Manager\Models\Projects.deadline',
+      'Manager\Models\Projects.finished',
+      'Manager\Models\Projects.status',
+      'Manager\Models\Projects.client',
+      'Manager\Models\Projects.type as filter',
+      'Manager\Models\Clients.name',
+      'Manager\Models\Clients.company',
+      'Manager\Models\Clients.image',
+      'Manager\Models\Clients.domain',
+      'Manager\Models\Clients.role',
+      'Manager\Models\Clients.domain',
+      'Manager\Models\Clients.phone',
+      'Manager\Models\Clients.city',
+      'Manager\Models\Clients.state',
+      'Manager\Models\Clients.country',
+      'Manager\Models\Clients.vat',
+      'Manager\Models\Clients.address',
+      'Manager\Models\Clients.zip',
+      'Manager\Models\Users.email',
+      'Manager\Models\ProjectTypes.title as type',
+    ])
+    ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients._ = \Manager\Models\Projects.client')
+    ->innerJoin('Manager\Models\ProjectTypes', 'Manager\Models\ProjectTypes._ = Manager\Models\Projects.type')
+    ->innerJoin('Manager\Models\Users', 'Manager\Models\Clients.uid = Manager\Models\Users._')
+    ->where("Manager\Models\Projects.unique = :project:")
+    ->bind([
+      "project" => $this->uniqueP
+    ])
+    ->execute();
 
-    public function NotesAction()
+    $assigned = Assignments::query()
+    ->columns([
+      'Manager\Models\Team._',
+      'Manager\Models\Team.name',
+      'Manager\Models\Team.image',
+    ])
+    ->innerJoin('Manager\Models\Team', 'Manager\Models\Assignments.member = Manager\Models\Team._')
+    ->where("Manager\Models\Assignments.project = :project:")
+    ->bind([
+      "project" => $this->project->_
+    ])
+    ->orderBy("name asc")
+    ->execute();
+
+    $activities = ProjectActivities::query()
+    ->columns([
+      'Manager\Models\ProjectActivities._',
+      'Manager\Models\ProjectActivities.text',
+      'Manager\Models\ProjectActivities.date',
+      'COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name',
+      'COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image',
+    ])
+    ->leftJoin('Manager\Models\Team', 'Manager\Models\ProjectActivities.user = Manager\Models\Team.uid')
+    ->leftJoin('Manager\Models\Clients', 'Manager\Models\ProjectActivities.user = Manager\Models\Clients.uid')
+    ->where("Manager\Models\ProjectActivities.project = :project:")
+    ->bind([
+      "project" => $this->project->_
+    ])
+    ->orderBy("Manager\Models\ProjectActivities.date DESC")
+    ->execute();
+
+    $done  = 0;
+    $tasks = Tasks::findByProject($this->project->_);
+    $count = ($tasks->count() == 0 ? 1 : $tasks->count());
+    foreach($tasks as $task)
     {
-      $this->response->setContentType("application/json");
-
-      $uniqueP = $this->dispatcher->getParam("project","string");
-      $project = Projects::findFirstByUnique($uniqueP);
-
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
-
-      elseif(!$uniqueP):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Wrong number of parameters.";
-
-      elseif(!$project):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Unable to locate in database.";
-
-      elseif(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
-
-      if($this->flags['status']):
-
-        $act = new ProjectActivities;
-          $act->project = $project->_;
-          $act->text    = $this->request->getPost("text","string");
-          $act->user    = $this->rhyno_user->_;
-          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-        $act->save();
-
-        $this->flags['toast']      = "success";
-        $this->flags['title']      = "Project note created!";
-        $this->flags['redirect']   = "/project/{$uniqueP}/overview";
-      endif;
-
-      return $this->response->setJsonContent([
-        "toast"     =>  $this->flags['toast'],
-        "title"     =>  $this->flags['title'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time']
-      ]);
-
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+      ($task->status == 2) ? $done = $done + 1 : $done = $done;
     }
+    $progress = round(($done * 100) / $count);
 
-    public function NewAction()
-    {
-      $this->response->setContentType("application/json");
+    $form->add(new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]));
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+    if($this->rhyno_user->permission >= $this->permissions->team):
+      $this->view->pick("projects/overview");
+    elseif($this->rhyno_user->permission <= $this->permissions->client):
+      $this->view->pick("projects/client/overview");
+    endif;
 
-      elseif(!$this->request->getPost("title","string")):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Please input a project title.";
+    $this->view->project    = $project[0];
+    $this->view->assigned   = $assigned;
+    $this->view->activities = $activities;
+    $this->view->progress   = $progress;
+    $this->view->form       = $form;
+  }
 
-      elseif(!$this->request->getPost("deadline","string")):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Please select a deadline.";
+  public function NotesAction()
+  {
+    $this->response->setContentType("application/json");
 
-      elseif(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      if($this->flags['status']):
+    elseif(!$this->uniqueP):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
 
-        $project = new Projects;
-          $project->unique        = $this->uniqueCode("PRO");
-          $project->title         = $this->request->getPost("title","string");
-          $project->type          = $this->request->getPost("type","int");
-          $project->client        = $this->request->getPost("client","int");
-          $project->created       = (new \DateTime())->format("Y-m-d H:i:s");
-          $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
-          $project->status        = 1;
-          $project->description   = $this->request->getPost("description","string");
-        $project->save();
+    elseif(!$this->project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
-        $this->flags['toast']      = "success";
-        $this->flags['title']      = "Project successfully created!";
-        $this->flags['redirect']   = "/projects";
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-      endif;
+    if($this->flags['status']):
 
-      return $this->response->setJsonContent([
-        "toast"     =>  $this->flags['toast'],
-        "title"     =>  $this->flags['title'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time']
-      ]);
+      $act = new ProjectActivities;
+        $act->project = $this->project->_;
+        $act->text    = $this->request->getPost("text","string");
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
 
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project note created!";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
+    endif;
 
-    public function UpdateAction()
-    {
-      $this->response->setContentType("application/json");
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-      $uniqueP = $this->dispatcher->getParam("project","string");
-      $project = Projects::findFirstByUnique($uniqueP);
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+  public function NewAction()
+  {
+    $this->response->setContentType("application/json");
 
-      elseif(!$uniqueP):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Wrong number of parameters.";
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$project):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Unable to locate in database.";
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a project title.";
 
-      elseif(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+    elseif(!$this->request->getPost("deadline","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a deadline.";
 
-      if($this->flags['status']):
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
+    if($this->flags['status']):
+
+      $project = new Projects;
+        $project->unique        = $this->uniqueCode("PRO");
         $project->title         = $this->request->getPost("title","string");
         $project->type          = $this->request->getPost("type","int");
         $project->client        = $this->request->getPost("client","int");
+        $project->created       = (new \DateTime())->format("Y-m-d H:i:s");
         $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $project->status        = 1;
         $project->description   = $this->request->getPost("description","string");
-        $project->save();
+      $project->save();
 
-        $this->flags['toast']      = "success";
-        $this->flags['title']      = "Project successfully updated!";
-        $this->flags['redirect']   = "/projects";
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project successfully created!";
+      $this->flags['redirect']   = "/projects";
 
-      endif;
+    endif;
 
-      return $this->response->setJsonContent([
-        "toast"     =>  $this->flags['toast'],
-        "title"     =>  $this->flags['title'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time']
-      ]);
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-    public function DeleteAction()
-    {
-      $this->response->setContentType("application/json");
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 
-      $uniqueP = $this->dispatcher->getParam("project","string");
-      $project = Projects::findFirstByUnique($uniqueP);
+  public function UpdateAction()
+  {
+    $this->response->setContentType("application/json");
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      elseif(!$uniqueP):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Wrong number of parameters.";
+    elseif(!$this->uniqueP):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
 
-      elseif(!$project):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Unable to locate in database.";
+    elseif(!$this->project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
-      elseif(!$this->security->checkToken()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-      if($this->flags['status']):
+    if($this->flags['status']):
 
-        foreach(Tasks::findByProject($project->_) as $task)
-        {
-          TaskCollaborators::findByTask($task->_)->delete();
-          TaskResponses::findByTask($task->_)->delete();
-          $task->delete();
-        }
+      $this->project->title         = $this->request->getPost("title","string");
+      $this->project->type          = $this->request->getPost("type","int");
+      $this->project->client        = $this->request->getPost("client","int");
+      $this->project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+      $this->project->description   = $this->request->getPost("description","string");
+      $this->project->save();
 
-        foreach(ProjectEstimates::findByProject($project->_) as $estimate)
-        {
-          EstimateItems::findByEstimate($estimate->_)->delete();
-          EstimateRequests::findByProject($project->_)->delete();
-          EstimateReviews::findByEstimate($estimate->_)->delete();
-          $estimate->delete();
-        }
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project successfully updated!";
+      $this->flags['redirect']   = "/projects";
 
-        foreach(ProjectInvoices::findByProject($project->_) as $invoice)
-        {
-          InvoiceItems::findByInvoice($invoice->_)->delete();
-          InvoicePayments::findByInvoice($invoice->_)->delete();
-          $invoice->delete();
-        }
+    endif;
 
-        foreach(ProjectFiles::findByProject($project->_) as $file)
-        {
-          @unlink("assets/manager/files/{$file->file}");
-          $file->delete();
-        }
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-        Assignments::findByProject($project->_)->delete();
-        ProjectActivities::findByProject($project->_)->delete();
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 
-        $project->delete();
+  public function DeleteAction()
+  {
+    $this->response->setContentType("application/json");
 
-        $this->flags['toast']      = "success";
-        $this->flags['title']      = "Project successfully removed!";
-        $this->flags['redirect']   = "/projects";
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-      endif;
+    elseif(!$this->uniqueP):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
 
-      return $this->response->setJsonContent([
-        "toast"     =>  $this->flags['toast'],
-        "title"     =>  $this->flags['title'],
-        "redirect"  =>  $this->flags['redirect'],
-        "time"      =>  $this->flags['time']
-      ]);
+    elseif(!$this->project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
 
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-    public function ModalAction()
-    {
-      $this->response->setContentType("application/json");
+    if($this->flags['status']):
 
-      if(!$this->request->isGet()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
-      endif;
+      foreach(Tasks::findByProject($this->project->_) as $task)
+      {
+        TaskCollaborators::findByTask($task->_)->delete();
+        TaskResponses::findByTask($task->_)->delete();
+        $task->delete();
+      }
 
-      if($this->flags['status']):
+      foreach(ProjectEstimates::findByProject($this->project->_) as $estimate)
+      {
+        EstimateItems::findByEstimate($estimate->_)->delete();
+        EstimateRequests::findByProject($this->project->_)->delete();
+        EstimateReviews::findByEstimate($estimate->_)->delete();
+        $estimate->delete();
+      }
 
-        $form   = new Form;
-        $inputs = [];
-        $unique = $this->dispatcher->getParam("project","string");
-        $method = $this->dispatcher->getParam("method","string");
+      foreach(ProjectInvoices::findByProject($this->project->_) as $invoice)
+      {
+        InvoiceItems::findByInvoice($invoice->_)->delete();
+        InvoicePayments::findByInvoice($invoice->_)->delete();
+        $invoice->delete();
+      }
 
-        if($unique)
-        {
-          $project = Projects::query()
-          ->columns([
-            'Manager\Models\Projects._',
-            'Manager\Models\Projects.title',
-            'Manager\Models\Projects.deadline',
-            'Manager\Models\Projects.description',
-            'Manager\Models\Projects.client',
-            'Manager\Models\Projects.type',
-          ])
-          ->where("Manager\Models\Projects.unique = :project:")
-          ->bind([
-            "project"  => $unique
-          ])
-          ->execute();
-        }
+      foreach(ProjectFiles::findByProject($this->project->_) as $file)
+      {
+        @unlink("assets/manager/files/{$file->file}");
+        $file->delete();
+      }
 
-        if($method == "remove"):
+      Assignments::findByProject($this->project->_)->delete();
+      ProjectActivities::findByProject($this->project->_)->delete();
 
-        else:
+      $this->project->delete();
 
-          $clients = Clients::query()
-          ->columns([
-            "Manager\Models\Clients._",
-            "CONCAT(Manager\Models\Clients.name, ' - ', Manager\Models\Clients.company) as name",
-          ])
-          ->orderBy("name asc")
-          ->execute();
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project successfully removed!";
+      $this->flags['redirect']   = "/projects";
 
-          # CREATING ELEMENTS
-          $element['title'] = new Text( "title" ,[
-            'label' => "Project Title",
-          ]);
+    endif;
 
-          $element['deadline'] = new Text( "deadline" ,[
-            'label' => "Deadline",
-            'class' => "datepicker"
-          ]);
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
 
-          $element['description'] = new Textarea( "description" ,[
-            'class' => "materialize-textarea",
-            'label' => "Project Description",
-          ]);
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 
-          $element['client'] = new Select( "client" , $clients ,[
-            'using' => ["_","name"],
-            'label' => "Client",
-          ]);
+  public function ModalAction()
+  {
+    $this->response->setContentType("application/json");
 
-          $element['type'] = new Select( "type" , ProjectTypes::find() ,[
-            'using' =>  ['_','title'],
-            'label' => "Project Type",
-          ]);
+    if(!$this->request->isGet()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+    endif;
 
-        endif;
+    if($this->flags['status']):
 
-        $element['security'] = new Hidden( "security" ,[
-          'name'  => $this->security->getTokenKey(),
-          'value' => $this->security->getToken(),
+      $form   = new Form;
+      $inputs = [];
+
+      if($this->rmethod == "remove"):
+
+      else:
+
+        $clients = Clients::query()
+        ->columns([
+          "Manager\Models\Clients._",
+          "CONCAT(Manager\Models\Clients.name, ' - ', Manager\Models\Clients.company) as name",
+        ])
+        ->orderBy("name asc")
+        ->execute();
+
+        # CREATING ELEMENTS
+        $element['title'] = new Text( "title" ,[
+          'label' => "Project Title",
         ]);
 
-        # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-        if( $method == "create" ):
-          $modal_form   = true;
-          $modal_action = "/project/new";
-          $modal_header = "Create a new project!";
+        $element['deadline'] = new Text( "deadline" ,[
+          'label' => "Deadline",
+          'class' => "datepicker"
+        ]);
 
-        # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
-        elseif ($method == "modify"):
-          $modal_form   = true;
-          $modal_action = "/project/update/{$unique}";
-          $modal_header = "Update project information!";
+        $element['description'] = new Textarea( "description" ,[
+          'class' => "materialize-textarea",
+          'label' => "Project Description",
+        ]);
 
-          $element['title']       ->setAttribute("active",true)->setAttribute("value",$project[0]->title);
-          $element['description'] ->setAttribute("active",true)->setAttribute("value",$project[0]->description);
-          $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($project[0]->deadline))->format($this->rhyno_date));
-          $element['client']      ->setAttribute("active",false)->setAttribute("value",$project[0]->client);
-          $element['type']        ->setAttribute("active",false)->setAttribute("value",$project[0]->type);
+        $element['client'] = new Select( "client" , $clients ,[
+          'using' => ["_","name"],
+          'label' => "Client",
+        ]);
 
-        # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-        elseif ($method == "remove"):
-          $modal_form   = true;
-          $modal_action = "/project/delete/{$unique}";
-          $modal_header = "Remove Project!";
-
-          $modal_card = [
-            "content"  => "Are you sure? Apon removal all data such as Tasks etc. associated with this project will be also removed!"
-          ];
-
-        endif;
-
-        foreach($element as $e)
-        {
-          $form->add($e);
-        }
-        # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
-        foreach($form as $f)
-        {
-          array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
-        }
-
-        # RENDER
-        $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
-          "form"    => $modal_form,
-          "header"  => $modal_header,
-          "action"  => $modal_action,
-          "card"    => $modal_card,
-          "info"    => $modal_info,
-          "bottom"  => $modal_bottom,
-          "inputs"  => $inputs
+        $element['type'] = new Select( "type" , ProjectTypes::find() ,[
+          'using' =>  ['_','title'],
+          'label' => "Project Type",
         ]);
 
       endif;
 
-      return $this->response->setJsonContent([
-        "status"    =>  $this->flags['status'],
-        "data"      =>  $body
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
       ]);
 
-      $this->response->send();
-      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-    }
+      # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
+      if( $this->rmethod == "create" ):
+        $modal_form   = true;
+        $modal_action = "/project/new";
+        $modal_header = "Create a new project!";
+
+      # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($this->rmethod == "modify"):
+        $modal_form   = true;
+        $modal_action = "/project/update/{$this->uniqueP}";
+        $modal_header = "Update project information!";
+
+        $element['title']       ->setAttribute("active",true)->setAttribute("value",$this->project->title);
+        $element['description'] ->setAttribute("active",true)->setAttribute("value",$this->project->description);
+        $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($this->project->deadline))->format($this->rhyno_date));
+        $element['client']      ->setAttribute("active",false)->setAttribute("value",$this->project->client);
+        $element['type']        ->setAttribute("active",false)->setAttribute("value",$this->project->type);
+
+      # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
+      elseif ($this->rmethod == "remove"):
+        $modal_form   = true;
+        $modal_action = "/project/delete/{$this->uniqueP}";
+        $modal_header = "Remove Project!";
+
+        $modal_card = [
+          "content"  => "Are you sure? Apon removal all data such as Tasks etc. associated with this project will be also removed!"
+        ];
+
+      endif;
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
+      foreach($form as $f)
+      {
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
+      }
+
+      # RENDER
+      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+        "form"    => $modal_form,
+        "header"  => $modal_header,
+        "action"  => $modal_action,
+        "card"    => $modal_card,
+        "info"    => $modal_info,
+        "bottom"  => $modal_bottom,
+        "inputs"  => $inputs
+      ]);
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "status"    =>  $this->flags['status'],
+      "data"      =>  $body
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }
