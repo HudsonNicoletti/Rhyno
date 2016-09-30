@@ -25,12 +25,30 @@ use Phalcon\Forms\Form,
 
 class ProjectInvoicesController extends ControllerBase
 {
+  private $uniqueP;
+  private $uniqueI;
+  private $project;
+  private $invoice;
+  private $items;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueI = $this->dispatcher->getParam("invoice","string");
+
+    $this->project = Projects::findFirstByUnique($this->uniqueP);
+    $this->invoice = ProjectInvoices::findFirstByUnique($this->uniqueI);
+    $this->items   = InvoiceItems::findByInvoice($this->invoice->_);
+
+    # check recursions
+    $this->RecurringInvoices();
+    # check invoice status
+    $this->VerifyInvoices();
+  }
+
   public function IndexAction()
   {
-    $unique   = $this->dispatcher->getParam("project","string");
-    $project  = Projects::findFirstByUnique($unique);
-    $this->VerifyInvoices($unique);
-
     $invoices = ProjectInvoices::query()
     ->columns([
       "Manager\Models\ProjectInvoices._",
@@ -46,32 +64,25 @@ class ProjectInvoicesController extends ControllerBase
     ])
     ->where("Manager\Models\ProjectInvoices.project = :project:")
     ->bind([
-      "project" => $project->_
+      "project" => $this->project->_
     ])
     ->orderBy("Manager\Models\ProjectInvoices.issue DESC, Manager\Models\ProjectInvoices.due ASC")
     ->execute();
 
-    # check recursions
-    $this->RecurringInvoices($project->_);
-
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoices");
     elseif($this->rhyno_user->permission <= $this->permissions->client):
-
       $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $this->view->pick("projects/client/invoices");
     endif;
 
-    $this->view->project  = $project;
+    $this->view->project  = $this->project;
     $this->view->invoices = $invoices;
   }
 
   public function OverviewAction()
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
-
-    $uniqueP  = $this->dispatcher->getParam("project","string");
-    $uniqueI  = $this->dispatcher->getParam("invoice","string");
 
     $invoice = ProjectInvoices::query()
     ->columns([
@@ -88,16 +99,13 @@ class ProjectInvoicesController extends ControllerBase
     ])
     ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
     ->bind([
-      "invoice" => $uniqueI
+      "invoice" => $this->uniqueI
     ])
     ->execute();
 
-    $project = Projects::findFirstByUnique($uniqueP);
-    $items   = InvoiceItems::findByInvoice($invoice[0]->_);
-
-    $this->view->project = $project;
+    $this->view->project = $this->project;
     $this->view->invoice = $invoice[0];
-    $this->view->items   = $items;
+    $this->view->items   = $this->items;
 
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoice-overview");
@@ -112,20 +120,17 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP):
+    elseif(!$this->uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project):
+    elseif(!$this->project):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
@@ -156,18 +161,18 @@ class ProjectInvoicesController extends ControllerBase
       $title   = $this->request->getPost("title","string");
 
       $inv = new ProjectInvoices;
-        $inv->unique  = $this->uniqueCode("INV");
-        $inv->project = $project->_;
-        $inv->status  = 1;
-        $inv->title   = $title;
-        $inv->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-        $inv->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $inv->unique         = $this->uniqueCode("INV");
+        $inv->project        = $this->project->_;
+        $inv->status         = 1;
+        $inv->title          = $title;
+        $inv->issue          = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+        $inv->due            = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
         $inv->last_recursion = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-        $inv->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
+        $inv->recurring      = ($this->request->getPost("recurring") == true ? 1 : 0);
       $inv->save();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
+        $act->project = $this->project->_;
         $act->text    = "Created a new invoice, '{$title}' to the project.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -175,7 +180,7 @@ class ProjectInvoicesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully created!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/invoices";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices";
 
     endif;
 
@@ -194,28 +199,22 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueI = $this->dispatcher->getParam("invoice","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueI):
+    elseif(!$this->uniqueP || !$this->uniqueI):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$invoice):
+    elseif(!$this->project || !$this->invoice):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$invoice->project == $project->_):
+    elseif(!$this->invoice->project == $this->project->_):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah, this invoice is not part of the project!";
@@ -243,11 +242,12 @@ class ProjectInvoicesController extends ControllerBase
 
     if($this->flags['status']):
 
-      $invoice->title   = $this->request->getPost("title","string");
-      $invoice->issue   = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-      $invoice->due     = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
-      $invoice->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
-      $invoice->save();
+      $this->invoice->title           = $this->request->getPost("title","string");
+      $this->invoice->issue           = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+      $this->invoice->due             = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+      $this->invoice->recurring       = ($this->request->getPost("recurring") == true ? 1 : 0);
+      $this->invoice->last_recursion  = ($this->request->getPost("recurring") == true ? (new \DateTime("now"))->format("Y-m-d H:i:s") : $this->invoice->last_recursion);
+      $this->invoice->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully updated!";
@@ -270,28 +270,22 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueI = $this->dispatcher->getParam("invoice","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueI):
+    elseif(!$this->uniqueP || !$this->uniqueI):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$invoice):
+    elseif(!$this->project || !$this->invoice):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$invoice->project == $project->_):
+    elseif(!$this->invoice->project == $this->project->_):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Woah, this invoice is not part of the project!";
@@ -305,12 +299,12 @@ class ProjectInvoicesController extends ControllerBase
     if($this->flags['status']):
 
       # DELETE INVOICE & ITEMS
-      InvoiceItems::findByInvoice($invoice->_)->delete();
-      $invoice->delete();
+      $this->items->delete();
+      $this->invoice->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully removed!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/invoices";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices";
 
     endif;
 
@@ -339,14 +333,7 @@ class ProjectInvoicesController extends ControllerBase
 
       $form    = new Form;
       $inputs  = [];
-      $uniqueP = $this->dispatcher->getParam("project","string");
-      $uniqueI = $this->dispatcher->getParam("invoice","string");
       $method  = $this->dispatcher->getParam("method","string");
-
-      if($uniqueI)
-      {
-        $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-      }
 
       if($method == "remove"):
 
@@ -377,7 +364,7 @@ class ProjectInvoicesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/new";
+        $modal_action = "/project/{$this->uniqueP}/invoices/new";
         $modal_header = "Create a Invoice!";
 
         $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime())->format($this->rhyno_date));
@@ -385,18 +372,18 @@ class ProjectInvoicesController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/update/{$uniqueI}";
+        $modal_action = "/project/{$this->uniqueP}/invoices/update/{$this->uniqueI}";
         $modal_header = "Update Project invoice!";
 
-        $element['title']->setAttribute("active",true)->setAttribute("value",$invoice->title);
-        $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->issue))->format($this->rhyno_date));
-        $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($invoice->due))->format($this->rhyno_date));
-        ($invoice->recurring == 0) ?: $element['recurring']->setAttribute("checked",true);
+        $element['title']->setAttribute("active",true)->setAttribute("value",$this->invoice->title);
+        $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime($this->invoice->issue))->format($this->rhyno_date));
+        $element['due']  ->setAttribute("active",true)->setAttribute("value",(new \DateTime($this->invoice->due))->format($this->rhyno_date));
+        ($this->invoice->recurring == 0) ?: $element['recurring']->setAttribute("checked",true);
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/delete/{$uniqueI}";
+        $modal_action = "/project/{$this->uniqueP}/invoices/delete/{$this->uniqueI}";
         $modal_header = "Remove Project invoice!";
 
         $modal_card = [
@@ -438,10 +425,10 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
-  private function RecurringInvoices($project)
+  private function RecurringInvoices()
   {
 
-    $recursions = ProjectRecursions::findByProject($project);
+    $recursions = ProjectRecursions::findByProject($this->project->_);
     $today = new \DateTime("NOW");
 
     foreach($recursions as $r)
@@ -485,4 +472,46 @@ class ProjectInvoicesController extends ControllerBase
 
   }
 
+  private function VerifyInvoices()
+  {
+    $status  = 1;
+    // 1 Pending
+    // 2 Partially Paid
+    // 3 Paid
+    // 4 Overdue
+    // 5 Canceled
+    #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
+    $invoices = ProjectInvoices::query()
+    ->columns([
+      'Manager\Models\ProjectInvoices._',
+      'Manager\Models\ProjectInvoices.status',
+      'Manager\Models\ProjectInvoices.issue',
+      'Manager\Models\ProjectInvoices.due',
+      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+      "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+    ])
+    ->where("project = :project: AND status != :canceled:")
+    ->bind([
+      "project"  => $this->project->_,
+      "canceled" => 5,
+    ])
+    ->execute();
+
+    $today = new \DateTime("now");
+
+    if($invoices):
+      foreach($invoices as $i)
+      {
+        $due = new \DateTime($i->due);
+        ($i->paid == null) ? $status = 1 : $status = $status;
+        ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
+        ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
+        ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
+
+        $inv = ProjectInvoices::findFirst($i->_);
+        $inv->status = $status;
+        $inv->save();
+      }
+    endif;
+  }
 }
