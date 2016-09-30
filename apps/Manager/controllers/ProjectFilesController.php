@@ -19,11 +19,24 @@ use Phalcon\Forms\Form,
 
 class ProjectFilesController extends ControllerBase
 {
+  private $uniqueP;
+  private $project;
+  private $rmethod;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueF = $this->dispatcher->getParam("file","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->project  = Projects::findFirstByUnique($this->uniqueP);
+    $this->file     = ProjectFiles::findFirstByUnique($this->uniqueF);
+  }
+
   public function IndexAction()
   {
     $this->permissionHandler("client");
-    $unique  = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($unique);
 
     $files = ProjectFiles::query()
     ->columns([
@@ -41,12 +54,12 @@ class ProjectFilesController extends ControllerBase
     ->leftJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\ProjectFiles.user')
     ->where("Manager\Models\ProjectFiles.project = :project:")
     ->orderBy("uploaded DESC ,  title ASC")
-    ->bind(["project" => $project->_ ])
+    ->bind(["project" => $this->project->_ ])
     ->execute();
     # use uid because clients can upload to
 
     $this->view->files   = $files;
-    $this->view->project = $project;
+    $this->view->project = $this->project;
     $this->view->pick("projects/files");
   }
 
@@ -54,20 +67,17 @@ class ProjectFilesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP):
+    elseif(!$this->uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project):
+    elseif(!$this->project):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
@@ -94,7 +104,7 @@ class ProjectFilesController extends ControllerBase
 
       $file = new ProjectFiles;
         $file->unique    = $this->uniqueCode("FLS");
-        $file->project   = $project->_;
+        $file->project   = $this->project->_;
         $file->user      = $this->rhyno_user->_;
         $file->title     = $title;
         $file->file      = $filename;
@@ -102,7 +112,7 @@ class ProjectFilesController extends ControllerBase
       $file->save();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
+        $act->project = $this->project->_;
         $act->text    = "Uploaded '{$title}' to the project's files.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
@@ -110,7 +120,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/files";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/files";
 
     endif;
 
@@ -129,23 +139,17 @@ class ProjectFilesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueF = $this->dispatcher->getParam("file","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $file    = ProjectFiles::findFirstByUnique($uniqueF);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueF):
+    elseif(!$this->uniqueP || !$this->uniqueF):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$file):
+    elseif(!$this->project || !$this->file):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
@@ -158,19 +162,19 @@ class ProjectFilesController extends ControllerBase
 
     if($this->flags['status']):
 
-      unlink("assets/manager/files/{$file->file}");
-      $file->delete();
+      unlink("assets/manager/files/{$this->file->file}");
+      $this->file->delete();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Removed '{$file->title}' from the project's files.";
+        $act->project = $this->project->_;
+        $act->text    = "Removed '{$this->file->title}' from the project's files.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/files";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/files";
 
     endif;
 
@@ -189,10 +193,6 @@ class ProjectFilesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueF = $this->dispatcher->getParam("file","string");
-    $method  = $this->dispatcher->getParam("method","string");
-
     if(!$this->request->isGet()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -204,12 +204,7 @@ class ProjectFilesController extends ControllerBase
       $form = new Form();
       $inputs = [];
 
-      if($uniqueF)
-      {
-        $file = ProjectFiles::findFirstByUnique($uniqueF);
-      }
-
-      if($method == "remove"):
+      if($this->rmethod == "remove"):
 
       else:
         # CREATING ELEMENTS
@@ -228,15 +223,15 @@ class ProjectFilesController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
+      if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/files/new";
+        $modal_action = "/project/{$this->uniqueP}/files/new";
         $modal_header = "Upload project files!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "remove"):
+      elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/files/delete/{$uniqueF}";
+        $modal_action = "/project/{$this->uniqueP}/files/delete/{$this->uniqueF}";
         $modal_header = "Remove Project files!";
 
         $modal_card = [

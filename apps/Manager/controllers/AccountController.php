@@ -2,10 +2,9 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Users as Users,
-    Manager\Models\Clients  as Clients,
+use Manager\Models\Clients     as Clients,
     Manager\Models\Currencies  as Currencies,
-    Manager\Models\Team  as Team;
+    Manager\Models\Team        as Team;
 
 use Phalcon\Forms\Form,
     Phalcon\Forms\Element\Text,
@@ -19,7 +18,6 @@ class AccountController extends ControllerBase
   public function IndexAction()
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
-    $user = Users::findFirst($this->session->get($this->rhyno_token));
     $form = new Form;
 
     $element['currency'] = new Select( "currency" , Currencies::find(["order"=>"code asc"]) ,[
@@ -46,7 +44,7 @@ class AccountController extends ControllerBase
       ->innerJoin("Manager\Models\Users","Manager\Models\Team.uid = Manager\Models\Users._")
       ->where("Manager\Models\Team.uid = :user:")
       ->bind([
-        "user" => $user->_
+        "user" => $this->rhyno_user->_
       ])
       ->execute();
 
@@ -77,7 +75,7 @@ class AccountController extends ControllerBase
       ->innerJoin('Manager\Models\Users', 'Manager\Models\Users._ = Manager\Models\Clients.uid')
       ->where("Manager\Models\Clients.uid = :user: ")
       ->bind([
-        "user" => $user->_
+        "user" => $this->rhyno_user->_
       ])
       ->execute();
 
@@ -95,16 +93,15 @@ class AccountController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $id = $this->session->get($this->rhyno_token);
-    $m = Team::findFirstByUid($id);
-    $c = Clients::findFirstByUid($id);
-    $u = Users::findFirst($id);
+    $m = Team::findFirstByUid($this->rhyno_user->_);
+    $c = Clients::findFirstByUid($this->rhyno_user->_);
+    $u = Users::findFirst($this->rhyno_user->_);
 
     $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";

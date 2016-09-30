@@ -18,155 +18,39 @@ use Phalcon\Forms\Form,
 
 class ProjectEstimateRequestsController extends ControllerBase
 {
+  private $uniqueP;
+  private $uniqueE;
+  private $uniqueR;
+  private $project;
+  private $estimate;
+  private $rmethod;
+  private $request;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueE = $this->dispatcher->getParam("estimate","string");
+    $this->uniqueR = $this->dispatcher->getParam("request","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->project  = Projects::findFirstByUnique($this->uniqueP);
+    $this->estimate = ProjectEstimates::findFirstByUnique($this->uniqueE);
+    $this->request  = EstimateRequests::findFirstByUnique($this->uniqueR);
+  }
+
   public function IndexAction()
   {
     $this->permissionHandler("team");
-    $unique  = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($unique);
 
     $requests = EstimateRequests::find([
-      "project" => $project->_,
+      "project" => $this->project->_,
       "order"   => "status ASC , date ASC"
     ]);
 
     $this->view->requests = $requests;
-    $this->view->project = $project;
+    $this->view->project = $this->project;
     $this->view->pick("projects/requests");
-  }
-
-  public function NewAction()
-  {
-    $this->response->setContentType("application/json");
-
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$uniqueP):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
-
-    elseif(!$project):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
-
-    elseif(!$this->request->hasFiles()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No file was submited.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
-
-    if($this->flags['status']):
-
-      $title = $this->request->getPost("title","string");
-
-      foreach($this->request->getUploadedFiles() as $file):
-        $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-        $file->moveTo("assets/manager/files/{$filename}");
-      endforeach;
-
-      $file = new ProjectFiles;
-        $file->unique    = $this->uniqueCode("FLS");
-        $file->project   = $project->_;
-        $file->user      = $this->rhyno_user->_;
-        $file->title     = $title;
-        $file->file      = $filename;
-        $file->uploaded  = (new \DateTime())->format("Y-m-d H:i:s");
-      $file->save();
-
-      $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Uploaded '{$title}' to the project's files.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/files";
-
-    endif;
-
-    return $this->response->setJsonContent([
-      "toast"     =>  $this->flags['toast'],
-      "title"     =>  $this->flags['title'],
-      "redirect"  =>  $this->flags['redirect'],
-      "time"      =>  $this->flags['time']
-    ]);
-
-    $this->response->send();
-    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-  }
-
-  public function DeleteAction()
-  {
-    $this->response->setContentType("application/json");
-
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueF = $this->dispatcher->getParam("file","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $file    = ProjectFiles::findFirstByUnique($uniqueF);
-
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$uniqueP || !$uniqueF):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
-
-    elseif(!$project || !$file):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
-
-    if($this->flags['status']):
-
-      unlink("assets/manager/files/{$file->file}");
-      $file->delete();
-
-      $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Removed '{$file->title}' from the project's files.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/files";
-
-    endif;
-
-    return $this->response->setJsonContent([
-      "toast"     =>  $this->flags['toast'],
-      "title"     =>  $this->flags['title'],
-      "redirect"  =>  $this->flags['redirect'],
-      "time"      =>  $this->flags['time']
-    ]);
-
-    $this->response->send();
-    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function ModalAction()

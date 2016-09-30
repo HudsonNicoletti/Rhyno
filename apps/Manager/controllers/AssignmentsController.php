@@ -2,8 +2,7 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Logs         as Logs,
-    Manager\Models\Team         as Team,
+use Manager\Models\Team         as Team,
     Manager\Models\Tasks        as Tasks,
     Manager\Models\Clients      as Clients,
     Manager\Models\Departments  as Departments,
@@ -24,25 +23,36 @@ use Phalcon\Forms\Form,
 
 class AssignmentsController extends ControllerBase
 {
+  private $uniqueP;
+  private $project;
+  private $assignments;
+  private $rmethod;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->project  = Projects::findFirstByUnique($this->uniqueP);
+    $this->assignments = Assignments::findByProject($this->project->_);
+  }
 
   public function AssignAction()
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $project = Projects::findFirstByUnique($uniqueP);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP):
+    elseif(!$this->uniqueP):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project):
+    elseif(!$this->project):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
@@ -55,21 +65,20 @@ class AssignmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $members     = $this->request->getPost("members");
-      $assignments = Assignments::findByProject($project->_);
+      $members = $this->request->getPost("members");
 
-      $assignments->delete();
+      $this->assignments->delete();
       foreach ($members as $m)
       {
         $assign = new Assignments;
-          $assign->project = $project->_;
+          $assign->project = $this->project->_;
           $assign->member  = $m;
         $assign->save();
       }
 
       $this->flags['toast']      = "success";
-      $this->flags['title']      = "members successfully assigned to the project!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/overview";
+      $this->flags['title']      = "Members successfully assigned to the project!";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
 
     endif;
 
@@ -98,14 +107,6 @@ class AssignmentsController extends ControllerBase
 
       $form   = new Form;
       $inputs = [];
-      $unique = $this->dispatcher->getParam("project","string");
-      $method = $this->dispatcher->getParam("method","string");
-
-      if($unique)
-      {
-        $project     = Projects::findFirstByUnique($unique);
-        $assignments = Assignments::findByProject($project->_);
-      }
 
       $element['departments'] = new Select( "departments[]" , Departments::find(["order"=>"department asc"]) ,[
         'using'     => ["_","department"],
@@ -132,15 +133,15 @@ class AssignmentsController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "assign" ):
+      if( $this->rmethod == "assign" ):
         $modal_form   = true;
-        $modal_action = "/project/{$unique}/assign";
+        $modal_action = "/project/{$this->uniqueP}/assign";
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
           "content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'
         ];
 
-        foreach($assignments as $d)
+        foreach($this->assignments as $d)
         {
           $element[$d->member]->setAttribute("checked",true);
         }
