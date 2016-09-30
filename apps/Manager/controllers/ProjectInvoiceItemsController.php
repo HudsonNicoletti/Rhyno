@@ -20,32 +20,47 @@ use Phalcon\Forms\Form,
 
 class ProjectInvoiceItemsController extends ControllerBase
 {
+  private $uniqueP;
+  private $uniqueI;
+  private $uniqueT;
+  private $rmethod;
+  private $project;
+  private $invoice;
+  private $item;
+
+  public function onConstruct()
+  {
+    # set all variables before layout
+    $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueI = $this->dispatcher->getParam("invoice","string");
+    $this->uniqueT = $this->dispatcher->getParam("item","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->project = Projects::findFirstByUnique($this->uniqueP);
+    $this->invoice = ProjectInvoices::findFirstByUnique($this->uniqueI);
+    $this->item    = InvoiceItems::findFirstByUnique($this->uniqueT);
+  }
+
   public function NewAction()
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueI = $this->dispatcher->getParam("invoice","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueI):
+    elseif(!$this->uniqueP || !$this->uniqueI):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$invoice):
+    elseif(!$this->project || !$this->invoice):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
-    elseif(!$invoice->project == $project->_):
+    elseif(!$this->invoice->project == $this->project->_):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Whoah, this invoice is not part of this project!";
@@ -77,7 +92,7 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $itm = new InvoiceItems;
         $itm->unique  = $this->uniqueCode("ITM");
-        $itm->invoice = $invoice->_;
+        $itm->invoice = $this->invoice->_;
         $itm->title   = $title;
         $itm->text    = $this->request->getPost("text","string");
         $itm->amount  = $this->request->getPost("amount","int");
@@ -86,15 +101,15 @@ class ProjectInvoiceItemsController extends ControllerBase
       $itm->save();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Created a new invoice item, '{$title}' to the project invoce '#{$uniqueI}'.";
+        $act->project = $this->project->_;
+        $act->text    = "Created a new invoice item, '{$title}' to the project invoce '#{$this->uniqueI}'.";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully created!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/invoices/overview/{$uniqueI}";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -113,30 +128,22 @@ class ProjectInvoiceItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueI = $this->dispatcher->getParam("invoice","string");
-    $uniqueT = $this->dispatcher->getParam("item","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-    $item   = InvoiceItems::findFirstByUnique($uniqueT);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueI || !$uniqueT):
+    elseif(!$this->uniqueP || !$this->uniqueI || !$this->uniqueT):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$invoice|| !$item):
+    elseif(!$this->project || !$this->invoice|| !$this->item):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
-    elseif(!$invoice->project == $project->_):
+    elseif(!$this->invoice->project == $this->project->_):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Whoah, this invoice is not part of this project!";
@@ -165,22 +172,22 @@ class ProjectInvoiceItemsController extends ControllerBase
     if($this->flags['status']):
       $title    = $this->request->getPost("title","string");
 
-      $item->title   = $title;
-      $item->text    = $this->request->getPost("text","string");
-      $item->amount  = $this->request->getPost("amount","int");
-      $item->price   = $this->request->getPost("price","int");
-      $item->save();
+      $this->item->title   = $title;
+      $this->item->text    = $this->request->getPost("text","string");
+      $this->item->amount  = $this->request->getPost("amount","int");
+      $this->item->price   = $this->request->getPost("price","int");
+      $this->item->save();
 
       $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Updated a invoice item, '{$title}' to the project invoce '#{$uniqueI}'.";
-        $act->user    = $user;
+        $act->project = $this->project->_;
+        $act->text    = "Updated a invoice item, '{$title}' to the project invoce '#{$this->uniqueI}'.";
+        $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully updated!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/invoices/overview/{$uniqueI}";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -199,30 +206,22 @@ class ProjectInvoiceItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueI = $this->dispatcher->getParam("invoice","string");
-    $uniqueT = $this->dispatcher->getParam("item","string");
-
-    $project = Projects::findFirstByUnique($uniqueP);
-    $invoice = ProjectInvoices::findFirstByUnique($uniqueI);
-    $item    = InvoiceItems::findFirstByUnique($uniqueT);
-
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$uniqueP || !$uniqueI || !$uniqueT):
+    elseif(!$this->uniqueP || !$this->uniqueI || !$this->uniqueT):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!$project || !$invoice|| !$item):
+    elseif(!$this->project || !$this->invoice || !$this->item):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
-    elseif(!$item->invoice == $invoice->_):
+    elseif(!$this->item->invoice == $this->invoice->_):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Whoah, this item is not part of this project's invoice!";
@@ -235,11 +234,11 @@ class ProjectInvoiceItemsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $item->delete();
+      $this->item->delete();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully removed!";
-      $this->flags['redirect']   = "/project/{$uniqueP}/invoices/overview/{$uniqueI}";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -268,17 +267,8 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $form    = new Form;
       $inputs  = [];
-      $uniqueP = $this->dispatcher->getParam("project","string");
-      $uniqueI = $this->dispatcher->getParam("invoice","string");
-      $uniqueT = $this->dispatcher->getParam("item","string");
-      $method  = $this->dispatcher->getParam("method","string");
 
-      if($uniqueT)
-      {
-        $item = InvoiceItems::findFirstByUnique($uniqueT);
-      }
-
-      if($method == "remove"):
+      if($this->rmethod == "remove"):
 
       else:
         # CREATING ELEMENTS
@@ -307,26 +297,26 @@ class ProjectInvoiceItemsController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
+      if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/{$uniqueI}/item/new";
+        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/new";
         $modal_header = "Create a invoice item!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "modify"):
+      elseif ($this->rmethod == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/{$uniqueI}/item/update/{$uniqueT}";
+        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/update/{$this->uniqueT}";
         $modal_header = "Update Project invoice item!";
 
-        $element['title']->setAttribute("active",true)->setAttribute("value",$item->title);
-        $element['text']->setAttribute("active",true)->setAttribute("value",$item->text);
-        $element['amount']->setAttribute("active",true)->setAttribute("value",$item->amount);
-        $element['price']->setAttribute("active",true)->setAttribute("value",$item->price);
+        $element['title']->setAttribute("active",true)->setAttribute("value",$this->item->title);
+        $element['text']->setAttribute("active",true)->setAttribute("value",$this->item->text);
+        $element['amount']->setAttribute("active",true)->setAttribute("value",$this->item->amount);
+        $element['price']->setAttribute("active",true)->setAttribute("value",$this->item->price);
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "remove"):
+      elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/invoices/{$uniqueI}/item/delete/{$uniqueT}";
+        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/delete/{$this->uniqueT}";
         $modal_header = "Remove Project invoice item!";
 
         $modal_card = [
