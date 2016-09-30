@@ -12,3 +12,4 @@ public/assets/manager/images/avatar/*
 !public/assets/manager/images/avatar/placeholder/*
 
 migrations/*
+migrations/*/*
