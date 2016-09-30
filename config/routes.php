@@ -629,6 +629,18 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/delete/{invoice:[a-
   'action'     => 'delete',
 ])->via(["POST"]);
 
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/cancel/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'status',
+  'method'     => 'cancel'
+])->via(["POST"]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/set/{invoice:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectinvoices',
+  'action'     => 'status',
+  'method'     => 'set'
+])->via(["POST"]);
+
 # END   - ProjectInvoicesController
 # START - ProjectInvoiceItemsController
 

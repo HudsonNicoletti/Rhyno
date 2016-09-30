@@ -27,6 +27,7 @@ class ProjectInvoicesController extends ControllerBase
 {
   private $uniqueP;
   private $uniqueI;
+  private $rmethod;
   private $project;
   private $invoice;
   private $items;
@@ -36,6 +37,7 @@ class ProjectInvoicesController extends ControllerBase
     # set all variables before layout
     $this->uniqueP = $this->dispatcher->getParam("project","string");
     $this->uniqueI = $this->dispatcher->getParam("invoice","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
 
     $this->project = Projects::findFirstByUnique($this->uniqueP);
     $this->invoice = ProjectInvoices::findFirstByUnique($this->uniqueI);
@@ -84,6 +86,7 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
 
+    $form    = new Form;
     $invoice = ProjectInvoices::query()
     ->columns([
       'Manager\Models\ProjectInvoices._',
@@ -103,9 +106,19 @@ class ProjectInvoicesController extends ControllerBase
     ])
     ->execute();
 
+    $element['security'] = new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]);
+    foreach($element as $e)
+    {
+      $form->add($e);
+    }
+
     $this->view->project = $this->project;
     $this->view->invoice = $invoice[0];
     $this->view->items   = $this->items;
+    $this->view->form    = $form;
 
     if($this->rhyno_user->permission >= $this->permissions->team):
       $this->view->pick("projects/invoice-overview");
@@ -319,6 +332,58 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
+  public function StatusAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->uniqueP || !$this->uniqueI):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$this->project || !$this->invoice):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Could not locate in databse.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      switch ($this->rmethod)
+      {
+        case 'cancel': $this->invoice->status = 5; break;
+        case 'set':    $this->invoice->status = 1; break;
+      }
+
+      $this->invoice->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project invoice successfully updated!";
+      $this->flags['redirect']   = $this->request->getHTTPReferer();
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
   public function ModalAction()
   {
     $this->response->setContentType("application/json");
@@ -333,9 +398,8 @@ class ProjectInvoicesController extends ControllerBase
 
       $form    = new Form;
       $inputs  = [];
-      $method  = $this->dispatcher->getParam("method","string");
 
-      if($method == "remove"):
+      if($this->rmethod  == "remove"):
 
       else:
         # CREATING ELEMENTS
@@ -362,7 +426,7 @@ class ProjectInvoicesController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
+      if( $this->rmethod  == "create" ):
         $modal_form   = true;
         $modal_action = "/project/{$this->uniqueP}/invoices/new";
         $modal_header = "Create a Invoice!";
@@ -370,7 +434,7 @@ class ProjectInvoicesController extends ControllerBase
         $element['issue']->setAttribute("active",true)->setAttribute("value",(new \DateTime())->format($this->rhyno_date));
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "modify"):
+      elseif ($this->rmethod  == "modify"):
         $modal_form   = true;
         $modal_action = "/project/{$this->uniqueP}/invoices/update/{$this->uniqueI}";
         $modal_header = "Update Project invoice!";
@@ -381,7 +445,7 @@ class ProjectInvoicesController extends ControllerBase
         ($this->invoice->recurring == 0) ?: $element['recurring']->setAttribute("checked",true);
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "remove"):
+      elseif ($this->rmethod == "remove"):
         $modal_form   = true;
         $modal_action = "/project/{$this->uniqueP}/invoices/delete/{$this->uniqueI}";
         $modal_header = "Remove Project invoice!";

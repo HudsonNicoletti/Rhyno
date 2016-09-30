@@ -30,14 +30,16 @@
             Edit Invoice
           </button>
           <?php if(!in_array($invoice->status,[2,3,5])): ?>
-            <form action="/project/<?php echo $project->unique; ?>/invoices/cancel/<?php echo $invoice->unique; ?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="/project/<?php echo $project->unique; ?>/invoices/cancel/<?php echo $invoice->unique; ?>" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
+              <?php echo $form->render("security"); ?>
               <button type="submit" class="btn amber accent-4 waves-effect waves-light" >
                 <i class="material-icons">clear</i>
                   Cancel Invoice
               </button>
             </form>
           <?php elseif(in_array($invoice->status,[5])): ?>
-            <form action="/project/<?php echo $project->unique; ?>/invoices/set/<?php echo $invoice->unique; ?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="/project/<?php echo $project->unique; ?>/invoices/set/<?php echo $invoice->unique; ?>" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
+              <?php echo $form->render("security"); ?>
               <button type="submit" class="btn green lighten-1 waves-effect waves-light" >
                 <i class="material-icons">check</i>
                   Set Invoice
