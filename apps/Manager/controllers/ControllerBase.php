@@ -178,56 +178,6 @@ class ControllerBase extends Controller
     return ($log->save() ? true : false);
   }
 
-  protected function VerifyInvoices($unique)
-  {
-    $status  = 1;
-    $project = Projects::findFirstByUnique($unique);
-    // 1 Pending
-    // 2 Partially Paid
-    // 3 Paid
-    // 4 Overdue
-    // 5 Canceled
-    #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
-    $invoices = ProjectInvoices::query()
-    ->columns([
-      'Manager\Models\ProjectInvoices._',
-      'Manager\Models\ProjectInvoices.status',
-      'Manager\Models\ProjectInvoices.issue',
-      'Manager\Models\ProjectInvoices.due',
-      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
-      "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
-    ])
-    ->where("project = :project: AND status != :canceled:")
-    ->bind([
-      "project"  => $project->_,
-      "canceled" => 5,
-    ])
-    ->execute();
-
-    $today = new \DateTime();
-
-    if($invoices):
-
-      foreach($invoices as $i)
-      {
-        $due = new \DateTime($i->due);
-        ($i->paid == null) ? $status = 1 : $status = $status;
-        ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
-        ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
-        ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
-
-        $inv = ProjectInvoices::findFirst($i->_);
-        $inv->status = $status;
-        $inv->save();
-      }
-
-      return true;
-    else:
-      return false;
-    endif;
-
-  }
-
   protected function permissionHandler($permission)
   {
     switch ($permission)
