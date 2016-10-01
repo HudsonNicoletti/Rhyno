@@ -2,7 +2,8 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Clients          as Clients,
+use Manager\Models\Users            as Users,
+    Manager\Models\Clients          as Clients,
     Manager\Models\Currencies       as Currencies,
     Manager\Models\Projects         as Projects,
     Manager\Models\Tasks            as Tasks,
