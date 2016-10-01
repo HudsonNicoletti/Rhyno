@@ -1,36 +1,39 @@
 [database]
 adapter   = Mysql
-host      = {{db_host}}
-username  = {{db_username}}
-password  = {{db_password}}
-dbname    = {{db_name}}
-charset   = utf8
+host      = {{{db_host}}}
+username  = {{{db_user}}}
+password  = {{{db_pass}}}
+dbname    = {{{db_name}}}
+charset   = UTF-8
 
 [mail]
-host      = {{mail_host}}
-username  = {{mail_username}}
-password  = {{mail_password}}
-security  = {{mail_security}}
-port      = {{mail_post}}
+host      = {{{mail_host}}}
+username  = {{{mail_user}}}
+password  = {{{mail_pass}}}
+security  = {{{mail_secu}}}
+port      = {{{mail_port}}}
 charset   = UTF-8
-email     = {{mail_sender}}
-name      = {{mail_name}}
+email     = {{{mail_mail}}}
+name      = {{{mail_name}}}
 
 [application]
-token            = {{app_token}}
-currency         = {{app_currency}}
-date_format      = {{app_date}}
-datetime_format  = {{app_datetime}}
+title            = {{{app_title}}}
+token            = {{{app_token}}}
+currency         = {{{app_currency}}}
+date_format      = {{{app_date}}}
+datetime_format  = {{{app_datetime}}}
 
 [payments]
-paypal  = {{paypal}}
-stripe  = {{stripe}}
-cash    = {{cash}}
+paypal  = {{{pay_paypal}}}
+stripe  = {{{pay_stripe}}}
+cash    = {{{pay_cash}}}
+taxes   = {{{pay_taxes}}}
+tax     = {{{pay_tax}}}
+taxtime = {{{pay_time}}}
 
-;; (apikey | client_id) :?: (secret|token)
 [credentials]
-paypal  = {{client_id}}:?:{{secret}}
-stripe  = {{apikey}}:?:{{token}}
+paypal  = {{{cred_paypal1}}}:?:{{{cred_paypal2}}}
+stripe  = {{{cred_stripe1}}}:?:{{{cred_stripe2}}}
 
 [permissions]
 active  = true
@@ -47,4 +50,4 @@ delete  = 3
 info    = 4
 
 [debug]
-active  = {{debug}}
+active  = {{{debug}}}
