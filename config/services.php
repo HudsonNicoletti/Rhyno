@@ -98,13 +98,20 @@ $di['mail'] = function () use ($cf) {
 $di['payment'] = function () use ($cf) {
 
   $paypal_credentials = explode(":?:", $cf->credentials->paypal);
-  $stripe_credentials = explode(":?:", $cf->credentials->stripe);
+  $stripe_credentials = $cf->credentials->stripe;
 
-  $api = new \PayPal\Rest\ApiContext(new \PayPal\Auth\OAuthTokenCredential(
-    $paypal_credentials[0], // ClientID
-    $paypal_credentials[1]  // ClientSecret
-  ));
-    return $cf->permissions;
+  if($cf->payments->paypal)
+  {
+    $api = new \PayPal\Rest\ApiContext(new \PayPal\Auth\OAuthTokenCredential(
+      $paypal_credentials[0], // ClientID
+      $paypal_credentials[1]  // ClientSecret
+    ));
+  }
+  if($cf->payments->stripe)
+  {
+    \Stripe\Stripe::setApiKey($stripe_credentials);
+  }
+
 };
 
 #   Configure system login permissions
