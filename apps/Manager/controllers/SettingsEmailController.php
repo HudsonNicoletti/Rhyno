@@ -114,7 +114,13 @@ class SettingsEmailController extends ControllerBase
     if($this->flags['status']):
 
       $this->UpdateConfigFile([
-        "mail_name" => $this->request->getPost("name","string")
+        "mail_host" => $this->request->getPost("host","string"),
+        "mail_user" => $this->request->getPost("username","string"),
+        "mail_pass" => $this->request->getPost("password","string"),
+        "mail_secu" => $this->request->getPost("security","string"),
+        "mail_port" => $this->request->getPost("port","string"),
+        "mail_mail" => $this->request->getPost("email","email"),
+        "mail_name" => $this->request->getPost("name","string"),
       ]);
 
       $this->flags['toast']      = "success";
