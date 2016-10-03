@@ -156,28 +156,6 @@ class ControllerBase extends Controller
     return $prefix.str_shuffle(substr(md5(round(time().uniqid())), 0, $limit));
   }
 
-  protected function payMethod(string $method)
-  {
-    switch($method)
-    {
-      case 'cash':   return 1 ; break;
-      case 'paypal': return 2 ; break;
-      case 'stripe': return 3 ; break;
-      default: return 1 ; break;
-    }
-  }
-
-  protected function logManager($action,$desc,$project = null)
-  {
-    $log = new Logs;
-      $log->user        = $this->session->get($this->rhyno_token);
-      $log->project     = $project;
-      $log->action      = $action;
-      $log->date        = (new \DateTime())->format("Y-m-d H:i:s");
-      $log->description = $desc;
-    return ($log->save() ? true : false);
-  }
-
   protected function permissionHandler($permission)
   {
     switch ($permission)
@@ -243,5 +221,51 @@ class ControllerBase extends Controller
     }
 
     return $json;
+  }
+
+  protected function UpdateConfigFile(array $line)
+  {
+    $template = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/config.tpl"), [
+      'db_host'       => $line['db_host'] ?: $this->configuration->database->host,
+      'db_user'       => $line['db_user'] ?: $this->configuration->database->username,
+      'db_pass'       => $line['db_pass'] ?: $this->configuration->database->password,
+      'db_name'       => $line['db_name'] ?: $this->configuration->database->dbname,
+
+      'mail_host'     => $line['mail_host'] ?: $this->configuration->mail->host,
+      'mail_user'     => $line['mail_user'] ?: $this->configuration->mail->username,
+      'mail_pass'     => $line['mail_pass'] ?: $this->configuration->mail->password,
+      'mail_secu'     => $line['mail_secu'] ?: $this->configuration->mail->security,
+      'mail_port'     => $line['mail_port'] ?: $this->configuration->mail->port,
+      'mail_mail'     => $line['mail_mail'] ?: $this->configuration->mail->email,
+      'mail_name'     => $line['mail_name'] ?: $this->configuration->mail->name,
+
+      'app_title'     => $line['app_title'] ?: $this->configuration->app->title,
+      'app_token'     => $line['app_token'] ?: $this->configuration->app->token,
+      'app_currency'  => $line['app_currency'] ?: $this->configuration->app->currency,
+      'app_date'      => $line['app_date'] ?: $this->configuration->app->date_format,
+      'app_datetime'  => $line['app_datetime'] ?: $this->configuration->app->datetime_format,
+
+      'pay_paypal'    => $line['pay_paypal'] ?: $this->configuration->payments->paypal,
+      'pay_stripe'    => $line['pay_stripe'] ?: $this->configuration->payments->stripe,
+      'pay_cash'      => $line['pay_cash'] ?: $this->configuration->payments->cash,
+      'pay_taxes'     => $line['pay_taxes'] ?: $this->configuration->payments->taxes,
+      'pay_tax'       => $line['pay_tax'] ?: $this->configuration->payments->tax,
+      'pay_time'      => $line['pay_time'] ?: $this->configuration->payments->taxtime,
+
+      'cred_paypal1'  => $line['cred_paypal1'] ?: $this->configuration->credentials->cred_paypal1,
+      'cred_paypal2'  => $line['cred_paypal2'] ?: $this->configuration->credentials->cred_paypal2,
+      'cred_stripe'   => $line['cred_stripe'] ?: $this->configuration->credentials->cred_stripe,
+
+      'debug'         => $line['debug'] ?: $this->configuration->debug->active
+    ]);
+
+    if(file_put_contents($_SERVER['DOCUMENT_ROOT']."/config/config.ini",$template))
+    {
+      return true;
+    }
+    else
+    {
+      return false;
+    }
   }
 }

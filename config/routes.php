@@ -707,6 +707,7 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/delete/{payment:[a-
   'action'     => 'delete',
 ])->via(["POST"]);
 # END   - ProjectPaymentsController
+
 # START - SettingsAdministratorsController
 $router->add("/settings/administrators", [
   'controller' => 'settingsadministrators',
@@ -722,3 +723,14 @@ $router->add("/settings/administrators/save", [
   'action'     => 'save',
 ])->via(["POST"]);
 # END   - SettingsAdministratorsController
+
+# START - SettingsEmailController
+$router->add("/settings/email", [
+  'controller' => 'settingsemail',
+  'action'     => 'index',
+]);
+$router->add("/settings/email/save", [
+  'controller' => 'settingsemail',
+  'action'     => 'save',
+])->via(["POST"]);
+# END   - SettingsEmailController

@@ -4,7 +4,7 @@ host      = {{{db_host}}}
 username  = {{{db_user}}}
 password  = {{{db_pass}}}
 dbname    = {{{db_name}}}
-charset   = UTF-8
+charset   = utf8
 
 [mail]
 host      = {{{mail_host}}}
@@ -33,7 +33,7 @@ taxtime = {{{pay_time}}}
 
 [credentials]
 paypal  = {{{cred_paypal1}}}:?:{{{cred_paypal2}}}
-stripe  = {{{cred_stripe1}}}:?:{{{cred_stripe2}}}
+stripe  = {{{cred_stripe}}}
 
 [permissions]
 active  = true
