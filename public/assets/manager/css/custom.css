@@ -25,7 +25,9 @@ figure.user i.status.manager{
   right: 33px;
   top: -10px;
 }
-
+.borderless{
+  border: 0
+}
 .row.flex-centered{
   display: flex;
   align-items: center;
@@ -55,6 +57,12 @@ figure.user i.status.manager{
 .inline-block
 {
   display: inline-block;
+}
+.space-between
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 button.add-user
