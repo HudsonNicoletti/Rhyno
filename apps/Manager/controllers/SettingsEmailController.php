@@ -138,4 +138,66 @@ class SettingsEmailController extends ControllerBase
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
+
+  public function SendAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("send","email")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a E-Mail Address!";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      # send email
+      $this->mail->functions->From       = $this->configuration->mail->email;
+      $this->mail->functions->FromName   = $this->configuration->mail->name;
+
+      $this->mail->functions->addAddress($this->request->getPost("send","email"));
+      $this->mail->functions->Subject = "E-Mail Test!";
+
+      $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
+        'TEST'    => true,
+        'SENDER'  => $this->configuration->app->title,
+        'LOGO'    => 'data: '.mime_content_type("assets/manager/images/logo.png").';base64,'.base64_encode(file_get_contents("assets/manager/images/logo.png")),
+        'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
+      ]);
+
+      if($this->mail->functions->send())
+      {
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "E-Mail Sent!";
+        $this->flags['redirect']   = "/settings/email";
+      }
+      else
+      {
+        $this->flags['toast']      = "error";
+        $this->flags['title']      = "Failed to send E-Mail!";
+      }
+
+      $this->mail->functions->ClearAddresses();
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }

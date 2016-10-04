@@ -120,6 +120,7 @@ class LoginController extends ControllerBase
 
         $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
           'PASSWORD_RESET' => true,
+          'SENDER'  => $this->configuration->app->title,
           'LOGO'    => 'data: '.mime_content_type("assets/manager/images/logo.png").';base64,'.base64_encode(file_get_contents("assets/manager/images/logo.png")),
           'CODE'    => $code,
           'LINK'    => "http://".$this->request->getHttpHost()."/login/confirmation/{$hash}",

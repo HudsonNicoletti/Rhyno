@@ -133,7 +133,7 @@
     <img src="{{{LOGO}}}" class="logo"></img>
     <div class="title-container">
       <h3>Password Recovery</h3>
-      <span>Sent by Rhyno Project Manager</span>
+      <span>Sent by {{SENDER}}</span>
       <span>{{DATE}}</span>
     </div>
     <div class="description">
@@ -159,6 +159,24 @@
 
 </div>
 {{/PASSWORD_RESET}}
+
+{{#TEST}}
+<div class="wrapper">
+
+  <div class="card">
+    <img src="{{{LOGO}}}" class="logo"></img>
+    <div class="title-container">
+      <h3>It Works !</h3>
+      <span>Sent by {{SENDER}}</span>
+      <span>{{DATE}}</span>
+    </div>
+    <div class="description">
+      <p>This is an e-mail test sent by the server! It works !</p>
+    </div>
+  </div>
+
+</div>
+{{/TEST}}
 
 </body>
 </html>

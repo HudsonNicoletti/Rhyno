@@ -733,4 +733,8 @@ $router->add("/settings/email/save", [
   'controller' => 'settingsemail',
   'action'     => 'save',
 ])->via(["POST"]);
+$router->add("/settings/email/send", [
+  'controller' => 'settingsemail',
+  'action'     => 'send',
+])->via(["POST"]);
 # END   - SettingsEmailController
