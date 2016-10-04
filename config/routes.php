@@ -738,3 +738,14 @@ $router->add("/settings/email/send", [
   'action'     => 'send',
 ])->via(["POST"]);
 # END   - SettingsEmailController
+
+# START - SettingsServerController
+$router->add("/settings/server", [
+  'controller' => 'settingsserver',
+  'action'     => 'index',
+]);
+$router->add("/settings/server/save", [
+  'controller' => 'settingsserver',
+  'action'     => 'save',
+])->via(["POST"]);
+# END   - SettingsServerController
