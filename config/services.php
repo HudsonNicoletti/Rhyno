@@ -102,13 +102,17 @@ $di['payment'] = function () use ($cf) {
 
   $paypal_credentials = explode(":?:", $cf->credentials->paypal);
   $stripe_credentials = $cf->credentials->stripe;
-
   if($cf->payments->paypal)
   {
     $api = new \PayPal\Rest\ApiContext(new \PayPal\Auth\OAuthTokenCredential(
       $paypal_credentials[0], // ClientID
       $paypal_credentials[1]  // ClientSecret
     ));
+
+    $api->setConfig([
+       'mode'                      =>  'live',
+       'http.ConnectionTimeOut'    =>  30,
+    ]);
   }
   if($cf->payments->stripe)
   {

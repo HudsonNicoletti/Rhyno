@@ -749,3 +749,14 @@ $router->add("/settings/server/save", [
   'action'     => 'save',
 ])->via(["POST"]);
 # END   - SettingsServerController
+
+# START - SettingsNotificationsController
+$router->add("/settings/notifications", [
+  'controller' => 'settingsnotifications',
+  'action'     => 'index',
+]);
+$router->add("/settings/notifications/save", [
+  'controller' => 'settingsnotifications',
+  'action'     => 'save',
+])->via(["POST"]);
+# END   - SettingsNotificationsController
