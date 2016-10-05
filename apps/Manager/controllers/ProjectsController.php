@@ -47,7 +47,21 @@ class ProjectsController extends ControllerBase
 
   public function IndexAction()
   {
-    # SELECT VIEW
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/index");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/index");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/index");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
+
     if($this->rhyno_user->permission >= $this->permissions->team):
 
       $projects = Projects::query()
@@ -70,7 +84,6 @@ class ProjectsController extends ControllerBase
       ->execute();
 
       $this->view->projects = $projects;
-      $this->view->pick("projects/index");
 
     elseif($this->rhyno_user->permission <= $this->permissions->client):
 
@@ -95,7 +108,6 @@ class ProjectsController extends ControllerBase
       ->execute();
 
       $this->view->projects = $projects;
-      $this->view->pick("projects/client/index");
 
     endif;
   }
@@ -106,6 +118,21 @@ class ProjectsController extends ControllerBase
     ->addCss("assets/manager/css/timeline.css")
     ->addCss("assets/manager/css/progressbar.css")
     ->addCss("assets/manager/css/pages/profile.css");
+
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/overview");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/overview");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/overview");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
 
     $form = new Form;
 
@@ -191,12 +218,6 @@ class ProjectsController extends ControllerBase
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken(),
     ]));
-
-    if($this->rhyno_user->permission >= $this->permissions->team):
-      $this->view->pick("projects/overview");
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->view->pick("projects/client/overview");
-    endif;
 
     $this->view->project    = $project[0];
     $this->view->assigned   = $assigned;

@@ -52,6 +52,21 @@ class ProjectEstimatesController extends ControllerBase
 
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/estimates");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/estimates");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/estimates");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
+
     if($this->rhyno_user->permission >= $this->permissions->team):
 
       $estimates = ProjectEstimates::query()
@@ -72,7 +87,6 @@ class ProjectEstimatesController extends ControllerBase
       ])
       ->orderBy("Manager\Models\ProjectEstimates.due ASC")
       ->execute();
-      $this->view->pick("projects/estimates");
 
     elseif($this->rhyno_user->permission <= $this->permissions->client):
 
@@ -97,7 +111,6 @@ class ProjectEstimatesController extends ControllerBase
       ->execute();
 
       $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
-      $this->view->pick("projects/client/estimates");
 
     endif;
 
@@ -107,6 +120,22 @@ class ProjectEstimatesController extends ControllerBase
 
   public function OverviewAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/estimate-overview");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/estimate-overview");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/estimate-overview");
+        $this->view->crud = $this->configuration->client_crud;
+        $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      break;
+    }
+
     $form     = new Form;
     $estimate = ProjectEstimates::query()
     ->columns([
@@ -129,14 +158,6 @@ class ProjectEstimatesController extends ControllerBase
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken(),
     ]));
-
-    if($this->rhyno_user->permission >= $this->permissions->team):
-      $this->view->pick("projects/estimate-overview");
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-
-      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
-      $this->view->pick("projects/client/estimate-overview");
-    endif;
 
     $this->view->project  = $this->project;
     $this->view->estimate = $estimate[0];

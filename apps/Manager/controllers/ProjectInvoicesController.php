@@ -51,6 +51,22 @@ class ProjectInvoicesController extends ControllerBase
 
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/invoices");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/invoices");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/invoices");
+        $this->view->crud = $this->configuration->client_crud;
+        $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      break;
+    }
+
     $invoices = ProjectInvoices::query()
     ->columns([
       "Manager\Models\ProjectInvoices._",
@@ -71,13 +87,6 @@ class ProjectInvoicesController extends ControllerBase
     ->orderBy("Manager\Models\ProjectInvoices.issue DESC, Manager\Models\ProjectInvoices.due ASC")
     ->execute();
 
-    if($this->rhyno_user->permission >= $this->permissions->team):
-      $this->view->pick("projects/invoices");
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
-      $this->view->pick("projects/client/invoices");
-    endif;
-
     $this->view->project  = $this->project;
     $this->view->invoices = $invoices;
   }
@@ -85,6 +94,22 @@ class ProjectInvoicesController extends ControllerBase
   public function OverviewAction()
   {
     $this->assets->addCss("assets/manager/css/pages/profile.css");
+
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/invoices");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/invoices");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/invoices");
+        $this->view->crud = $this->configuration->client_crud;
+        $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      break;
+    }
 
     $form    = new Form;
     $invoice = ProjectInvoices::query()
@@ -119,13 +144,6 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->invoice = $invoice[0];
     $this->view->items   = $this->items;
     $this->view->form    = $form;
-
-    if($this->rhyno_user->permission >= $this->permissions->team):
-      $this->view->pick("projects/invoice-overview");
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
-      $this->view->pick("projects/client/invoice-overview");
-    endif;
 
   }
 

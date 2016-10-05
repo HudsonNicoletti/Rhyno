@@ -81,7 +81,7 @@ class ControllerBase extends Controller
       $cont = $this->dispatcher->getControllerName();
       # Define as TeamController
       $team = ["team","departments"];
-      $proj = ["projects","projectcategories","projectfiles","projectinvoices","projectestimates"];
+      $proj = ["projects","projectcategories","projectfiles","projectrequests","projectinvoices","projectestimates","projectpayments"];
       $sett = ["settings","settingsadministrators","settingspermissions","settingsnotifications","settingspayments","settingsemail","settingsserver"];
       $fina = ["finance","estimates","invoices"];
 

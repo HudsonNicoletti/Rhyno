@@ -38,16 +38,18 @@ class ClientsController extends ControllerBase
     ->innerJoin('Manager\Models\Currencies', 'Manager\Models\Currencies._ = Manager\Models\Clients.currency')
     ->execute();
 
-    # Only team members or higher
-    switch($this->configuration->team_crud->r_client)
+    switch($this->rhyno_user->permission)
     {
-      case true:  $this->permissionHandler("team");  break;
-      case false: $this->permissionHandler("admin"); break;
-    }
-    switch ($this->rhyno_user->permission)
-    {
-      case $this->permissions->admin: $this->view->pick("clients/admin/index"); break;
-      case $this->permissions->team:  $this->view->pick("clients/team/index"); $this->view->crud = $this->configuration->team_crud; break;
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/index");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/index");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+      $this->permissionHandler("team");
+      break;
     }
 
     $this->view->clients = $clients;
@@ -65,11 +67,6 @@ class ClientsController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->configuration->team_crud->c_client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to create a new client!";
 
     elseif(!$this->request->getPost("name","string")):
       $this->flags['status'] = false ;
@@ -177,11 +174,6 @@ class ClientsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->configuration->team_crud->u_client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to update client information!";
-
     elseif(!$this->request->getPost("name","string")):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
@@ -280,11 +272,6 @@ class ClientsController extends ControllerBase
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->configuration->team_crud->d_client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to delete a client!";
 
     elseif(!$client):
       $this->flags['status'] = false ;

@@ -38,6 +38,21 @@ class ProjectPaymentsController extends ControllerBase
 
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/payments");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/payments");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/payments");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
+
     $payments = InvoicePayments::query()
     ->columns([
       "Manager\Models\InvoicePayments._",
@@ -59,7 +74,6 @@ class ProjectPaymentsController extends ControllerBase
 
     $this->view->project  = $this->project;
     $this->view->payments = $payments;
-    $this->view->pick("projects/payments");
   }
 
   public function NewAction()

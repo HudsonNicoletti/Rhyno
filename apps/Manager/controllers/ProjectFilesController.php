@@ -36,7 +36,21 @@ class ProjectFilesController extends ControllerBase
 
   public function IndexAction()
   {
-    $this->permissionHandler("client");
+
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/files");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/files");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("projects/client/files");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
 
     $files = ProjectFiles::query()
     ->columns([
@@ -60,7 +74,6 @@ class ProjectFilesController extends ControllerBase
 
     $this->view->files   = $files;
     $this->view->project = $this->project;
-    $this->view->pick("projects/files");
   }
 
   public function NewAction()

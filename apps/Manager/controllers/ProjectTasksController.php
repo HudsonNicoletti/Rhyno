@@ -41,8 +41,19 @@ class ProjectTasksController extends ControllerBase
 
   public function IndexAction()
   {
-    # Handle the permission on this page
-    $this->permissionHandler("team");
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/tasks");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("projects/team/tasks");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->permissionHandler("team");
+      break;
+    }
 
     $tasks = Tasks::query()
     ->columns([
@@ -92,7 +103,6 @@ class ProjectTasksController extends ControllerBase
     $this->view->tasks = $tasks;
     $this->view->collaborators = $collaborators;
     $this->view->project = $this->project;
-    $this->view->pick("projects/tasks");
   }
 
   public function NewAction()

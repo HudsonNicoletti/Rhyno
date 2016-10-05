@@ -1,0 +1,114 @@
+<div class="main-content no-gutter">
+  <section id="profile">
+    <div class="row">
+      <div class="col s12">
+        <nav>
+          <div class="nav-wrapper">
+            <ul class="right">
+              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li class="active"><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="row">
+            <br>
+            <div class="input-field col s12">
+              <i class="fa fa-search prefix"></i>
+              <input id="icon_prefix" type="text" class="validate" data-search >
+              <label for="icon_prefix" class="">Filter Results</label>
+            </div>
+
+            <div class="col s12">
+              <?php if($crud->c_estimate): ?>
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/estimates/create">
+                <span class="fa fa-plus"></span>
+                New Estimate
+              </button>
+              <?php endif; ?>
+
+              <table class="responsive-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Estimate</th>
+                    <th>Title</th>
+                    <th>issue Date</th>
+                    <th>Due Date</th>
+                    <th>Recurrent Invoice</th>
+                    <th>Items</th>
+                    <th>Value</th>
+                    <th><i class="fa fa-cogs"></i></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach($estimates as $estimate): ?>
+                    <tr data-searchable >
+                      <td class="centered-text">
+                        <?php
+                          switch($estimate->status)
+                          {
+                            case 1 : echo "<i class='material-icons tooltipped pointer small amber-text text-accent-4' data-tooltip='Pending'>warning</i>"; break;
+                            case 2 : echo "<i class='material-icons tooltipped pointer small indigo-text text-darken-2' data-tooltip='Sent'>send</i>"; break;
+                            case 3 : echo "<i class='material-icons tooltipped pointer small green-text text-darken-2' data-tooltip='Invoiced'>done</i>"; break;
+                            case 4 : echo "<i class='material-icons tooltipped pointer small blue-text  text-accent-4' data-tooltip='Revised'>settings_backup_restore</i>"; break;
+                            case 5 : echo "<i class='material-icons tooltipped pointer small red-text   text-darken-2' data-tooltip='Declined'>clear</i>"; break;
+                          }
+                        ?>
+                      </td>
+                      <td>#<?php echo $estimate->unique; ?></td>
+                      <td><?php echo $estimate->title; ?></td>
+                      <td><?php echo (new DateTime($estimate->issue))->format($date_format); ?></td>
+                      <td><?php echo (new DateTime($estimate->due))->format($date_format); ?></td>
+                      <td>
+                        <?php
+                        switch ($estimate->recurring) {
+                          case 0: echo "No"; break;
+                          case 1: echo "Yes"; break;
+                        }
+                        ?>
+                      </td>
+                      <td><?php echo (!$estimate->items ? 0 : $estimate->items); ?></td>
+                      <td>$<?php echo number_format(($estimate->value / 100),2,',','.'); ?></td>
+                      <td>
+                        <div class="btn-group">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $estimate->unique;?>">
+                            <i class="material-icons">visibility</i>
+                          </button>
+                          <?php if($crud->u_estimate): ?>
+                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/modify/<?php echo $estimate->unique;?>">
+                            <i class="material-icons">settings</i>
+                          </button>
+                          <?php endif; ?>
+                          <?php if($crud->d_estimate): ?>
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $estimate->unique;?>">
+                            <i class="material-icons">close</i>
+                          </button>
+                          <?php endif; ?>
+                        </div>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<div id="modal-results"></div>
