@@ -65,12 +65,13 @@ $di['dispatcher'] = function () {
 
 $di['configuration'] = function () use ($cf) {
     return (object)[
-      "database" => $cf->database ,
-      "mail"     => $cf->mail,
-      "app"      => $cf->application,
-      "payments" => $cf->payments,
-      "credentials" => $cf->credentials,
-      "debug" => $cf->debug
+      "database"      => $cf->database ,
+      "mail"          => $cf->mail,
+      "app"           => $cf->application,
+      "payments"      => $cf->payments,
+      "credentials"   => $cf->credentials,
+      "notifications" => $cf->notifications,
+      "debug"         => $cf->debug
     ];
 };
 
