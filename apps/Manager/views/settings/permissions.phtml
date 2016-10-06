@@ -1,0 +1,547 @@
+<div class="main-content no-gutter">
+  <section id="profile">
+    <div class="row">
+      <div class="col s12">
+        <nav>
+          <div class="nav-wrapper">
+            <ul class="right">
+              <li><a href="/settings">Overview</a></li>
+              <li class="active"><a href="/settings/permissions/">Permissions</a></li>
+              <li><a href="/settings/notifications/">Notifications</a></li>
+              <li><a href="/settings/administrators/">Administrators</a></li>
+              <li><a href="/settings/payments/">Payments</a></li>
+              <li><a href="/settings/email/">E-Mail</a></li>
+              <li><a href="/settings/server/">Server</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="row">
+
+      <div class="col s12 m6">
+        <div class="panel panel-bordered panel-about panel-bar-chart z-depth-1">
+          <div class="panel-header">
+            <div class="title">Team Members</div>
+          </div>
+          <div class="panel-body">
+            <form action="/settings/permissions/save/members" method="post" accept-charset="utf8" role="AjaxForm">
+              <!-- TICKETS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Tickets:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="tickets_page" checked="checked" data-disabler="tickets">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Tickets?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="tickets_create" data-disable="tickets">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Tickets?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="tickets_update" data-disable="tickets">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Tickets?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="tickets_delete" data-disable="tickets">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- TEAM -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Team Members:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="team_page" checked="checked" data-disabler="members">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Team Members?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="members_create" data-disable="members">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Team Members?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="members_update" data-disable="members">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Team Members?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="members_delete" data-disable="members">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- CLIENTS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Clients:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="client_page" checked="checked" data-disabler="clients">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Clients?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="client_create" data-disable="clients">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Clients?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="client_update" data-disable="clients">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Clients?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="client_delete" data-disable="clients">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECTS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Projects:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projects_page" checked="checked" data-disabler="projects">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Projects?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projects_create" data-disable="projects">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Projects?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projects_update" data-disable="projects">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Projects?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projects_delete" data-disable="projects">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT TASKS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Tasks:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecttasks_page" checked="checked" data-disabler="projecttasks">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Tasks?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecttasks_create" data-disable="projecttasks">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Tasks?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecttasks_update" data-disable="projecttasks">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Tasks?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecttasks_delete" data-disable="projecttasks">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT FILES -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Files:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectfiles_page" checked="checked" data-disabler="projectfiles">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Files?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectfiles_create" data-disable="projectfiles">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Files?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectfiles_delete" data-disable="projectfiles">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT REQUESTS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Requests:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectrequests_page" data-disabler="projectrequests">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Requests?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectrequests_delete" data-disable="projectrequests">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT ESTIMATES -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Estimates:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectestimates_page" checked="checked" data-disabler="projectestimates">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Estimates?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectestimates_create" data-disable="projectestimates">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Send Estimates?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectestimates_send" data-disable="projectestimates">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Estimates?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectestimates_update" data-disable="projectestimates">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Estimates?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectestimates_delete" data-disable="projectestimates">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT INVOICES -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Invoices:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecteinvoices_page" checked="checked" data-disabler="projecteinvoices">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Invoices?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecteinvoices_create" data-disable="projecteinvoices">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Update Invoices?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecteinvoices_update" data-disable="projecteinvoices">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Invoices?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projecteinvoices_delete" data-disable="projecteinvoices">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT PAYMENTS -->
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Project Payments:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectepayments_page" checked="checked" data-disabler="projectepayments">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Create Payments?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectepayments_create" data-disable="projectepayments">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Delete Payments?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <input type="checkbox" name="projectepayments_delete" data-disable="projectepayments">
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col s12 m6">
+        <div class="panel panel-bordered panel-about panel-bar-chart z-depth-1">
+          <div class="panel-header">
+            <div class="title">Clients</div>
+          </div>
+          <div class="panel-body">
+            <form action="/settings/permissions/save/clients" method="post" accept-charset="utf8" role="AjaxForm">
+              <!-- TICKETS -->
+              <ul class="collection with-header borderless">
+              <li class="collection-header"><h5>Tickets:</h5></li>
+              <li class="collection-item space-between">
+                <div>Page Accessible?</div>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" name="client_tickets_page" checked="checked" data-disabler="client_tickets">
+                    <span class="lever"></span>
+                    Yes
+                  </label>
+                </div>
+              </li>
+              <li class="collection-item space-between">
+                <div>Create Tickets?</div>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" name="tickets_create" data-disable="client_tickets">
+                    <span class="lever"></span>
+                    Yes
+                  </label>
+                </div>
+              </li>
+              <li class="collection-item space-between">
+                <div>Reopen Tickets?</div>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" name="client_tickets_reopen" data-disable="client_tickets">
+                    <span class="lever"></span>
+                    Yes
+                  </label>
+                </div>
+              </li>
+              <li class="collection-item space-between">
+                <div>Delete Tickets?</div>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" name="client_tickets_delete" data-disable="client_tickets">
+                    <span class="lever"></span>
+                    Yes
+                  </label>
+                </div>
+              </li>
+            </ul>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+</div>
+
+<div id="modal-results"></div>
