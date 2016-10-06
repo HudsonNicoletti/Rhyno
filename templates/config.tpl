@@ -89,7 +89,6 @@ projectinvoices_delete = {{projectinvoices_delete}}
 
 projectpayments_page   = {{projectpayments_page}}
 projectpayments_create = {{projectpayments_create}}
-projectpayments_update = {{projectpayments_update}}
 projectpayments_delete = {{projectpayments_delete}}
 
 [client_crud]

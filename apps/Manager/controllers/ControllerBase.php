@@ -292,7 +292,6 @@ class ControllerBase extends Controller
       'projectinvoices_delete'  => $line['projectinvoices_delete'] ?: $this->configuration->team_crud->projectinvoices_delete,
       'projectpayments_page'    => $line['projectpayments_page'] ?: $this->configuration->team_crud->projectpayments_page,
       'projectpayments_create'  => $line['projectpayments_create'] ?: $this->configuration->team_crud->projectpayments_create,
-      'projectpayments_update'  => $line['projectpayments_update'] ?: $this->configuration->team_crud->projectpayments_update,
       'projectpayments_delete'  => $line['projectpayments_delete'] ?: $this->configuration->team_crud->projectpayments_delete,
 
       'clienttickets_page'            => $line['clienttickets_page'] ?: $this->configuration->client_crud->tickets_page,
