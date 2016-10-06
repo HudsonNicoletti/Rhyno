@@ -43,6 +43,61 @@ team    = 2
 admin   = 3
 dev     = 4
 
+[team_crud]
+members_page    = {{members_page}}
+members_create  = {{members_create}}
+members_update  = {{members_update}}
+members_delete  = {{members_delete}}
+
+tickets_page    = {{tickets_page}}
+tickets_create  = {{tickets_create}}
+tickets_update  = {{tickets_update}}
+tickets_delete  = {{tickets_delete}}
+
+clients_page    = {{clients_page}}
+clients_create  = {{clients_create}}
+clients_update  = {{clients_update}}
+clients_delete  = {{clients_delete}}
+
+projects_page   = {{projects_page}}
+projects_create = {{projects_create}}
+projects_update = {{projects_update}}
+projects_delete = {{projects_delete}}
+
+projecttasks_page   = {{projecttasks_page}}
+projecttasks_create = {{projecttasks_create}}
+projecttasks_update = {{projecttasks_update}}
+projecttasks_delete = {{projecttasks_delete}}
+
+projectfiles_page   = {{projectfiles_page}}
+projectfiles_create = {{projectfiles_create}}
+projectfiles_delete = {{projectfiles_delete}}
+
+projectrequests_page   = {{projectrequests_page}}
+projectrequests_delete = {{projectrequests_delete}}
+
+projectestimates_page   = {{projectestimates_page}}
+projectestimates_send   = {{projectestimates_send}}
+projectestimates_create = {{projectestimates_create}}
+projectestimates_update = {{projectestimates_update}}
+projectestimates_delete = {{projectestimates_delete}}
+
+projectinvoices_page   = {{projectinvoices_page}}
+projectinvoices_create = {{projectinvoices_create}}
+projectinvoices_update = {{projectinvoices_update}}
+projectinvoices_delete = {{projectinvoices_delete}}
+
+projectpayments_page   = {{projectpayments_page}}
+projectpayments_create = {{projectpayments_create}}
+projectpayments_update = {{projectpayments_update}}
+projectpayments_delete = {{projectpayments_delete}}
+
+[client_crud]
+tickets_page    = {{clienttickets_page}}
+tickets_create  = {{clienttickets_create}}
+tickets_update  = {{clienttickets_update}}
+tickets_delete  = {{clienttickets_delete}}
+
 [logs]
 create  = 1
 update  = 2
