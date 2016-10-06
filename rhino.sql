@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-09-29 16:54:27
+Date: 2016-10-06 17:06:53
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -24,15 +24,16 @@ CREATE TABLE `assignments` (
   `project` int(10) NOT NULL,
   `member` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of assignments
 -- ----------------------------
-INSERT INTO `assignments` VALUES ('11', '3', '22');
-INSERT INTO `assignments` VALUES ('12', '3', '1');
-INSERT INTO `assignments` VALUES ('13', '3', '20');
-INSERT INTO `assignments` VALUES ('14', '3', '24');
+INSERT INTO `assignments` VALUES ('15', '3', '22');
+INSERT INTO `assignments` VALUES ('16', '3', '1');
+INSERT INTO `assignments` VALUES ('17', '3', '20');
+INSERT INTO `assignments` VALUES ('18', '3', '24');
+INSERT INTO `assignments` VALUES ('19', '3', '21');
 
 -- ----------------------------
 -- Table structure for clients
@@ -172,7 +173,7 @@ CREATE TABLE `estimate_items` (
   `amount` int(10) DEFAULT NULL,
   `price` decimal(10,0) DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 -- ----------------------------
 -- Records of estimate_items
@@ -184,6 +185,8 @@ INSERT INTO `estimate_items` VALUES ('11', 'ITM5465462', '13', 'sdfhjhj', 'jhjkf
 INSERT INTO `estimate_items` VALUES ('13', 'ITM8768143', '15', 'Nislnam ', 'Nislnam egestas laoreet nam entum odiophas iam ibulum aesent rosed. Lacinia conseq convalli tempusp ipsump sed. Maurisin facilis tur magnis mauris massama. Ris duis ras tdonec neque mi ulla ctetur sceleris egesta gsed lacusp.', '7', '777');
 INSERT INTO `estimate_items` VALUES ('14', 'ITM17734.4', '12', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199');
 INSERT INTO `estimate_items` VALUES ('16', 'ITM48c65c3', '3', 'dasdsadasdas', 'dasdasdsa', '5', '5134');
+INSERT INTO `estimate_items` VALUES ('17', 'ITMcf0eb98', '4', 'item 01', 'Mus viverr laciniap nullam ipsumin lectusn.', '7', '1499');
+INSERT INTO `estimate_items` VALUES ('19', 'ITMfc7a4a8', '4', 'dfdsf', 'dsf', '7', '66');
 
 -- ----------------------------
 -- Table structure for estimate_requests
@@ -245,7 +248,7 @@ CREATE TABLE `invoice_items` (
   `price` decimal(10,0) DEFAULT NULL,
   `issued` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_items
@@ -257,8 +260,10 @@ INSERT INTO `invoice_items` VALUES ('5', 'ITM123564', '3', 'dfsadf', 'agfagdfa',
 INSERT INTO `invoice_items` VALUES ('11', 'ITMFIN', '12', 'fadsfadsf', 'adsfsdfa', '10', '230', null);
 INSERT INTO `invoice_items` VALUES ('12', 'ITMINF', '12', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', null);
 INSERT INTO `invoice_items` VALUES ('14', 'ITMad92a74', '5', 'sdfdfaadsf', 'Tur phasel sapienna disse ntum tortor. Posuered odioin loremnul tellus eroscu lacusp lacusp elemen turpisut. Oin himena quam sdonec necinte tristi tortor. Maurisd tcras uisque lla mauris rutrumnu ndisse liberoa elit egestas varius auctorpr.', '17', '195', '2016-09-28 21:19:50');
-INSERT INTO `invoice_items` VALUES ('25', 'ITMb6d6091', '22', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-09-29 20:13:04');
-INSERT INTO `invoice_items` VALUES ('26', 'ITM69b1d06', '22', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-09-29 20:13:04');
+INSERT INTO `invoice_items` VALUES ('29', 'ITMb5bbfcf', '24', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-09-30 19:45:34');
+INSERT INTO `invoice_items` VALUES ('30', 'ITMcfb5bbf', '24', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-09-30 19:45:34');
+INSERT INTO `invoice_items` VALUES ('31', 'ITM0eeeab8', '25', 'item 01', 'Mus viverr laciniap nullam ipsumin lectusn.', '7', '1499', null);
+INSERT INTO `invoice_items` VALUES ('32', 'ITM0ea8bee', '25', 'dfdsf', 'dsf', '7', '66', null);
 
 -- ----------------------------
 -- Table structure for invoice_payments
@@ -273,12 +278,12 @@ CREATE TABLE `invoice_payments` (
   `method` int(10) NOT NULL,
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_payments
 -- ----------------------------
-INSERT INTO `invoice_payments` VALUES ('3', 'PAY06c7f32', '3', '22', '5285', '1', '2016-09-29 00:00:00');
+INSERT INTO `invoice_payments` VALUES ('4', 'PAY7d41b04', '3', '5', '3315', '1', '2016-09-30 00:00:00');
 
 -- ----------------------------
 -- Table structure for logs
@@ -317,13 +322,13 @@ CREATE TABLE `projects` (
   `status` int(10) DEFAULT NULL,
   `description` text,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of projects
 -- ----------------------------
 INSERT INTO `projects` VALUES ('1', 'PRO.974410', '1', 'Sportmart Website', '2', '2016-09-26', '2017-01-03', null, '1', 'Rfusce nequeal modnam sodale justov imperd ullamcor magnaves. Arcu erossed euismodd tristi neque liberos llaut egesta. Habitant orcivest musfusce lum ligulain lus. Necsed feugiat tortor oin tempusp sim ntum nislqu roin laut feugiatm tetiam.');
-INSERT INTO `projects` VALUES ('3', 'PRO474019', '1', 'Knockout Kickboxing E-Commerce', '3', '2016-09-26', '2016-12-15', null, '1', 'Tempusp id ulla dolorma purusp nullam lus lum iam porttito. Enimphas ac daut condim ulum ipsumae lorem miin. Nec porttit pretium leofusce aliquete cing volutp semper quisut ut turpisp duinulla uscras hac ris noninte.');
+INSERT INTO `projects` VALUES ('3', 'PRO474019', '1', 'Knockout Kickboxing E-Commerce', '3', '2016-09-26', '2016-12-31', null, '1', 'Tempusp id ulla dolorma purusp nullam lus lum iam porttito. Enimphas ac daut condim ulum ipsumae lorem miin. Nec porttit pretium leofusce aliquete cing volutp semper quisut ut turpisp duinulla uscras hac ris noninte.');
 
 -- ----------------------------
 -- Table structure for project_activities
@@ -336,7 +341,7 @@ CREATE TABLE `project_activities` (
   `user` int(11) NOT NULL COMMENT 'user because client can be here',
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_activities
@@ -357,6 +362,18 @@ INSERT INTO `project_activities` VALUES ('20', '3', 'Created a new invoice item,
 INSERT INTO `project_activities` VALUES ('21', '3', 'Estimate \'#EST05a0377\' sent to client.', '1', '2016-09-28 21:21:22');
 INSERT INTO `project_activities` VALUES ('22', '3', 'Added a new Payment \'#PAY0492fc6\'.', '1', '2016-09-29 21:52:16');
 INSERT INTO `project_activities` VALUES ('23', '3', 'Added a new Payment \'#PAY06c7f32\'.', '1', '2016-09-29 21:52:49');
+INSERT INTO `project_activities` VALUES ('24', '3', 'Created a new invoice, \'TEST\' to the project.', '1', '2016-09-30 16:28:03');
+INSERT INTO `project_activities` VALUES ('25', '3', 'Created a new invoice item, \'sadasd\' to the project invoce \'#INVb850248\'.', '1', '2016-09-30 16:28:40');
+INSERT INTO `project_activities` VALUES ('26', '3', 'Created a new invoice item, \'fasfdffasfdsaf\' to the project invoce \'#INVb850248\'.', '1', '2016-09-30 17:12:41');
+INSERT INTO `project_activities` VALUES ('27', '3', 'Updated a invoice item, \'sadasd\' to the project invoce \'#INVb850248\'.', '1', '2016-09-30 19:37:46');
+INSERT INTO `project_activities` VALUES ('28', '3', 'Created a new estimate, \'Tiam hac lectusin puru\' to the project.', '1', '2016-09-30 20:23:41');
+INSERT INTO `project_activities` VALUES ('29', '3', 'Updated a estimate item, \'item 01\' to the project estimate \'#EST26ced60\'.', '1', '2016-09-30 20:27:31');
+INSERT INTO `project_activities` VALUES ('30', '3', 'Estimate \'#EST26ced60\' sent to client.', '1', '2016-09-30 20:28:10');
+INSERT INTO `project_activities` VALUES ('31', '3', 'Estimate \'#EST26ced60\' was accepted and invoiced as \'#INVfd306d3\' ', '21', '2016-09-30 20:29:33');
+INSERT INTO `project_activities` VALUES ('32', '3', 'Estimate \'#EST26ced60\' was accepted and invoiced as \'#INV5c56265\' ', '21', '2016-09-30 20:32:35');
+INSERT INTO `project_activities` VALUES ('33', '3', 'Uploaded \'teste\' to the project\'s files.', '1', '2016-09-30 20:54:46');
+INSERT INTO `project_activities` VALUES ('34', '3', 'Removed \'teste\' from the project\'s files.', '1', '2016-09-30 20:55:04');
+INSERT INTO `project_activities` VALUES ('35', '3', 'Added a new Payment \'#PAY7d41b04\'.', '1', '2016-09-30 21:42:16');
 
 -- ----------------------------
 -- Table structure for project_estimates
@@ -372,12 +389,13 @@ CREATE TABLE `project_estimates` (
   `due` datetime DEFAULT NULL,
   `recurring` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 -- ----------------------------
 -- Records of project_estimates
 -- ----------------------------
 INSERT INTO `project_estimates` VALUES ('3', 'EST05a0377', '3', '2', 'Ger sapien nostra', '2016-09-28 00:00:00', '2016-09-30 00:00:00', '1');
+INSERT INTO `project_estimates` VALUES ('4', 'EST26ced60', '3', '3', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0');
 
 -- ----------------------------
 -- Table structure for project_files
@@ -392,7 +410,7 @@ CREATE TABLE `project_files` (
   `file` varchar(60) NOT NULL,
   `uploaded` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_files
@@ -413,17 +431,18 @@ CREATE TABLE `project_invoices` (
   `recurring` int(10) NOT NULL,
   `last_recursion` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_invoices
 -- ----------------------------
 INSERT INTO `project_invoices` VALUES ('3', 'INV2641647', '3', '5', 'Amet lacusp lum eleifen', '2016-08-31 00:00:00', '2016-08-27 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('4', 'INV6834171', '3', '4', 'Sit suscip felis aesent liberout arcualiq aesent', '2016-09-06 00:00:00', '2016-09-10 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '4', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('6', 'INV2148713', '3', '4', 'd', '2016-09-06 00:00:00', '2016-09-06 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '4', 'Egesta erdum disse msed enas bibendu', '2016-09-08 00:00:00', '2016-07-30 00:00:00', '1', '2016-09-29 20:13:04');
-INSERT INTO `project_invoices` VALUES ('22', 'RECb9d6061', '3', '3', 'Recursion from #INVIFN ', '2016-09-29 20:13:04', '2016-10-29 20:13:04', '0', '2016-09-29 20:13:04');
+INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '3', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
+INSERT INTO `project_invoices` VALUES ('6', 'INV2148713', '3', '4', 'Volutpat estmorbi lacus nas', '2016-09-06 00:00:00', '2016-09-06 00:00:00', '0', null);
+INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '4', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('24', 'RECbbfbf5c', '3', '1', 'Recursion from #INVIFN ', '2016-09-30 19:45:34', '2016-10-30 19:45:34', '0', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('25', 'INV5c56265', '3', '4', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0', '2016-09-30 00:00:00');
 
 -- ----------------------------
 -- Table structure for project_recursions
@@ -437,7 +456,7 @@ CREATE TABLE `project_recursions` (
   `due` datetime NOT NULL ON UPDATE CURRENT_TIMESTAMP,
   `last_recursion` datetime NOT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_recursions
@@ -474,7 +493,7 @@ CREATE TABLE `request_codes` (
   `hash` varchar(255) NOT NULL,
   `expires` datetime NOT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of request_codes
@@ -496,11 +515,12 @@ CREATE TABLE `tasks` (
   `assigned` int(10) DEFAULT NULL,
   `completed` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of tasks
 -- ----------------------------
+INSERT INTO `tasks` VALUES ('2', 'TSKcfcea86', '3', 'Orcivest ris ris nulla', 'Massacra ultric onec metusdo nulla ulum vulput. Orcivest ris ris nulla ligulain cursus uam. Maecenas nislae mus convall egetlor mauris quam varius sapien eroscu cursusve llam sodale massa orem ris llam nislnam convall magnis.', '2016-10-05 00:00:00', '1', '2016-09-30 22:07:50', '1', null);
 
 -- ----------------------------
 -- Table structure for task_collaborators
@@ -512,11 +532,15 @@ CREATE TABLE `task_collaborators` (
   `member` int(10) NOT NULL,
   `status` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of task_collaborators
 -- ----------------------------
+INSERT INTO `task_collaborators` VALUES ('8', '2', '1', '1');
+INSERT INTO `task_collaborators` VALUES ('9', '2', '20', '1');
+INSERT INTO `task_collaborators` VALUES ('10', '2', '24', '1');
+INSERT INTO `task_collaborators` VALUES ('11', '2', '21', '1');
 
 -- ----------------------------
 -- Table structure for task_responses
@@ -576,11 +600,12 @@ CREATE TABLE `tickets` (
   `updated` datetime DEFAULT NULL,
   `created` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of tickets
 -- ----------------------------
+INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Egestasm lectusn', '1', '2', '2016-10-04 21:48:35', '2016-10-04 21:45:47');
 
 -- ----------------------------
 -- Table structure for ticket_categories
@@ -609,11 +634,13 @@ CREATE TABLE `ticket_responses` (
   `text` text,
   `date` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of ticket_responses
 -- ----------------------------
+INSERT INTO `ticket_responses` VALUES ('1', '1', '21', 'Augueph tincid oin nec faucibus aesent eratquis ent. Cursusve luctus egesta leocras liquam faucibus. Ullam loremnul arcualiq nullam montes lum cras potent sodale egestasm lectusn uam duis nostra nibhnul aliquet arcused sedlorem dumin tur.', '2016-10-04 21:45:47');
+INSERT INTO `ticket_responses` VALUES ('2', '1', '1', 'Erat ridicul orciduis turpisp egetlor vivamus iquam natoque congue. Naeos sque utcras leopelle duis mauris. Malesu molesti nas diam consequa lisis puruscra. Acum rhoncusv in lus turpisve nec. Vulput congue magnapro porta metuscra oin. Quis metusqui egestasm sceler magnap nec onec ullamco portamor nibhphas felis morbi ndisse viverr.', '2016-10-04 21:48:35');
 
 -- ----------------------------
 -- Table structure for users
@@ -631,7 +658,7 @@ CREATE TABLE `users` (
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$gabEFku4DUe48sMZBAQnd.q0jxa4W1FBvtbBgYk04RTKgbsu6Tk4q', 'desenvolvimento@dzoe.com.br', '4');
+INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$gabEFku4DUe48sMZBAQnd.q0jxa4W1FBvtbBgYk04RTKgbsu6Tk4q', 'desenvolvimento@dzoe.com.br', '3');
 INSERT INTO `users` VALUES ('5', 'criacao', '$2y$10$03V.McZZr6EsyPhSfDG4a.OQQ6C25Iwg9aOmpE9GbswslSdpC1i9K', 'criacao@dzoe.com.be', '3');
 INSERT INTO `users` VALUES ('6', 'hughes', '$2y$10$laNL8N9tDb.Rp3.ZiauyH.3v0avoKv0sdC8eDfXqwMgIioYJNqR3W', 'hughes@hughes.com', '2');
 INSERT INTO `users` VALUES ('8', 'freeman', '$2y$10$N57GGtWvbTnqslljBYywyucOxWZfZnF.Iuhq5nKX8awU/jRqiImwK', 'freeman@freeman.com', '2');
