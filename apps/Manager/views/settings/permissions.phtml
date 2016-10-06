@@ -35,7 +35,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="tickets_page" checked="checked" data-disabler="tickets">
+                      <?php echo $form->render("tickets_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -46,7 +46,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="tickets_create" data-disable="tickets">
+                      <?php echo $form->render("tickets_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -57,7 +57,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="tickets_update" data-disable="tickets">
+                      <?php echo $form->render("tickets_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -68,7 +68,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="tickets_delete" data-disable="tickets">
+                      <?php echo $form->render("tickets_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -83,7 +83,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="team_page" checked="checked" data-disabler="members">
+                      <?php echo $form->render("members_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -94,7 +94,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="members_create" data-disable="members">
+                      <?php echo $form->render("members_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -105,7 +105,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="members_update" data-disable="members">
+                      <?php echo $form->render("members_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -116,7 +116,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="members_delete" data-disable="members">
+                      <?php echo $form->render("members_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -131,7 +131,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="client_page" checked="checked" data-disabler="clients">
+                      <?php echo $form->render("clients_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -142,7 +142,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="client_create" data-disable="clients">
+                      <?php echo $form->render("clients_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -153,7 +153,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="client_update" data-disable="clients">
+                      <?php echo $form->render("clients_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -164,7 +164,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="client_delete" data-disable="clients">
+                      <?php echo $form->render("clients_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -179,7 +179,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projects_page" checked="checked" data-disabler="projects">
+                      <?php echo $form->render("projects_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -190,7 +190,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projects_create" data-disable="projects">
+                      <?php echo $form->render("projects_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -201,7 +201,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projects_update" data-disable="projects">
+                      <?php echo $form->render("projects_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -212,7 +212,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projects_delete" data-disable="projects">
+                      <?php echo $form->render("projects_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -227,7 +227,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecttasks_page" checked="checked" data-disabler="projecttasks">
+                      <?php echo $form->render("projecttasks_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -238,7 +238,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecttasks_create" data-disable="projecttasks">
+                      <?php echo $form->render("projecttasks_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -249,7 +249,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecttasks_update" data-disable="projecttasks">
+                      <?php echo $form->render("projecttasks_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -260,7 +260,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecttasks_delete" data-disable="projecttasks">
+                      <?php echo $form->render("projecttasks_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -275,7 +275,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectfiles_page" checked="checked" data-disabler="projectfiles">
+                      <?php echo $form->render("projectfiles_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -286,7 +286,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectfiles_create" data-disable="projectfiles">
+                      <?php echo $form->render("projectfiles_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -297,7 +297,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectfiles_delete" data-disable="projectfiles">
+                      <?php echo $form->render("projectfiles_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -312,7 +312,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectrequests_page" data-disabler="projectrequests">
+                      <?php echo $form->render("projectrequests_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -323,7 +323,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectrequests_delete" data-disable="projectrequests">
+                      <?php echo $form->render("projectrequests_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -338,7 +338,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectestimates_page" checked="checked" data-disabler="projectestimates">
+                      <?php echo $form->render("projectestimates_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -349,7 +349,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectestimates_create" data-disable="projectestimates">
+                      <?php echo $form->render("projectestimates_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -360,7 +360,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectestimates_send" data-disable="projectestimates">
+                      <?php echo $form->render("projectestimates_send"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -371,7 +371,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectestimates_update" data-disable="projectestimates">
+                      <?php echo $form->render("projectestimates_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -382,7 +382,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectestimates_delete" data-disable="projectestimates">
+                      <?php echo $form->render("projectestimates_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -397,7 +397,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecteinvoices_page" checked="checked" data-disabler="projecteinvoices">
+                      <?php echo $form->render("projectinvoices_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -408,7 +408,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecteinvoices_create" data-disable="projecteinvoices">
+                      <?php echo $form->render("projectinvoices_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -419,7 +419,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecteinvoices_update" data-disable="projecteinvoices">
+                      <?php echo $form->render("projectinvoices_update"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -430,7 +430,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projecteinvoices_delete" data-disable="projecteinvoices">
+                      <?php echo $form->render("projectinvoices_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -445,7 +445,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectepayments_page" checked="checked" data-disabler="projectepayments">
+                      <?php echo $form->render("projectpayments_page"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -456,7 +456,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectepayments_create" data-disable="projectepayments">
+                      <?php echo $form->render("projectpayments_create"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -467,7 +467,7 @@
                   <div class="switch">
                     <label>
                       No
-                      <input type="checkbox" name="projectepayments_delete" data-disable="projectepayments">
+                      <?php echo $form->render("projectpayments_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>
@@ -475,6 +475,12 @@
                 </li>
               </ul>
             </form>
+          </div>
+          <div class="panel-footer flex-end">
+            <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+              <i class="material-icons">done_all</i>
+              Save
+            </button>
           </div>
         </div>
       </div>
@@ -535,6 +541,12 @@
               </li>
             </ul>
             </form>
+          </div>
+          <div class="panel-footer flex-end">
+            <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+              <i class="material-icons">done_all</i>
+              Save
+            </button>
           </div>
         </div>
       </div>
