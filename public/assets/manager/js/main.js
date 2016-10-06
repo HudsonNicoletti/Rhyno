@@ -288,6 +288,20 @@
         Materialize.toast(response.title, response.time, response.toast);
       }
     });
+  }).delegate("[data-disabler]", "click", function () {
+    var $this = $(this),
+        target = $this.data("disabler"),
+        sib = $("[data-disable='" + target + "']");
+
+    if ($this.is(":checked")) {
+      sib.each(function (i) {
+        $(this).removeAttr("disabled");
+      });
+    } else {
+      sib.each(function (i) {
+        $(this).prop('checked', false).attr("disabled", "disabled");
+      });
+    }
   });
 
   if ($("[data-convert]").length) {
