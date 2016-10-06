@@ -755,9 +755,15 @@ $router->add("/settings/permissions", [
   'controller' => 'settingspermissions',
   'action'     => 'index',
 ]);
-$router->add("/settings/permissions/save", [
+$router->add("/settings/permissions/save/members", [
   'controller' => 'settingspermissions',
   'action'     => 'save',
+  'method'     => 'members'
+])->via(["POST"]);
+$router->add("/settings/permissions/save/clients", [
+  'controller' => 'settingspermissions',
+  'action'     => 'save',
+  'method'     => 'clients'
 ])->via(["POST"]);
 # END   - SettingsPermissionsController
 
@@ -766,14 +772,8 @@ $router->add("/settings/notifications", [
   'controller' => 'settingsnotifications',
   'action'     => 'index',
 ]);
-$router->add("/settings/notifications/save/members", [
+$router->add("/settings/notifications/save", [
   'controller' => 'settingsnotifications',
   'action'     => 'save',
-  'method'     => 'members'
-])->via(["POST"]);
-$router->add("/settings/notifications/save/clients", [
-  'controller' => 'settingsnotifications',
-  'action'     => 'save',
-  'method'     => 'clients'
 ])->via(["POST"]);
 # END   - SettingsNotificationsController

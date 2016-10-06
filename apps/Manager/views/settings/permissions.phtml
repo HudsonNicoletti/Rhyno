@@ -25,463 +25,464 @@
           <div class="panel-header">
             <div class="title">Team Members</div>
           </div>
-          <div class="panel-body">
-            <form action="/settings/permissions/save/members" method="post" accept-charset="utf8" role="AjaxForm">
-              <!-- TICKETS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Tickets:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("tickets_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Tickets?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("tickets_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Tickets?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("tickets_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Tickets?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("tickets_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- TEAM -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Team Members:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("members_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Team Members?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("members_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Team Members?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("members_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Team Members?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("members_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- CLIENTS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Clients:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("clients_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Clients?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("clients_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Clients?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("clients_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Clients?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("clients_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECTS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Projects:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projects_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Projects?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projects_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Projects?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projects_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Projects?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projects_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT TASKS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Tasks:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projecttasks_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Tasks?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projecttasks_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Tasks?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projecttasks_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Tasks?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projecttasks_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT FILES -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Files:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectfiles_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Files?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectfiles_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Files?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectfiles_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT REQUESTS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Requests:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectrequests_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Requests?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectrequests_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT ESTIMATES -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Estimates:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectestimates_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Estimates?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectestimates_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Send Estimates?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectestimates_send"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Estimates?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectestimates_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Estimates?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectestimates_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT INVOICES -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Invoices:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectinvoices_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Invoices?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectinvoices_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Update Invoices?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectinvoices_update"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Invoices?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectinvoices_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-              <!-- PROJECT PAYMENTS -->
-              <ul class="collection with-header borderless">
-              	<li class="collection-header"><h5>Project Payments:</h5></li>
-              	<li class="collection-item space-between">
-                  <div>Page Accessible?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectpayments_page"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Create Payments?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectpayments_create"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              	<li class="collection-item space-between">
-                  <div>Delete Payments?</div>
-                  <div class="switch">
-                    <label>
-                      No
-                      <?php echo $form->render("projectpayments_delete"); ?>
-                      <span class="lever"></span>
-                      Yes
-                    </label>
-                  </div>
-                </li>
-              </ul>
-            </form>
-          </div>
-          <div class="panel-footer flex-end">
-            <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
-              <i class="material-icons">done_all</i>
-              Save
-            </button>
-          </div>
+          <form action="/settings/permissions/save/members" method="post" accept-charset="utf8" role="AjaxForm">
+            <?php echo $form->render("security"); ?>
+            <div class="panel-body">
+                <!-- TICKETS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Tickets:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("tickets_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Tickets?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("tickets_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Tickets?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("tickets_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Tickets?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("tickets_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- TEAM -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Team Members:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("members_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Team Members?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("members_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Team Members?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("members_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Team Members?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("members_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- CLIENTS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Clients:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("clients_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Clients?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("clients_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Clients?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("clients_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Clients?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("clients_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECTS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Projects:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projects_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Projects?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projects_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Projects?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projects_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Projects?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projects_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT TASKS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Tasks:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projecttasks_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Tasks?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projecttasks_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Tasks?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projecttasks_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Tasks?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projecttasks_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT FILES -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Files:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectfiles_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Files?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectfiles_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Files?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectfiles_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT REQUESTS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Requests:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectrequests_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Requests?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectrequests_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT ESTIMATES -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Estimates:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectestimates_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Estimates?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectestimates_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Send Estimates?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectestimates_send"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Estimates?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectestimates_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Estimates?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectestimates_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT INVOICES -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Invoices:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectinvoices_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Invoices?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectinvoices_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Update Invoices?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectinvoices_update"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Invoices?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectinvoices_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+                <!-- PROJECT PAYMENTS -->
+                <ul class="collection with-header borderless">
+                	<li class="collection-header"><h5>Project Payments:</h5></li>
+                	<li class="collection-item space-between">
+                    <div>Page Accessible?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectpayments_page"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Create Payments?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectpayments_create"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                	<li class="collection-item space-between">
+                    <div>Delete Payments?</div>
+                    <div class="switch">
+                      <label>
+                        No
+                        <?php echo $form->render("projectpayments_delete"); ?>
+                        <span class="lever"></span>
+                        Yes
+                      </label>
+                    </div>
+                  </li>
+                </ul>
+            </div>
+            <div class="panel-footer flex-end">
+              <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+                <i class="material-icons">done_all</i>
+                Save
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 
