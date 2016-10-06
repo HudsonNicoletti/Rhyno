@@ -215,4 +215,88 @@ class SettingsPermissionsController extends ControllerBase
     $this->view->pick("settings/permissions");
   }
 
+  public function SaveAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      if($this->dispatcher->getParam("method","string") == "members"):
+        $parameters = [
+          "members_page"             => ($this->request->getPost("members_page")            == 1 ? "true" : "false" ),
+          "members_create"           => ($this->request->getPost("members_create")          == 1 ? "true" : "false" ),
+          "members_update"           => ($this->request->getPost("members_update")          == 1 ? "true" : "false" ),
+          "members_delete"           => ($this->request->getPost("members_delete")          == 1 ? "true" : "false" ),
+          "tickets_page"             => ($this->request->getPost("tickets_page")            == 1 ? "true" : "false" ),
+          "tickets_create"           => ($this->request->getPost("tickets_create")          == 1 ? "true" : "false" ),
+          "tickets_update"           => ($this->request->getPost("tickets_update")          == 1 ? "true" : "false" ),
+          "tickets_delete"           => ($this->request->getPost("tickets_delete")          == 1 ? "true" : "false" ),
+          "clients_page"             => ($this->request->getPost("clients_page")            == 1 ? "true" : "false" ),
+          "clients_create"           => ($this->request->getPost("clients_create")          == 1 ? "true" : "false" ),
+          "clients_update"           => ($this->request->getPost("clients_update")          == 1 ? "true" : "false" ),
+          "clients_delete"           => ($this->request->getPost("clients_delete")          == 1 ? "true" : "false" ),
+          "projects_page"            => ($this->request->getPost("projects_page")           == 1 ? "true" : "false" ),
+          "projects_create"          => ($this->request->getPost("projects_create")         == 1 ? "true" : "false" ),
+          "projects_update"          => ($this->request->getPost("projects_update")         == 1 ? "true" : "false" ),
+          "projects_delete"          => ($this->request->getPost("projects_delete")         == 1 ? "true" : "false" ),
+          "projecttasks_page"        => ($this->request->getPost("projecttasks_page")       == 1 ? "true" : "false" ),
+          "projecttasks_create"      => ($this->request->getPost("projecttasks_create")     == 1 ? "true" : "false" ),
+          "projecttasks_update"      => ($this->request->getPost("projecttasks_update")     == 1 ? "true" : "false" ),
+          "projecttasks_delete"      => ($this->request->getPost("projecttasks_delete")     == 1 ? "true" : "false" ),
+          "projectfiles_page"        => ($this->request->getPost("projectfiles_page")       == 1 ? "true" : "false" ),
+          "projectfiles_create"      => ($this->request->getPost("projectfiles_create")     == 1 ? "true" : "false" ),
+          "projectfiles_delete"      => ($this->request->getPost("projectfiles_delete")     == 1 ? "true" : "false" ),
+          "projectrequests_page"     => ($this->request->getPost("projectrequests_page")    == 1 ? "true" : "false" ),
+          "projectrequests_delete"   => ($this->request->getPost("projectrequests_delete")  == 1 ? "true" : "false" ),
+          "projectestimates_page"    => ($this->request->getPost("projectestimates_page")   == 1 ? "true" : "false" ),
+          "projectestimates_send"    => ($this->request->getPost("projectestimates_send")   == 1 ? "true" : "false" ),
+          "projectestimates_create"  => ($this->request->getPost("projectestimates_create") == 1 ? "true" : "false" ),
+          "projectestimates_update"  => ($this->request->getPost("projectestimates_update") == 1 ? "true" : "false" ),
+          "projectestimates_delete"  => ($this->request->getPost("projectestimates_delete") == 1 ? "true" : "false" ),
+          "projectinvoices_page"     => ($this->request->getPost("projectinvoices_page")    == 1 ? "true" : "false" ),
+          "projectinvoices_create"   => ($this->request->getPost("projectinvoices_create")  == 1 ? "true" : "false" ),
+          "projectinvoices_update"   => ($this->request->getPost("projectinvoices_update")  == 1 ? "true" : "false" ),
+          "projectinvoices_delete"   => ($this->request->getPost("projectinvoices_delete")  == 1 ? "true" : "false" ),
+          "projectpayments_page"     => ($this->request->getPost("projectpayments_page")    == 1 ? "true" : "false" ),
+          "projectpayments_create"   => ($this->request->getPost("projectpayments_create")  == 1 ? "true" : "false" ),
+          "projectpayments_delete"   => ($this->request->getPost("projectpayments_delete")  == 1 ? "true" : "false" ),
+        ];
+      elseif($this->dispatcher->getParam("method","string") == "clients"):
+        $parameters = [
+          "clienttickets_page"      => ($this->request->getPost("clienttickets_page")   == 1 ? "true" : "false" ),
+          "clienttickets_create"    => ($this->request->getPost("clienttickets_create") == 1 ? "true" : "false" ),
+          "clienttickets_update"    => ($this->request->getPost("clienttickets_update") == 1 ? "true" : "false" ),
+          "clienttickets_delete"    => ($this->request->getPost("clienttickets_delete") == 1 ? "true" : "false" ),
+        ];
+      endif;
+
+      $this->UpdateConfigFile($parameters);
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Permissions Updated!";
+      $this->flags['redirect']   = "/settings/permissions";
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
 }
