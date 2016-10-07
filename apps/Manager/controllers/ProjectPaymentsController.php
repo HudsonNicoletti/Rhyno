@@ -44,8 +44,15 @@ class ProjectPaymentsController extends ControllerBase
         $this->view->pick("projects/admin/payments");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/payments");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projectpayments_page)
+        {
+          $this->view->pick("projects/team/payments");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->view->pick("projects/client/payments");

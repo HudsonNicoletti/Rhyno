@@ -22,7 +22,7 @@ class TicketCategoriesController extends ControllerBase
 {
   public function IndexAction()
   {
-    $this->permissionHandler("team");
+    $this->permissionHandler("admin");
 
     $categories = TicketCategories::find(["order"=>"category ASC"]);
 

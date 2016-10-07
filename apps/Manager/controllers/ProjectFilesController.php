@@ -36,19 +36,32 @@ class ProjectFilesController extends ControllerBase
 
   public function IndexAction()
   {
-
     switch($this->rhyno_user->permission)
     {
       case $this->permissions->admin:
         $this->view->pick("projects/admin/files");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/files");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projectfiles_page)
+        {
+          $this->view->pick("projects/team/files");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
-        $this->view->pick("projects/client/files");
-        $this->view->crud = $this->configuration->client_crud;
+        if($this->configuration->client_crud->projectfiles_page)
+        {
+          $this->view->pick("projects/client/files");
+          $this->view->crud = $this->configuration->client_crud;
+        }
+        else
+        {
+          $this->permissionHandler("team");
+        }
       break;
     }
 

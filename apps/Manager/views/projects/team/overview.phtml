@@ -6,29 +6,84 @@
           <div class="nav-wrapper">
             <ul class="right">
               <li class="active"><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+
+              <?php if($crud->projecttasks_page): ?>
+                <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectfiles_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectrequests_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectestimates_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectinvoices_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectpayments_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projects_update): ?>
               <li><a href="#" class="dropdown-button" data-activates="drop_actions" data-constrainwidth="false" data-beloworigin="true">Actions <i class="material-icons dropdown-icon right">arrow_drop_down</i></a></li>
+              <?php endif; ?>
             </ul>
           </div>
         </nav>
         <!-- Dropdown Structure -->
-        <ul id="drop_actions" class="dropdown-content">
+        <ul id="drop_actions" class="dropdown-content padding">
+          <?php if($project->status == 1): ?>
         	<li>
-            <div class="valign-wrapper">
-              <i class="material-icons dropdown-icon left">check</i> Complete Project
-            </div>
+            <form action="/project/complete/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit>
+                <i class="material-icons dropdown-icon left">done_all</i> Complete Project
+              </div>
+            </form>
           </li>
-          <li class="divider"></li>
+          <?php endif;?>
+          <?php if(in_array($project->status,[2,3])): ?>
           <li>
+            <form action="/project/incomplete/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit>
+                <i class="material-icons dropdown-icon left">settings_backup_restore</i> Set Incomplete
+              </div>
+            </form>
+          </li>
+          <?php endif;?>
+          <?php if(in_array($project->status,[1,2])): ?>
+          <li>
+            <form action="/project/cancel/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit >
+                <i class="material-icons dropdown-icon left">block</i> Cancel Project
+              </div>
+            </form>
+          </li>
+          <?php endif;?>
+          <li class="divider"></li>
+          <?php if($crud->projects_update): ?>
+        	<li data-ajax="/project/modify/<?php echo $project->unique ;?>" >
             <div class="valign-wrapper">
-              <i class="material-icons dropdown-icon left">close</i> Cancel Project
+              <i class="material-icons dropdown-icon left">settings</i> Edit Project
             </div>
           </li>
+          <?php endif; ?>
+          <?php if($crud->projects_delete): ?>
+          <li data-ajax="/project/remove/<?php echo $project->unique ;?>">
+            <div class="valign-wrapper">
+              <i class="material-icons dropdown-icon left">close</i> Delete Project
+            </div>
+          </li>
+          <?php endif; ?>
         </ul>
       </div>
     </div>
@@ -138,7 +193,7 @@
             </div>
           </div>
 
-          <?php if($crud->u_project): ?>
+          <?php if($crud->projects_update): ?>
           <div class="panel-footer">
             <div class="row">
               <div class="col s12">
@@ -150,7 +205,7 @@
             </div>
           </div>
           <?php endif; ?>
-          
+
         </div>
       </div>
 

@@ -15,6 +15,7 @@ class SettingsNotificationsController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
     $this->view->pick("settings/notifications");
   }
 }

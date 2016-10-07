@@ -1,4 +1,4 @@
-<?php
+clients<?php
 
 namespace Manager\Controllers;
 
@@ -41,14 +41,21 @@ class ClientsController extends ControllerBase
     switch($this->rhyno_user->permission)
     {
       case $this->permissions->admin:
-        $this->view->pick("projects/admin/index");
+        $this->view->pick("clients/admin/index");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/index");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->clients_page)
+        {
+          $this->view->pick("clients/team/index");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
-      $this->permissionHandler("team");
+        $this->permissionHandler("team");
       break;
     }
 

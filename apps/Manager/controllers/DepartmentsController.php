@@ -39,6 +39,8 @@ class DepartmentsController extends ControllerBase
 
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
+    
     $departments = Departments::query()
     ->columns([
       'Manager\Models\Departments._',

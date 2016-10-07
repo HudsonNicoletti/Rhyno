@@ -329,6 +329,24 @@ $router->add("/project/delete/{project:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'delete',
 ])->via(["POST"]);
 
+$router->add("/project/complete/{project:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projects',
+  'action'     => 'status',
+  'method'     => 'complete'
+])->via(["POST"]);
+
+$router->add("/project/incomplete/{project:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projects',
+  'action'     => 'status',
+  'method'     => 'incomplete'
+])->via(["POST"]);
+
+$router->add("/project/cancel/{project:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projects',
+  'action'     => 'status',
+  'method'     => 'cancel'
+])->via(["POST"]);
+
 $router->add("/project/note/{project:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projects',
   'action'     => 'notes',

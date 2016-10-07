@@ -15,6 +15,8 @@ class SettingsAdministratorsController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
+    
     $admins = Users::query()
     ->columns([
       'Manager\Models\Users._',

@@ -23,6 +23,27 @@ class TeamController extends ControllerBase
 {
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("team/admin/index");
+      break;
+      case $this->permissions->team:
+        if($this->configuration->team_crud->members_page)
+        {
+          $this->view->pick("team/team/index");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
+      break;
+      case $this->permissions->client:
+        $this->permissionHandler("team");
+      break;
+    }
+
     $members = Users::query()
     ->columns([
       'Manager\Models\Users.email',

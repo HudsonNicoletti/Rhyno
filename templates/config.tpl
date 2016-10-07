@@ -50,7 +50,6 @@ members_update  = {{members_update}}
 members_delete  = {{members_delete}}
 
 tickets_page    = {{tickets_page}}
-tickets_create  = {{tickets_create}}
 tickets_update  = {{tickets_update}}
 tickets_delete  = {{tickets_delete}}
 
@@ -94,8 +93,12 @@ projectpayments_delete = {{projectpayments_delete}}
 [client_crud]
 tickets_page    = {{clienttickets_page}}
 tickets_create  = {{clienttickets_create}}
-tickets_update  = {{clienttickets_update}}
+tickets_reopen  = {{clienttickets_reopen}}
 tickets_delete  = {{clienttickets_delete}}
+
+projectfiles_page    = {{clientprojectfiles_page}}
+projectfiles_create  = {{clientprojectfiles_create}}
+projectfiles_delete  = {{clientprojectfiles_delete}}
 
 [logs]
 create  = 1

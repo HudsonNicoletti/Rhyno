@@ -16,6 +16,7 @@ class SettingsPermissionsController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
     $form = new Form;
 
     $element['members_page'] = new Check("members_page",[
@@ -37,10 +38,6 @@ class SettingsPermissionsController extends ControllerBase
     $element['tickets_page'] = new Check("tickets_page",[
       "checked" => ($this->configuration->team_crud->tickets_page ?: null),
       "data-disabler" => "tickets"
-    ]);
-    $element['tickets_create'] = new Check("tickets_create",[
-      "checked" => ($this->configuration->team_crud->tickets_create ?: null),
-      "data-disable" => "tickets"
     ]);
     $element['tickets_update'] = new Check("tickets_update",[
       "checked" => ($this->configuration->team_crud->tickets_update ?: null),
@@ -167,6 +164,35 @@ class SettingsPermissionsController extends ControllerBase
       "data-disable" => "projectpayments"
     ]);
 
+    $element['clienttickets_page']  = new Check("clienttickets_page",[
+      "checked" => ($this->configuration->client_crud->tickets_page ?: null),
+      "data-disabler" => "clienttickets"
+    ]);
+    $element['clienttickets_create']  = new Check("clienttickets_create",[
+      "checked" => ($this->configuration->client_crud->tickets_create ?: null),
+      "data-disable" => "clienttickets"
+    ]);
+    $element['clienttickets_reopen']  = new Check("clienttickets_reopen",[
+      "checked" => ($this->configuration->client_crud->tickets_reopen ?: null),
+      "data-disable" => "clienttickets"
+    ]);
+    $element['clienttickets_delete']  = new Check("clienttickets_delete",[
+      "checked" => ($this->configuration->client_crud->tickets_delete ?: null),
+      "data-disable" => "clienttickets"
+    ]);
+    $element['clientprojectfiles_page']  = new Check("clientprojectfiles_page",[
+      "checked" => ($this->configuration->client_crud->projectfiles_page ?: null),
+      "data-disabler" => "clientprojectfiles"
+    ]);
+    $element['clientprojectfiles_create']  = new Check("clientprojectfiles_create",[
+      "checked" => ($this->configuration->client_crud->projectfiles_create ?: null),
+      "data-disable" => "clientprojectfiles"
+    ]);
+    $element['clientprojectfiles_delete']  = new Check("clientprojectfiles_delete",[
+      "checked" => ($this->configuration->client_crud->projectfiles_delete ?: null),
+      "data-disable" => "clientprojectfiles"
+    ]);
+
     $element['security'] = new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken()
@@ -182,7 +208,7 @@ class SettingsPermissionsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
+    if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
@@ -201,7 +227,6 @@ class SettingsPermissionsController extends ControllerBase
           "members_update"           => ($this->request->getPost("members_update")          ? "true" : "false" ),
           "members_delete"           => ($this->request->getPost("members_delete")          ? "true" : "false" ),
           "tickets_page"             => ($this->request->getPost("tickets_page")            ? "true" : "false" ),
-          "tickets_create"           => ($this->request->getPost("tickets_create")          ? "true" : "false" ),
           "tickets_update"           => ($this->request->getPost("tickets_update")          ? "true" : "false" ),
           "tickets_delete"           => ($this->request->getPost("tickets_delete")          ? "true" : "false" ),
           "clients_page"             => ($this->request->getPost("clients_page")            ? "true" : "false" ),
@@ -240,6 +265,10 @@ class SettingsPermissionsController extends ControllerBase
           "clienttickets_create"    => ($this->request->getPost("clienttickets_create")  ? "true" : "false" ),
           "clienttickets_update"    => ($this->request->getPost("clienttickets_update")  ? "true" : "false" ),
           "clienttickets_delete"    => ($this->request->getPost("clienttickets_delete")  ? "true" : "false" ),
+
+          "clientprojectfiles_page"      => ($this->request->getPost("clientprojectfiles_page")    ? "true" : "false" ),
+          "clientprojectfiles_create"    => ($this->request->getPost("clientprojectfiles_create")  ? "true" : "false" ),
+          "clientprojectfiles_delete"    => ($this->request->getPost("clientprojectfiles_delete")  ? "true" : "false" ),
         ];
       endif;
 

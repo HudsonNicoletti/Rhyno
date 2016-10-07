@@ -6,12 +6,30 @@
           <div class="nav-wrapper">
             <ul class="right">
               <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+
+              <?php if($crud->projecttasks_page): ?>
+                <li class="active"><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectfiles_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectrequests_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectestimates_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectinvoices_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectpayments_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <?php endif; ?>
             </ul>
           </div>
         </nav>
@@ -30,7 +48,7 @@
             </div>
 
             <div class="col s12">
-              <?php if($crud->c_task): ?>
+              <?php if($crud->projecttasks_create): ?>
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique; ?>/tasks/create">
                 <span class="fa fa-plus"></span>
                 New Task
@@ -78,12 +96,12 @@
                           <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/overview/<?php echo $task->unique ;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <?php if($crud->u_task): ?>
+                          <?php if($crud->projecttasks_update): ?>
                           <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/modify/<?php echo $task->unique ;?>">
                             <i class="material-icons">settings</i>
                           </button>
                           <?php endif; ?>
-                          <?php if($crud->d_task): ?>
+                          <?php if($crud->projecttasks_delete): ?>
                           <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/remove/<?php echo $task->unique ;?>">
                             <i class="material-icons">close</i>
                           </button>

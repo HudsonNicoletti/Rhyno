@@ -41,7 +41,34 @@ class ProjectEstimateRequestsController extends ControllerBase
 
   public function IndexAction()
   {
-    $this->permissionHandler("team");
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("projects/admin/requests");
+      break;
+      case $this->permissions->team:
+        if($this->configuration->team_crud->projectrequests_page)
+        {
+          $this->view->pick("projects/team/requests");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
+      break;
+      case $this->permissions->client:
+        if($this->configuration->client_crud->projectrequests_page)
+        {
+          $this->view->pick("projects/client/requests");
+          $this->view->crud = $this->configuration->client_crud;
+        }
+        else
+        {
+          $this->permissionHandler("team");
+        }
+      break;
+    }
 
     $requests = EstimateRequests::find([
       "project" => $this->project->_,

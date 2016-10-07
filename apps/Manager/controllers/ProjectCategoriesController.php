@@ -20,6 +20,8 @@ class ProjectCategoriesController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
+    
     $categories = ProjectTypes::query()
     ->columns([
       'Manager\Models\ProjectTypes._',

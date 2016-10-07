@@ -23,6 +23,35 @@ class TicketsController extends ControllerBase
 {
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("tickets/admin/index");
+      break;
+      case $this->permissions->team:
+        if($this->configuration->team_crud->tickets_page)
+        {
+          $this->view->pick("tickets/team/index");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
+      break;
+      case $this->permissions->client:
+        if($this->configuration->client_crud->tickets_page)
+        {
+          $this->view->pick("tickets/client/index");
+          $this->view->crud = $this->configuration->client_crud;
+        }
+        else
+        {
+          $this->permissionHandler("team");
+        }
+      break;
+    }
+
     if($this->rhyno_user->permission >= $this->permissions->team):
       $tickets = Tickets::query()
       ->columns([
@@ -41,7 +70,6 @@ class TicketsController extends ControllerBase
       ->execute();
 
       $this->view->tickets = $tickets;
-      $this->view->pick("tickets/index");
 
     elseif($this->rhyno_user->permission <= $this->permissions->client):
       $tickets = Tickets::query()
@@ -61,12 +89,40 @@ class TicketsController extends ControllerBase
       ->execute();
 
       $this->view->tickets = $tickets;
-      $this->view->pick("tickets/client/index");
     endif;
   }
 
   public function OverviewAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("tickets/admin/overview");
+      break;
+      case $this->permissions->team:
+        if($this->configuration->team_crud->tickets_page)
+        {
+          $this->view->pick("tickets/team/overview");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
+      break;
+      case $this->permissions->client:
+        if($this->configuration->client_crud->tickets_page)
+        {
+          $this->view->pick("tickets/client/overview");
+          $this->view->crud = $this->configuration->client_crud;
+        }
+        else
+        {
+          $this->permissionHandler("team");
+        }
+      break;
+    }
+
     $this->assets->addCss("assets/manager/css/pages/profile.css")
                  ->addCss("assets/manager/css/pages/dashboard.css")
                  ->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
@@ -128,13 +184,6 @@ class TicketsController extends ControllerBase
       'name'  => $this->security->getTokenKey(),
       'value' => $this->security->getToken(),
     ]));
-
-
-    if($this->rhyno_user->permission >= $this->permissions->team):
-      $this->view->pick("tickets/overview");
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->view->pick("tickets/client/overview");
-    endif;
 
     $this->view->me = $this->rhyno_user->_;
     $this->view->form = $form;

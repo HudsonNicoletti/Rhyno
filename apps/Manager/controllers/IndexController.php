@@ -12,9 +12,22 @@ class IndexController extends ControllerBase
 {
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("index/admin/index");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("index/team/index");
+        $this->view->crud = $this->configuration->team_crud;
+      break;
+      case $this->permissions->client:
+        $this->view->pick("index/client/index");
+        $this->view->crud = $this->configuration->client_crud;
+      break;
+    }
     $this->assets->addCss("assets/manager/css/pages/dashboard.css");
 
-    if($this->rhyno_user->permission >= $this->permissions->team):
       $member = Team::findFirstByUid($this->rhyno_user->_);
       // create a redirect for clients
 
@@ -52,12 +65,6 @@ class IndexController extends ControllerBase
       $this->view->project = [ "pending" => $p['pending'],"completed" => $p['completed'],"canceled" => $p['canceled'],"total" => $p['total'] ];
       $this->view->tasks   = [ "pending" => $t['pending'],"completed" => $t['completed'],"canceled" => $t['canceled'],"total" => $t['total'], 'collaborating' => TaskCollaborators::findByMember($member->_)->count() ];
       $this->view->tickets = [ "open"    => $k['open'],"pending" => $k['pending'],"closed" => $k['closed'],"total" => $k['total'] ];
-      $this->view->pick("index/index");
 
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-
-      $this->view->pick("index/client/index");
-
-    endif;
   }
 }

@@ -53,8 +53,15 @@ class ProjectsController extends ControllerBase
         $this->view->pick("projects/admin/index");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/index");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projects_page)
+        {
+          $this->view->pick("projects/team/index");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->view->pick("projects/client/index");
@@ -125,8 +132,15 @@ class ProjectsController extends ControllerBase
         $this->view->pick("projects/admin/overview");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/overview");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projects_page)
+        {
+          $this->view->pick("projects/team/overview");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->view->pick("projects/client/overview");
@@ -276,6 +290,64 @@ class ProjectsController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
+  public function StatusAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->uniqueP):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Wrong number of parameters.";
+
+    elseif(!$this->project):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Unable to locate in database.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      switch ($this->rmethod)
+      {
+        case 'incomplete': $this->project->status = 1; $status = "incomplete"; break;
+        case 'complete': $this->project->status = 2; $status = "completed"; break;
+        case 'cancel': $this->project->status = 3; $status = "canceled"; break;
+      }
+      $this->project->save();
+
+      $act = new ProjectActivities;
+        $act->project = $this->project->_;
+        $act->text    = "Updated project status to {$status}!";
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Project status updated!";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
   public function NewAction()
   {
     $this->response->setContentType("application/json");
@@ -367,7 +439,7 @@ class ProjectsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project successfully updated!";
-      $this->flags['redirect']   = "/projects";
+      $this->flags['redirect']   = $this->request->getHTTPReferer();
 
     endif;
 

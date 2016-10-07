@@ -13,7 +13,7 @@
     				</div>
 
             <div class="col s12">
-              <?php if($crud->c_project): ?>
+              <?php if($crud->projects_create): ?>
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/create">
                 <span class="fa fa-plus"></span>
                 New Project
@@ -68,12 +68,12 @@
                             <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique ;?>/overview">
                               <i class="material-icons">visibility</i>
                             </button>
-                            <?php if($crud->u_project): ?>
+                            <?php if($crud->projects_update): ?>
                             <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/modify/<?php echo $project->unique ;?>">
                               <i class="material-icons">settings</i>
                             </button>
                             <?php endif; ?>
-                            <?php if($crud->d_project): ?>
+                            <?php if($crud->projects_delete): ?>
                             <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/remove/<?php echo $project->unique ;?>">
                               <i class="material-icons">close</i>
                             </button>

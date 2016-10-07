@@ -58,8 +58,15 @@ class ProjectEstimatesController extends ControllerBase
         $this->view->pick("projects/admin/estimates");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/estimates");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projectestimates_page)
+        {
+          $this->view->pick("projects/team/estimates");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->view->pick("projects/client/estimates");

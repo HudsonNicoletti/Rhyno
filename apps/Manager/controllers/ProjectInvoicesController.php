@@ -57,8 +57,15 @@ class ProjectInvoicesController extends ControllerBase
         $this->view->pick("projects/admin/invoices");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/invoices");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projectinvoices_page)
+        {
+          $this->view->pick("projects/team/invoices");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->view->pick("projects/client/invoices");

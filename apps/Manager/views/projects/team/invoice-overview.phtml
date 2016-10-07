@@ -6,12 +6,30 @@
           <div class="nav-wrapper">
             <ul class="right">
               <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+
+              <?php if($crud->projecttasks_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectfiles_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectrequests_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectestimates_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectinvoices_page): ?>
               <li class="active"><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectpayments_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <?php endif; ?>
             </ul>
           </div>
         </nav>
@@ -21,13 +39,13 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <?php if($crud->d_invoice):?>
+          <?php if($crud->projectpayments_delete):?>
           <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/remove/<?php echo $invoice->unique;?>">
             <i class="material-icons">clear</i>
             Delete Invoice
           </button>
           <?php endif;?>
-          <?php if($crud->u_invoice):?>
+          <?php if($crud->projectpayments_update):?>
           <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/modify/<?php echo $invoice->unique;?>">
             <i class="material-icons">settings</i>
             Edit Invoice

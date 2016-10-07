@@ -47,8 +47,15 @@ class ProjectTasksController extends ControllerBase
         $this->view->pick("projects/admin/tasks");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/tasks");
-        $this->view->crud = $this->configuration->team_crud;
+        if($this->configuration->team_crud->projecttasks_page)
+        {
+          $this->view->pick("projects/team/tasks");
+          $this->view->crud = $this->configuration->team_crud;
+        }
+        else
+        {
+          $this->permissionHandler("admin");
+        }
       break;
       case $this->permissions->client:
         $this->permissionHandler("team");

@@ -17,16 +17,46 @@
           </div>
         </nav>
         <!-- Dropdown Structure -->
-        <ul id="drop_actions" class="dropdown-content">
-        	<li>
+        <ul id="drop_actions" class="dropdown-content padding">
+          <?php if($project->status == 1): ?>
+          <li>
+            <form action="/project/complete/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit>
+                <i class="material-icons dropdown-icon left">done_all</i> Complete Project
+              </div>
+            </form>
+          </li>
+          <?php endif;?>
+          <?php if(in_array($project->status,[2,3])): ?>
+          <li>
+            <form action="/project/incomplete/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit>
+                <i class="material-icons dropdown-icon left">settings_backup_restore</i> Set Incomplete
+              </div>
+            </form>
+          </li>
+          <?php endif;?>
+          <?php if(in_array($project->status,[1,2])): ?>
+          <li>
+            <form action="/project/cancel/<?php echo $project->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="valign-wrapper" data-submit >
+                <i class="material-icons dropdown-icon left">block</i> Cancel Project
+              </div>
+            </form>
+          </li>
+          <?php endif;?>
+          <li class="divider"></li>
+          <li data-ajax="/project/modify/<?php echo $project->unique ;?>" >
             <div class="valign-wrapper">
-              <i class="material-icons dropdown-icon left">check</i> Complete Project
+              <i class="material-icons dropdown-icon left">settings</i> Edit Project
             </div>
           </li>
-          <li class="divider"></li>
-          <li>
+          <li data-ajax="/project/remove/<?php echo $project->unique ;?>">
             <div class="valign-wrapper">
-              <i class="material-icons dropdown-icon left">close</i> Cancel Project
+              <i class="material-icons dropdown-icon left">close</i> Delete Project
             </div>
           </li>
         </ul>

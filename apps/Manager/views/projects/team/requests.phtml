@@ -6,12 +6,30 @@
           <div class="nav-wrapper">
             <ul class="right">
               <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+
+              <?php if($crud->projecttasks_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectfiles_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectrequests_page): ?>
               <li class="active"><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectestimates_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectinvoices_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectpayments_page): ?>
               <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <?php endif; ?>
             </ul>
           </div>
         </nav>
@@ -60,9 +78,11 @@
                           <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $request->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
+                          <?php if($crud->projectrequests_page): ?>
                           <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $request->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
+                          <?php endif; ?>
                         </div>
                       </td>
                     </tr>

@@ -17,5 +17,6 @@ class SettingsController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
   }
 }

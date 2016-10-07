@@ -15,6 +15,7 @@ class SettingsServerController extends ControllerBase
 {
   public function IndexAction()
   {
+    $this->permissionHandler("admin");
     $form = new Form;
 
     $element['host'] = new Text( "host" ,[

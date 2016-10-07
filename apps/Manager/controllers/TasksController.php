@@ -24,6 +24,19 @@ class TasksController extends ControllerBase
 {
   public function IndexAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("tasks/admin/index");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("tasks/team/index");
+      break;
+      case $this->permissions->client:
+        $this->permissionHandler("team");
+      break;
+    }
+
     $id = $this->dispatcher->getParam("project","int");
     $team = Team::findFirstByUid($this->session->get($this->rhyno_token));
 
@@ -84,6 +97,19 @@ class TasksController extends ControllerBase
 
   public function OverviewAction()
   {
+    switch($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+        $this->view->pick("tasks/admin/overview");
+      break;
+      case $this->permissions->team:
+        $this->view->pick("tasks/team/overview");
+      break;
+      case $this->permissions->client:
+        $this->permissionHandler("team");
+      break;
+    }
+
     $this->assets->addCss("assets/manager/css/pages/dashboard.css");
     $this->assets->addJs("assets/manager/addons/slimscroll/jquery.slimscroll.js");
 
