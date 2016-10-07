@@ -18,7 +18,7 @@ $router->add("/login/verify/{hash:[a-zA-Z0-9\_\-\.]+}", [
 
 # START - IndexController
 $router->add("/logout", [
-  'controller' => 'login',
+  'controller' => 'index',
   'action'     => 'logout',
 ]);
 # END   - IndexController
