@@ -115,6 +115,9 @@
           });
         }
 
+  })
+  .delegate("[data-submit]","click",function(){
+    $(this).parent("form").submit();
   });
 
   if($("[data-convert]").length)

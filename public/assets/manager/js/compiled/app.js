@@ -103,6 +103,8 @@
         $(this).prop('checked', false).attr("disabled", "disabled");
       });
     }
+  }).delegate("[data-submit]", "click", function () {
+    $(this).parent("form").submit();
   });
 
   if ($("[data-convert]").length) {

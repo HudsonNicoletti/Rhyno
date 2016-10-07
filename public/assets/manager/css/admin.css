@@ -2080,7 +2080,14 @@ nav .nav-wrapper .dropdown-content {
 }
 
 nav .nav-wrapper .dropdown-content li {
-    min-width: 150px
+    min-width: 150px;
+}
+
+nav .nav-wrapper .dropdown-content.padding li {
+  padding: 0 12px;
+}
+nav .nav-wrapper .dropdown-content.padding li .dropdown-icon {
+  padding: 0 6px 0 0;
 }
 
 nav .nav-wrapper .dropdown-content li>a:not(.btn):not(.btn-large):not(.btn-flat),
