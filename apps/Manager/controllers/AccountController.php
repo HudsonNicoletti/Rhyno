@@ -2,7 +2,8 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Clients     as Clients,
+use Manager\Models\Users       as Users,
+    Manager\Models\Clients     as Clients,
     Manager\Models\Currencies  as Currencies,
     Manager\Models\Team        as Team;
 
@@ -31,7 +32,7 @@ class AccountController extends ControllerBase
     ]);
 
     # SELECT VIEW
-    if($user->permission >= $this->permissions->team):
+    if($this->rhyno_user->permission >= $this->permissions->team):
 
       $member = Team::query()
       ->columns([
@@ -51,7 +52,7 @@ class AccountController extends ControllerBase
       $this->view->member = $member[0];
       $this->view->pick("account/member");
 
-    elseif($user->permission <= $this->permissions->client):
+    elseif($this->rhyno_user->permission <= $this->permissions->client):
 
       $client = Clients::query()
       ->columns([
@@ -135,8 +136,6 @@ class AccountController extends ControllerBase
           $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
           $file->moveTo("assets/manager/images/avatar/{$filename}");
         endforeach;
-      else:
-        $filename = $m->image;
       endif;
 
         $u->username   = $username;
@@ -148,7 +147,7 @@ class AccountController extends ControllerBase
       {
         $m->name    = $this->request->getPost("name","string");
         $m->phone   = $this->request->getPost("phone","string");
-        $m->image   = $filename;
+        $m->image   = ($filename ?: $m->image);
         $m->save();
       }
       elseif($c)
@@ -165,6 +164,7 @@ class AccountController extends ControllerBase
         $c->currency  = $this->request->getPost("currency","int");
         $c->company   = $this->request->getPost("company","string");
         $c->role      = $this->request->getPost("role","string");
+        $c->image     = ($filename ?: $c->image);
         $c->save();
       }
 
