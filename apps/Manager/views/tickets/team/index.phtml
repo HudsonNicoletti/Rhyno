@@ -62,7 +62,7 @@
                             <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/ticket/overview/<?php echo $ticket->unique ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
-                            <?php if($crud->tickets_create): ?>
+                            <?php if($crud->tickets_update): ?>
                             <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/ticket/modify/<?php echo $ticket->unique ;?>">
                               <i class="material-icons">settings</i>
                             </button>

@@ -1,4 +1,4 @@
-clients<?php
+<?php
 
 namespace Manager\Controllers;
 
@@ -23,21 +23,6 @@ class ClientsController extends ControllerBase
 {
   public function IndexAction()
   {
-    $clients = Clients::query()
-    ->columns([
-      'Manager\Models\Clients._',
-      'Manager\Models\Clients.name',
-      'Manager\Models\Clients.phone',
-      'Manager\Models\Clients.domain',
-      'Manager\Models\Clients.image',
-      'Manager\Models\Clients.company',
-      'Manager\Models\Users.email',
-      'Manager\Models\Currencies.code as currency',
-    ])
-    ->innerJoin('Manager\Models\Users', 'Manager\Models\Users._ = Manager\Models\Clients.uid')
-    ->innerJoin('Manager\Models\Currencies', 'Manager\Models\Currencies._ = Manager\Models\Clients.currency')
-    ->execute();
-
     switch($this->rhyno_user->permission)
     {
       case $this->permissions->admin:
@@ -58,6 +43,21 @@ class ClientsController extends ControllerBase
         $this->permissionHandler("team");
       break;
     }
+    
+    $clients = Clients::query()
+    ->columns([
+      'Manager\Models\Clients._',
+      'Manager\Models\Clients.name',
+      'Manager\Models\Clients.phone',
+      'Manager\Models\Clients.domain',
+      'Manager\Models\Clients.image',
+      'Manager\Models\Clients.company',
+      'Manager\Models\Users.email',
+      'Manager\Models\Currencies.code as currency',
+    ])
+    ->innerJoin('Manager\Models\Users', 'Manager\Models\Users._ = Manager\Models\Clients.uid')
+    ->innerJoin('Manager\Models\Currencies', 'Manager\Models\Currencies._ = Manager\Models\Clients.currency')
+    ->execute();
 
     $this->view->clients = $clients;
   }

@@ -13,7 +13,7 @@
     				</div>
 
             <div class="col s12">
-              <?php if($crud->c_client): ?>
+              <?php if($crud->clients_create): ?>
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/client/create">
                 <span class="fa fa-plus"></span>
                 New Client
@@ -55,12 +55,12 @@
                             <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/client/view/<?php echo $client->_ ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
-                            <?php if($crud->u_client): ?>
+                            <?php if($crud->clients_update): ?>
                             <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/client/modify/<?php echo $client->_ ;?>">
                               <i class="material-icons">settings</i>
                             </button>
                             <?php endif; ?>
-                            <?php if($crud->d_client): ?>
+                            <?php if($crud->clients_delete): ?>
                             <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/client/remove/<?php echo $client->_ ;?>">
                               <i class="material-icons">close</i>
                             </button>
