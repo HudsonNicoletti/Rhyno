@@ -62,6 +62,16 @@
                             <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/ticket/overview/<?php echo $ticket->unique ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
+                            <?php if($crud->tickets_create): ?>
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/ticket/modify/<?php echo $ticket->unique ;?>">
+                              <i class="material-icons">settings</i>
+                            </button>
+                            <?php endif; ?>
+                            <?php if($crud->tickets_delete): ?>
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/ticket/remove/<?php echo $ticket->unique ;?>">
+                              <i class="material-icons">close</i>
+                            </button>
+                            <?php endif; ?>
                           </div>
                         </td>
                     </tr>

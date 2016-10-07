@@ -13,10 +13,12 @@
     				</div>
 
             <div class="col s12">
+              <?php if($crud->tickets_create): ?>
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/tickets/create">
                 <span class="fa fa-plus"></span>
                 New Ticket
               </button>
+              <?php endif; ?>
             </div>
 
             <div class="col s12">

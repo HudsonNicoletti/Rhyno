@@ -29,6 +29,23 @@
       </div>
 
       <div class="col s12 m8 l9">
+        <div class="row">
+          <div class="col s12 no-padd">
+            <div class="btn-group pull-right">
+
+              <?php if($crud->tickets_reopen && $ticket->status == 4 ): ?>
+                <form action="/ticket/status/reopen/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
+                  <?php echo $form->render("security"); ?>
+                  <button type="submit" class="btn amber accent-4 waves-effect waves-light">
+                    <i class="material-icons">call_made</i>
+                    Reopen Task
+                  </button>
+                </form>
+              <?php endif; ?>
+
+            </div>
+          </div>
+        </div>
         <div class="panel panel-chat panel-bordered z-depth-1">
           <div class="panel-header">
             <div class="title">

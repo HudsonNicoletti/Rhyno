@@ -100,6 +100,10 @@ projectfiles_page    = {{clientprojectfiles_page}}
 projectfiles_create  = {{clientprojectfiles_create}}
 projectfiles_delete  = {{clientprojectfiles_delete}}
 
+projectrequests_page    = {{clientprojectrequests_page}}
+projectrequests_create  = {{clientprojectrequests_create}}
+projectrequests_delete  = {{clientprojectrequests_delete}}
+
 [logs]
 create  = 1
 update  = 2

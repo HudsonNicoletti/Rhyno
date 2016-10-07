@@ -78,7 +78,17 @@
         <div class="row">
           <div class="col s12 no-padd">
             <div class="btn-group pull-right">
-              <?php if($ticket->status == 1 || $ticket->status == 2): ?>
+
+              <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/ticket/modify/<?php echo $ticket->unique ;?>">
+                <i class="material-icons">settings</i>
+                Edit Ticket
+              </button>
+              <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/ticket/remove/<?php echo $ticket->unique ;?>">
+                <i class="material-icons">close</i>
+                Delete Ticket
+              </button>
+
+              <?php if(in_array($ticket->status,[1,2])): ?>
                 <form action="/ticket/status/progress/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn amber accent-4 waves-effect waves-light">

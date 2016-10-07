@@ -93,6 +93,16 @@ $router->add("/tickets/create", [
   'action'     => 'modal',
   'method'     => 'create'
 ]);
+$router->add("/ticket/modify/{ticket:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'tickets',
+  'action'     => 'modal',
+  'method'     => 'modify'
+]);
+$router->add("/ticket/remove/{ticket:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'tickets',
+  'action'     => 'modal',
+  'method'     => 'remove'
+]);
 $router->add("/ticket/overview/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'overview',
@@ -119,6 +129,14 @@ $router->add("/ticket/status/close/{ticket:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'tickets',
   'action'     => 'status',
   'method'     => 'close'
+])->via(["POST"]);
+$router->add("/ticket/update/{ticket:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'tickets',
+  'action'     => 'update',
+])->via(["POST"]);
+$router->add("/ticket/delete/{ticket:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'tickets',
+  'action'     => 'delete',
 ])->via(["POST"]);
 # END   - TicketsController
 # START - TicketCategoriesController
