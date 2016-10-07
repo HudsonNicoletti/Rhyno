@@ -192,6 +192,18 @@ class SettingsPermissionsController extends ControllerBase
       "checked" => ($this->configuration->client_crud->projectfiles_delete ?: null),
       "data-disable" => "clientprojectfiles"
     ]);
+    $element['clientprojectrequests_page']  = new Check("clientprojectrequests_page",[
+      "checked" => ($this->configuration->client_crud->projectrequests_page ?: null),
+      "data-disabler" => "clientprojectreques"
+    ]);
+    $element['clientprojectrequests_create']  = new Check("clientprojectrequests_create",[
+      "checked" => ($this->configuration->client_crud->projectrequests_create ?: null),
+      "data-disable" => "clientprojectrequests"
+    ]);
+    $element['clientprojectrequests_delete']  = new Check("clientprojectrequests_delete",[
+      "checked" => ($this->configuration->client_crud->projectrequests_delete ?: null),
+      "data-disable" => "clientprojectrequests"
+    ]);
 
     $element['security'] = new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
@@ -265,10 +277,12 @@ class SettingsPermissionsController extends ControllerBase
           "clienttickets_create"    => ($this->request->getPost("clienttickets_create")  ? "true" : "false" ),
           "clienttickets_update"    => ($this->request->getPost("clienttickets_update")  ? "true" : "false" ),
           "clienttickets_delete"    => ($this->request->getPost("clienttickets_delete")  ? "true" : "false" ),
-
           "clientprojectfiles_page"      => ($this->request->getPost("clientprojectfiles_page")    ? "true" : "false" ),
           "clientprojectfiles_create"    => ($this->request->getPost("clientprojectfiles_create")  ? "true" : "false" ),
           "clientprojectfiles_delete"    => ($this->request->getPost("clientprojectfiles_delete")  ? "true" : "false" ),
+          "clientprojectrequests_page"   => ($this->request->getPost("clientprojectrequests_page")    ? "true" : "false" ),
+          "clientprojectrequests_create" => ($this->request->getPost("clientprojectrequests_create")  ? "true" : "false" ),
+          "clientprojectrequests_delete" => ($this->request->getPost("clientprojectrequests_delete")  ? "true" : "false" ),
         ];
       endif;
 

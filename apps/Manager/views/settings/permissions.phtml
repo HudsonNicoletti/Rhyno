@@ -480,7 +480,7 @@
           <div class="panel-header">
             <div class="title">Clients</div>
           </div>
-            <form action="/settings/permissions/save/clients" method="post" accept-charset="utf8" role="AjaxForm1">
+            <form action="/settings/permissions/save/clients" method="post" accept-charset="utf8" role="AjaxForm">
               <?php echo $form->render("security"); ?>
             <div class="panel-body">
               <!-- TICKETS -->
@@ -562,6 +562,43 @@
                     <label>
                       No
                       <?php echo $form->render("clientprojectfiles_delete"); ?>
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+              </ul>
+              <!-- PROJECT REQUESTS -->
+              <ul class="collection with-header borderless">
+                <li class="collection-header"><h5>Project Requests:</h5></li>
+                <li class="collection-item space-between">
+                  <div>Page Accessible?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <?php echo $form->render("clientprojectrequests_page"); ?>
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Create Requests?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <?php echo $form->render("clientprojectrequests_create"); ?>
+                      <span class="lever"></span>
+                      Yes
+                    </label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Delete Requests?</div>
+                  <div class="switch">
+                    <label>
+                      No
+                      <?php echo $form->render("clientprojectrequests_delete"); ?>
                       <span class="lever"></span>
                       Yes
                     </label>

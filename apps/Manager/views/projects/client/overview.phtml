@@ -5,11 +5,19 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li class="active"><a href="/project/<?php echo $project->unique ;?>/overview">Overview</a></li>
-              <li><a href="/project/<?php echo $project->unique ;?>/files">Files</a></li>
-              <li><a href="/project/<?php echo $project->unique ;?>/estimates">Estimates</a></li>
-              <li><a href="/project/<?php echo $project->unique ;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique ;?>/payments">Payments</a></li>
+              <li class="active"><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+
+              <?php if($crud->projectfiles_page): ?>
+              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <?php endif; ?>
+
+              <?php if($crud->projectrequests_page): ?>
+              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <?php endif; ?>
+
+              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>

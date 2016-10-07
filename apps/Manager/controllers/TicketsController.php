@@ -21,6 +21,17 @@ use Phalcon\Forms\Form,
 
 class TicketsController extends ControllerBase
 {
+  private $unique;
+  private $rmethod;
+  private $ticket;
+
+  public function onConstruct()
+  {
+    $this->unique = $this->dispatcher->getParam("ticket","string");
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+    $this->ticket = Tickets::findFirstByUnique($this->unique);
+  }
+
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -195,12 +206,12 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("ticket","string")):
+    elseif(!$this->unique):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No ticket was assigned.";
@@ -212,14 +223,12 @@ class TicketsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $unique  = $this->dispatcher->getParam("ticket","string");
-      $ticket  = Tickets::findFirstByUnique($unique);
-      $user    = $this->session->get($this->rhyno_token);
+
       $message = $this->request->getPost("text","string");
 
       $response = new TicketResponses;
-        $response->ticket   = $ticket->_;
-        $response->uid      = $user;
+        $response->ticket   = $this->ticket->_;
+        $response->uid      = $this->rhyno_user->_;
         $response->text     = $message;
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
       $response->save();
@@ -229,7 +238,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "/ticket/overview/{$unique}";
+      $this->flags['redirect']   = "/ticket/overview/{$this->unique}";
 
     endif;
 
@@ -248,17 +257,17 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
-    elseif(!$this->dispatcher->getParam("ticket","string")):
+    elseif(!$this->unique):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No ticket was assigned.";
 
-    elseif(!$this->dispatcher->getParam("method","string")):
+    elseif(!$this->rmethod):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "No method was assigned.";
@@ -270,22 +279,19 @@ class TicketsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
-      $unique  = $this->dispatcher->getParam("ticket","string");
-      $user    = $this->session->get($this->rhyno_token);
 
-      $ticket = Tickets::findFirstByUnique($unique);
-        switch ($this->dispatcher->getParam("method","string"))
-        {
-          case 'reopen':   $ticket->status = 2; break;
-          case 'progress': $ticket->status = 3; break;
-          case 'close':    $ticket->status = 4; break;
-        }
-        $ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
-      $ticket->save();
+      switch ($this->rmethod)
+      {
+        case 'reopen':   $this->ticket->status = 2; break;
+        case 'progress': $this->ticket->status = 3; break;
+        case 'close':    $this->ticket->status = 4; break;
+      }
+      $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
+      $this->ticket->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Status Updated!";
-      $this->flags['redirect']   = "/ticket/overview/{$unique}";
+      $this->flags['redirect']   = "/ticket/overview/{$this->unique}";
 
     endif;
 
@@ -304,7 +310,7 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
+    if(!$this->request->isPost() || !$this->request->isAjax()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
@@ -327,11 +333,9 @@ class TicketsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $user = $this->session->get($this->rhyno_token);;
-
       $ticket = new Tickets;
         $ticket->unique   = $this->uniqueCode("SUP");
-        $ticket->uid      = $user;
+        $ticket->uid      = $this->rhyno_user->_;
         $ticket->title    = $this->request->getPost("title","string");
         $ticket->category = $this->request->getPost("category","int");
         $ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
@@ -341,7 +345,7 @@ class TicketsController extends ControllerBase
       {
         $response = new TicketResponses;
           $response->ticket   = $ticket->_;
-          $response->uid      = $user;
+          $response->uid      = $this->rhyno_user->_;
           $response->text     = $this->request->getPost("text","string");
           $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
         $response->save();
@@ -349,6 +353,97 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket successfully created!";
+      $this->flags['redirect']   = "/tickets";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function UpdateAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please type a ticket title.";
+
+    elseif(!$this->request->getPost("category","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a category.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $this->ticket->title    = $this->request->getPost("title","string");
+      $this->ticket->category = $this->request->getPost("category","int");
+      $this->ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
+      $this->ticket->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Ticket successfully updated!";
+      $this->flags['redirect']   =  $this->request->getHTTPReferer();
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function DeleteAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->unique):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please type a ticket title.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      TicketResponses::findByTicket($this->ticket->_)->delete();
+      $this->ticket->delete();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Ticket successfully removed!";
       $this->flags['redirect']   = "/tickets";
 
     endif;
@@ -378,22 +473,33 @@ class TicketsController extends ControllerBase
 
       $form   = new Form;
       $inputs = [];
-      $client = Clients::findFirstByUid($this->session->get($this->rhyno_token));
-      $method = $this->dispatcher->getParam("method","string");
 
-      $element['title'] = new Text("title",[
-        'label' => "Ticket Title"
-      ]);
+      if($this->rmethod == "cretae"):
 
-      $element['text'] = new Textarea("text",[
-        'class' => "materialize-textarea",
-        'label' => "Ticket Message"
-      ]);
+        $element['title'] = new Text("title",[
+          'label' => "Ticket Title"
+        ]);
 
-      $element['category'] = new Select("category",TicketCategories::find(["order"=>"category"]),[
-        'using' => ["_","category"],
-        'label' => "Category"
-      ]);
+        $element['text'] = new Textarea("text",[
+          'class' => "materialize-textarea",
+          'label' => "Ticket Message"
+        ]);
+
+        $element['category'] = new Select("category",TicketCategories::find(["order"=>"category"]),[
+          'using' => ["_","category"],
+          'label' => "Category"
+        ]);
+
+      elseif($this->rmethod == "modify"):
+        $element['title'] = new Text("title",[
+          'label' => "Ticket Title"
+        ]);
+
+        $element['category'] = new Select("category",TicketCategories::find(["order"=>"category"]),[
+          'using' => ["_","category"],
+          'label' => "Category"
+        ]);
+      endif;
 
       $element['security'] = new Hidden( "security" ,[
         'name'  => $this->security->getTokenKey(),
@@ -401,10 +507,25 @@ class TicketsController extends ControllerBase
       ]);
 
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
+      if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/tickets/new";
+        $modal_action = "/ticket/new";
         $modal_header = "Create new Ticket!";
+
+      elseif( $this->rmethod == "modify" ):
+        $modal_form   = true;
+        $modal_action = "/ticket/update/{$this->unique}";
+        $modal_header = "Update Ticket Information!";
+
+        $element['title']->setAttribute("active",true)->setAttribute("value",$this->ticket->title);
+        $element['category']->setAttribute("active",false)->setAttribute("value",$this->ticket->category);
+
+      elseif( $this->rmethod == "remove" ):
+        $modal_form   = true;
+        $modal_action = "/ticket/delete/{$this->unique}";
+        $modal_header = "Remove Ticket";
+
+        $modal_card = [ "content" => "Are you sure you want to delete this ticket?" ];
       endif;
 
       foreach($element as $e)

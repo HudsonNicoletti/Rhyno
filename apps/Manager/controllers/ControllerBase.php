@@ -113,10 +113,11 @@ class ControllerBase extends Controller
       {
         $nav = [
           ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"  ],
-          ["active"=> ($cont === "tickets"),        "href" => "/tickets",  "label" => "Tickets"    ],
           ["active"=> ($cont === "projects"),       "href" => "/projects", "label" => "My Projects"],
           ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"    ],
         ];
+
+        (!$this->configuration->client_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "/tickets",  "label" => "Tickets"  ]);
       }
 
       $this->view->user = $user;
@@ -294,14 +295,16 @@ class ControllerBase extends Controller
       'projectpayments_create'  => $line['projectpayments_create']  ?: ($this->configuration->team_crud->projectpayments_create ? 'true' : 'false'),
       'projectpayments_delete'  => $line['projectpayments_delete']  ?: ($this->configuration->team_crud->projectpayments_delete ? 'true' : 'false'),
 
-      'clienttickets_page'    => $line['clienttickets_page']   ?: ($this->configuration->client_crud->tickets_page ? 'true' : 'false'),
-      'clienttickets_create'  => $line['clienttickets_create'] ?: ($this->configuration->client_crud->tickets_create ? 'true' : 'false'),
-      'clienttickets_reopen'  => $line['clienttickets_reopen'] ?: ($this->configuration->client_crud->tickets_reopen ? 'true' : 'false'),
-      'clienttickets_delete'  => $line['clienttickets_delete'] ?: ($this->configuration->client_crud->tickets_delete ? 'true' : 'false'),
-
-      'clientprojectfiles_page'   => $line['clientprojectfiles_page']   ?: ($this->configuration->client_crud->projectfiles_page ? 'true' : 'false'),
-      'clientprojectfiles_create' => $line['clientprojectfiles_create'] ?: ($this->configuration->client_crud->projectfiles_create ? 'true' : 'false'),
-      'clientprojectfiles_delete' => $line['clientprojectfiles_delete'] ?: ($this->configuration->client_crud->projectfiles_delete ? 'true' : 'false'),
+      'clienttickets_page'            => $line['clienttickets_page']           ?: ($this->configuration->client_crud->tickets_page ? 'true' : 'false'),
+      'clienttickets_create'          => $line['clienttickets_create']         ?: ($this->configuration->client_crud->tickets_create ? 'true' : 'false'),
+      'clienttickets_reopen'          => $line['clienttickets_reopen']         ?: ($this->configuration->client_crud->tickets_reopen ? 'true' : 'false'),
+      'clienttickets_delete'          => $line['clienttickets_delete']         ?: ($this->configuration->client_crud->tickets_delete ? 'true' : 'false'),
+      'clientprojectfiles_page'       => $line['clientprojectfiles_page']      ?: ($this->configuration->client_crud->projectfiles_page ? 'true' : 'false'),
+      'clientprojectfiles_create'     => $line['clientprojectfiles_create']    ?: ($this->configuration->client_crud->projectfiles_create ? 'true' : 'false'),
+      'clientprojectfiles_delete'     => $line['clientprojectfiles_delete']    ?: ($this->configuration->client_crud->projectfiles_delete ? 'true' : 'false'),
+      'clientprojectrequests_page'    => $line['clientprojectrequests_page']   ?: ($this->configuration->client_crud->projectrequests_page ? 'true' : 'false'),
+      'clientprojectrequests_create'  => $line['clientprojectrequests_create'] ?: ($this->configuration->client_crud->projectrequests_create ? 'true' : 'false'),
+      'clientprojectrequests_delete'  => $line['clientprojectrequests_delete'] ?: ($this->configuration->client_crud->projectrequests_delete ? 'true' : 'false'),
 
       'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
     ]);
