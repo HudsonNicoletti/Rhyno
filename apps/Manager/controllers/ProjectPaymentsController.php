@@ -3,6 +3,7 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Projects          as Projects,
+    Manager\Models\Currencies        as Currencies,
     Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices   as ProjectInvoices,
     Manager\Models\InvoicePayments   as InvoicePayments;
@@ -57,6 +58,7 @@ class ProjectPaymentsController extends ControllerBase
       case $this->permissions->client:
         $this->view->pick("projects/client/payments");
         $this->view->crud = $this->configuration->client_crud;
+        $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       break;
     }
 
