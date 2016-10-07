@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-10-06 17:06:53
+Date: 2016-10-07 16:55:52
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -341,7 +341,7 @@ CREATE TABLE `project_activities` (
   `user` int(11) NOT NULL COMMENT 'user because client can be here',
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_activities
@@ -374,6 +374,8 @@ INSERT INTO `project_activities` VALUES ('32', '3', 'Estimate \'#EST26ced60\' wa
 INSERT INTO `project_activities` VALUES ('33', '3', 'Uploaded \'teste\' to the project\'s files.', '1', '2016-09-30 20:54:46');
 INSERT INTO `project_activities` VALUES ('34', '3', 'Removed \'teste\' from the project\'s files.', '1', '2016-09-30 20:55:04');
 INSERT INTO `project_activities` VALUES ('35', '3', 'Added a new Payment \'#PAY7d41b04\'.', '1', '2016-09-30 21:42:16');
+INSERT INTO `project_activities` VALUES ('36', '3', 'Updated project status!', '5', '2016-10-07 19:45:33');
+INSERT INTO `project_activities` VALUES ('37', '3', 'Updated project status!', '5', '2016-10-07 19:45:41');
 
 -- ----------------------------
 -- Table structure for project_estimates
@@ -605,7 +607,7 @@ CREATE TABLE `tickets` (
 -- ----------------------------
 -- Records of tickets
 -- ----------------------------
-INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Egestasm lectusn', '1', '2', '2016-10-04 21:48:35', '2016-10-04 21:45:47');
+INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Egestasm lectusn', '2', '1', '2016-10-07 21:22:42', '2016-10-04 21:45:47');
 
 -- ----------------------------
 -- Table structure for ticket_categories
@@ -659,7 +661,7 @@ CREATE TABLE `users` (
 -- Records of users
 -- ----------------------------
 INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$gabEFku4DUe48sMZBAQnd.q0jxa4W1FBvtbBgYk04RTKgbsu6Tk4q', 'desenvolvimento@dzoe.com.br', '3');
-INSERT INTO `users` VALUES ('5', 'criacao', '$2y$10$03V.McZZr6EsyPhSfDG4a.OQQ6C25Iwg9aOmpE9GbswslSdpC1i9K', 'criacao@dzoe.com.be', '3');
+INSERT INTO `users` VALUES ('5', 'criacao', '$2y$10$VaNrAuzM.bCZSO2EhlPGgOmGKBjnc7cWN3QJJpgCsiPR1L2QXGOhq', 'criacao@dzoe.com.br', '2');
 INSERT INTO `users` VALUES ('6', 'hughes', '$2y$10$laNL8N9tDb.Rp3.ZiauyH.3v0avoKv0sdC8eDfXqwMgIioYJNqR3W', 'hughes@hughes.com', '2');
 INSERT INTO `users` VALUES ('8', 'freeman', '$2y$10$N57GGtWvbTnqslljBYywyucOxWZfZnF.Iuhq5nKX8awU/jRqiImwK', 'freeman@freeman.com', '2');
 INSERT INTO `users` VALUES ('9', 'payne', '$2y$10$0CuixOmblvNYTry/4iBhu..Wj4RQyw/eUokQvVhzkjkjEbgemzNlC', 'payne@payne.com', '2');
