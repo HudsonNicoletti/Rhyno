@@ -85,6 +85,7 @@ class ProjectFilesController extends ControllerBase
     ->execute();
     # use uid because clients can upload to
 
+    $this->view->me      = $this->rhyno_user->_;
     $this->view->files   = $files;
     $this->view->project = $this->project;
   }
