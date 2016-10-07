@@ -105,14 +105,14 @@ class ProjectInvoicesController extends ControllerBase
     switch($this->rhyno_user->permission)
     {
       case $this->permissions->admin:
-        $this->view->pick("projects/admin/invoices");
+        $this->view->pick("projects/admin/invoice-overview");
       break;
       case $this->permissions->team:
-        $this->view->pick("projects/team/invoices");
+        $this->view->pick("projects/team/invoice-overview");
         $this->view->crud = $this->configuration->team_crud;
       break;
       case $this->permissions->client:
-        $this->view->pick("projects/client/invoices");
+        $this->view->pick("projects/client/invoice-overview");
         $this->view->crud = $this->configuration->client_crud;
         $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
       break;
