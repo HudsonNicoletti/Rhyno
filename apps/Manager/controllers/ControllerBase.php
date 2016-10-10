@@ -4,11 +4,11 @@ namespace Manager\Controllers;
 
 use Mustache_Engine as Mustache;
 
-use Manager\Models\Logs            as Logs,
-    Manager\Models\Team            as Team,
+use Manager\Models\Team            as Team,
     Manager\Models\Users           as Users,
     Manager\Models\Clients         as Clients,
     Manager\Models\Currencies      as Currencies,
+    Manager\Models\Notifications   as Notifications,
     Manager\Models\Projects        as Projects,
     Manager\Models\ProjectInvoices as ProjectInvoices,
     Manager\Models\InvoicePayments as InvoicePayments,
@@ -122,6 +122,7 @@ class ControllerBase extends Controller
 
       $this->view->user = $user;
       $this->view->info = $info;
+      $this->view->notifications = $this->Notifications(4);
       $this->view->date_format = $this->configuration->app->date_format;
       $this->view->navigation  = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/navigation.tpl"),[ 'nav' => $nav ]);
     }
@@ -131,8 +132,42 @@ class ControllerBase extends Controller
         return $this->response->redirect("/login");
       endif;
     }
-
     $this->view->pagetitle = $this->configuration->app->title;
+  }
+
+  protected function Notifications($limit,$offset=0)
+  {
+    $notifications = Notifications::query()
+    ->columns([
+      "COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as modifier",
+      "COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as modifierimage",
+      "Manager\Models\Notifications.text",
+      "Manager\Models\Notifications.date",
+      "Manager\Models\Notifications.href",
+    ])
+    ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\Notifications.modifier")
+    ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\Notifications.modifier")
+    ->where("Manager\Models\Notifications.receiver = :user:")
+    ->bind([
+      "user" => 1
+    ])
+    ->limit($limit,$offset)
+    ->execute();
+
+    return $notifications;
+  }
+
+  protected function NewNotification($receiver,$text,$href = null)
+  {
+    $n = new Notifications;
+      $n->modifier = $this->rhyno_user->_;
+      $n->receiver = $receiver;
+      $n->text     = $text;
+      $n->href     = $href;
+      $n->date     = (new \DateTime("now"))->format("Y-m-d H:i:s");
+    $n->save();
+
+    return ($n->_ ? true : false);
   }
 
   protected function URLGenerator($str)

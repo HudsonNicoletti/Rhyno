@@ -55,33 +55,17 @@
             </ul>
             <!-- Dropdowns -->
             <ul id="dropdown-notifications" class="dropdown-content">
+              <?php foreach ($notifications as $n): ?>
               <li>
                 <div class="valign-wrapper pad-15">
-                  <img src="/assets/manager/images/avatar/14bd12eefd02.jpg" alt="My profile" class="circle responsive-img margin-right-10 x45">
+                  <img src="/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle responsive-img margin-right-10 x45">
                   <div class="text">
-                    <strong>Andrew Hughes</strong>,
-                    <br> Created a new Task , now you are collaborating !
+                    <strong><?php echo $n->modifier; ?></strong>,
+                    <br> <?php echo substr(strip_tags($n->text),0,60); ?> ...
                   </div>
                 </div>
               </li>
-              <li>
-                <div class="valign-wrapper pad-15">
-                  <img src="/assets/manager/images/avatar/092c9d5d8747.jpg" alt="My profile" class="circle responsive-img margin-right-10 x45">
-                  <div class="text">
-                    <strong>Jhon Doe</strong>,
-                    <br> Responded on the task "Fusce morbi uam liberout que" ...
-                  </div>
-                </div>
-              </li>
-              <li>
-                <div class="valign-wrapper pad-15">
-                  <img src="/assets/manager/images/avatar/092c9d5d8747.jpg" alt="My profile" class="circle responsive-img margin-right-10 x45">
-                  <div class="text">
-                    <strong>Jhon Doe</strong>,
-                    <br>You're the Task Manager for: "Fusce morbi uam liberout que" ...
-                  </div>
-                </div>
-              </li>
+              <?php endforeach; ?>
               <li class="divider"></li>
               <li><a href="/notifications" class="centered-text">View All</a></li>
             </ul>

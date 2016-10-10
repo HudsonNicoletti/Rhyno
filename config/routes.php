@@ -41,6 +41,13 @@ $router->add("/account/update", [
 ])->via(["POST"]);
 # END   - AccountController
 
+# START - NotificationController
+$router->add("/notifications", [
+  'controller' => 'notifications',
+  'action'     => 'index',
+]);
+# END   - NotificationController
+
 # START - TasksController
 $router->add("/task/create", [
   'controller' => 'tasks',
