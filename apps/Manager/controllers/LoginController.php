@@ -262,7 +262,7 @@ class LoginController extends ControllerBase
         $this->flags['toast']  = "error";
         $this->flags['title']  = "Sorry, you don't have access to the dashbord.";
 
-      elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->dev ))):
+      elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->admin ))):
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
         $this->flags['title']  = "You don't have permission to access this area!";
