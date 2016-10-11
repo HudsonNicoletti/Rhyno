@@ -132,6 +132,7 @@ class ControllerBase extends Controller
         return $this->response->redirect("/login");
       endif;
     }
+    $this->view->logo = $this->configuration->app->logo;
     $this->view->pagetitle = $this->configuration->app->title;
   }
 
@@ -276,6 +277,7 @@ class ControllerBase extends Controller
       'mail_mail'     => $line['mail_mail'] ?: $this->configuration->mail->email,
       'mail_name'     => $line['mail_name'] ?: $this->configuration->mail->name,
 
+      'app_logo'      => $line['app_logo']      ?: $this->configuration->app->logo,
       'app_title'     => $line['app_title']     ?: $this->configuration->app->title,
       'app_token'     => $line['app_token']     ?: $this->configuration->app->token,
       'app_currency'  => $line['app_currency']  ?: $this->configuration->app->currency,

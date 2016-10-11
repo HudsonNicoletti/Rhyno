@@ -17,6 +17,7 @@ email     = {{{mail_mail}}}
 name      = {{{mail_name}}}
 
 [application]
+logo             = {{{app_logo}}}
 title            = {{{app_title}}}
 token            = {{{app_token}}}
 currency         = {{{app_currency}}}
@@ -36,12 +37,10 @@ paypal  = {{{cred_paypal1}}}:?:{{{cred_paypal2}}}
 stripe  = {{{cred_stripe}}}
 
 [permissions]
-active  = true
 user    = 0
 client  = 1
 team    = 2
 admin   = 3
-dev     = 4
 
 [team_crud]
 members_page    = {{members_page}}
