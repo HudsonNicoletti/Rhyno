@@ -55,7 +55,17 @@
             </ul>
             <!-- Dropdowns -->
             <ul id="dropdown-notifications" class="dropdown-content">
-              <?php foreach ($notifications as $n): ?>
+              <?php if(count($notifications) <= 0): ?>
+              <li>
+                <div class="valign-wrapper pad-15">
+                  <div class="text">
+                    <strong>Nothing Yet</strong>.
+                    <br> You don't have any notifications
+                  </div>
+                </div>
+              </li>
+              <?php endif; ?>
+              <?php foreach($notifications as $n): ?>
               <li>
                 <div class="valign-wrapper pad-15">
                   <img src="/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle responsive-img margin-right-10 x45">
