@@ -343,6 +343,33 @@ class ControllerBase extends Controller
       'clientprojectrequests_create'  => $line['clientprojectrequests_create'] ?: ($this->configuration->client_crud->projectrequests_create ? 'true' : 'false'),
       'clientprojectrequests_delete'  => $line['clientprojectrequests_delete'] ?: ($this->configuration->client_crud->projectrequests_delete ? 'true' : 'false'),
 
+      'member_info_email'         =>  $line['member_info_email']        ?: ($this->configuration->team_notification->member_info_email ? 'true' : 'false'),
+      'member_info_inner'         =>  $line['member_info_inner']        ?: ($this->configuration->team_notification->member_info_inner ? 'true' : 'false'),
+      'member_permission_email'   =>  $line['member_permission_email']  ?: ($this->configuration->team_notification->member_permission_email ? 'true' : 'false'),
+      'member_permission_inner'   =>  $line['member_permission_inner']  ?: ($this->configuration->team_notification->member_permission_inner ? 'true' : 'false'),
+      'project_assigned_email'    =>  $line['project_assigned_email']   ?: ($this->configuration->team_notification->project_assigned_email ? 'true' : 'false'),
+      'project_assigned_inner'    =>  $line['project_assigned_inner']   ?: ($this->configuration->team_notification->project_assigned_inner ? 'true' : 'false'),
+      'project_activities_email'  =>  $line['project_activities_email'] ?: ($this->configuration->team_notification->project_activities_email ? 'true' : 'false'),
+      'project_activities_inner'  =>  $line['project_activities_inner'] ?: ($this->configuration->team_notification->project_activities_inner ? 'true' : 'false'),
+      'task_assigned_email'       =>  $line['task_assigned_email']      ?: ($this->configuration->team_notification->task_assigned_email ? 'true' : 'false'),
+      'task_assigned_inner'       =>  $line['task_assigned_inner']      ?: ($this->configuration->team_notification->task_assigned_inner ? 'true' : 'false'),
+      'task_response_email'       =>  $line['task_response_email']      ?: ($this->configuration->team_notification->task_response_email ? 'true' : 'false'),
+      'task_response_inner'       =>  $line['task_response_inner']      ?: ($this->configuration->team_notification->task_response_inner ? 'true' : 'false'),
+      'task_memberstatus_email'   =>  $line['task_memberstatus_email']  ?: ($this->configuration->team_notification->task_memberstatus_email ? 'true' : 'false'),
+      'task_memberstatus_inner'   =>  $line['task_memberstatus_inner']  ?: ($this->configuration->team_notification->task_memberstatus_inner ? 'true' : 'false'),
+      'task_status_email'         =>  $line['task_status_email']        ?: ($this->configuration->team_notification->task_status_email ? 'true' : 'false'),
+      'task_status_inner'         =>  $line['task_status_inner']        ?: ($this->configuration->team_notification->task_status_inner ? 'true' : 'false'),
+      'task_info_email'           =>  $line['task_info_email']          ?: ($this->configuration->team_notification->task_info_email ? 'true' : 'false'),
+      'task_info_inner'           =>  $line['task_info_inner']          ?: ($this->configuration->team_notification->task_info_inner ? 'true' : 'false'),
+      'task_deadline_email'       =>  $line['task_deadline_email']      ?: ($this->configuration->team_notification->task_deadline_email ? 'true' : 'false'),
+      'task_deadline_inner'       =>  $line['task_deadline_inner']      ?: ($this->configuration->team_notification->task_deadline_inner ? 'true' : 'false'),
+      'ticket_created_email'      =>  $line['ticket_created_email']     ?: ($this->configuration->team_notification->ticket_created_email ? 'true' : 'false'),
+      'ticket_created_inner'      =>  $line['ticket_created_inner']     ?: ($this->configuration->team_notification->ticket_created_inner ? 'true' : 'false'),
+      'ticket_response_email'     =>  $line['ticket_response_email']    ?: ($this->configuration->team_notification->ticket_response_email ? 'true' : 'false'),
+      'ticket_response_inner'     =>  $line['ticket_response_inner']    ?: ($this->configuration->team_notification->ticket_response_inner ? 'true' : 'false'),
+      'ticket_status_email'       =>  $line['ticket_status_email']      ?: ($this->configuration->team_notification->ticket_status_email ? 'true' : 'false'),
+      'ticket_status_inner'       =>  $line['ticket_status_inner']      ?: ($this->configuration->team_notification->ticket_status_inner ? 'true' : 'false'),
+
       'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
     ]);
 

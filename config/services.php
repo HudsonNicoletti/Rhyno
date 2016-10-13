@@ -70,9 +70,9 @@ $di['configuration'] = function () use ($cf) {
       "app"           => $cf->application,
       "payments"      => $cf->payments,
       "credentials"   => $cf->credentials,
-      "notifications" => $cf->notifications,
       "team_crud"     => $cf->team_crud,
       "client_crud"   => $cf->client_crud,
+      "team_notification"   => $cf->team_notification,
       "debug"         => $cf->debug
     ];
 };

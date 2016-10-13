@@ -103,6 +103,37 @@ projectrequests_page    = {{clientprojectrequests_page}}
 projectrequests_create  = {{clientprojectrequests_create}}
 projectrequests_delete  = {{clientprojectrequests_delete}}
 
+[team_notification]
+member_info_email          = {{member_info_email}}
+member_info_inner          = {{member_info_inner}}
+member_permission_email    = {{member_permission_email}}
+member_permission_inner    = {{member_permission_inner}}
+
+project_assigned_email     = {{project_assigned_email}}
+project_assigned_inner     = {{project_assigned_inner}}
+project_activities_email   = {{project_activities_email}}
+project_activities_inner   = {{project_activities_inner}}
+
+task_assigned_email       = {{task_assigned_email}}
+task_assigned_inner       = {{task_assigned_inner}}
+task_response_email       = {{task_response_email}}
+task_response_inner       = {{task_response_inner}}
+task_memberstatus_email   = {{task_memberstatus_email}}
+task_memberstatus_inner   = {{task_memberstatus_inner}}
+task_status_email         = {{task_status_email}}
+task_status_inner         = {{task_status_inner}}
+task_info_email           = {{task_info_email}}
+task_info_inner           = {{task_info_inner}}
+task_deadline_email       = {{task_deadline_email}}
+task_deadline_inner       = {{task_deadline_inner}}
+
+ticket_created_email      = {{ticket_created_email}}
+ticket_created_inner      = {{ticket_created_inner}}
+ticket_response_email     = {{ticket_response_email}}
+ticket_response_inner     = {{ticket_response_inner}}
+ticket_status_email       = {{ticket_status_email}}
+ticket_status_inner       = {{ticket_status_inner}}
+
 [logs]
 create  = 1
 update  = 2
