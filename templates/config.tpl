@@ -134,6 +134,28 @@ ticket_response_inner     = {{ticket_response_inner}}
 ticket_status_email       = {{ticket_status_email}}
 ticket_status_inner       = {{ticket_status_inner}}
 
+[client_notification]
+client_info_email               = {{client_info_email}}
+client_info_inner               = {{client_info_inner}}
+project_create_email            = {{clientproject_create_email}}
+project_create_inner            = {{clientproject_create_inner}}
+project_activities_email        = {{clientproject_activities_email}}
+project_activities_inner        = {{clientproject_activities_inner}}
+project_complete_email          = {{clientproject_complete_email}}
+project_complete_inner          = {{clientproject_complete_inner}}
+projectestimate_status_email    = {{projectestimate_status_email}}
+projectestimate_status_inner    = {{projectestimate_status_inner}}
+projectestimate_deadline_email  = {{projectestimate_deadline_email}}
+projectestimate_deadline_inner  = {{projectestimate_deadline_inner}}
+projectinvoice_status_email     = {{projectinvoice_status_email}}
+projectinvoice_status_inner     = {{projectinvoice_status_inner}}
+projectinvoice_deadline_email   = {{projectinvoice_deadline_email}}
+projectinvoice_deadline_inner   = {{projectinvoice_deadline_inner}}
+ticket_response_email           = {{clientticket_response_email}}
+ticket_response_inner           = {{clientticket_response_inner}}
+ticket_status_email             = {{clientticket_status_email}}
+ticket_status_inner             = {{clientticket_status_inner}}
+
 [logs]
 create  = 1
 update  = 2

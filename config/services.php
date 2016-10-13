@@ -73,6 +73,7 @@ $di['configuration'] = function () use ($cf) {
       "team_crud"     => $cf->team_crud,
       "client_crud"   => $cf->client_crud,
       "team_notification"   => $cf->team_notification,
+      "client_notification" => $cf->client_notification,
       "debug"         => $cf->debug
     ];
 };

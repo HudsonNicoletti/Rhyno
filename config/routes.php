@@ -815,8 +815,14 @@ $router->add("/settings/notifications", [
   'controller' => 'settingsnotifications',
   'action'     => 'index',
 ]);
-$router->add("/settings/notifications/save", [
+$router->add("/settings/notifications/save/members", [
   'controller' => 'settingsnotifications',
   'action'     => 'save',
+  'method'     => 'members'
+])->via(["POST"]);
+$router->add("/settings/notifications/save/clients", [
+  'controller' => 'settingsnotifications',
+  'action'     => 'save',
+  'method'     => 'clients'
 ])->via(["POST"]);
 # END   - SettingsNotificationsController

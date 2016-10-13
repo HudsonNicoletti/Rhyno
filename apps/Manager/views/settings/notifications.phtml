@@ -25,155 +25,166 @@
           <div class="panel-header">
             <div class="title">Team Members</div>
           </div>
-          <div class="panel-body">
+            <form action="/settings/notifications/save/members" method="post" accept-charset="utf8" role="AjaxForm">
+              <?php echo $form->render("security"); ?>
+              <div class="panel-body">
 
-            <ul class="collection with-header borderless">
-            	<li class="collection-header"><h5>Member:</h5></li>
-            	<li class="collection-item space-between">
-                <div>Personal Info Changes:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_member_info" name="TE_member_info" />
-              		<label for="TE_member_info"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Member:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Personal Info Changes:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("member_info_email"); ?>
+                		<label for="member_info_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_member_info" name="TI_member_info" />
-              		<label for="TI_member_info"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Permission Level Changes:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_member_permission" name="TE_member_permission" />
-              		<label for="TE_member_permission"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("member_info_inner"); ?>
+                		<label for="member_info_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Permission Level Changes:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("member_permission_email"); ?>
+                		<label for="member_permission_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_member_permission" name="TI_member_permission" />
-              		<label for="TI_member_permission"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            </ul>
+                    <?php echo $form->render("member_permission_inner"); ?>
+                		<label for="member_permission_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
 
-            <ul class="collection with-header borderless">
-            	<li class="collection-header"><h5>Projects:</h5></li>
-            	<li class="collection-item space-between">
-                <div>Member Assgined To Project:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_project_assigned" name="TE_project_assigned" />
-              		<label for="TE_project_assigned"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Projects:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Member Assgined To Project:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("project_assigned_email"); ?>
+                		<label for="project_assigned_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_project_assigned" name="TI_project_assigned" />
-              		<label for="TI_project_assigned"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Project Activities:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_project_activities" name="TE_project_activities" />
-              		<label for="TE_project_activities"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("project_assigned_inner"); ?>
+                		<label for="project_assigned_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Project Activities:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("project_activities_email"); ?>
+                		<label for="project_activities_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_project_activities" name="TI_project_activities" />
-              		<label for="TI_project_activities"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            </ul>
+                    <?php echo $form->render("project_activities_inner"); ?>
+                		<label for="project_activities_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
 
-            <ul class="collection with-header borderless">
-            	<li class="collection-header"><h5>Tasks:</h5></li>
-            	<li class="collection-item space-between">
-                <div>Memebrs Assigned:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_assigned" name="TE_task_assigned" />
-              		<label for="TE_task_assigned"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Tasks:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Member's  Assigned:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_assigned_email"); ?>
+                		<label for="task_assigned_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_assigned" name="TI_task_assigned" />
-              		<label for="TI_task_assigned"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Member's Response:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_response" name="TE_task_response" />
-              		<label for="TE_task_response"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("task_assigned_inner"); ?>
+                		<label for="task_assigned_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Member's Response:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_response_email"); ?>
+                		<label for="task_response_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_response" name="TI_task_response" />
-              		<label for="TI_task_response"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Member's Status Updates:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_mstatus" name="TE_task_mstatus" />
-              		<label for="TE_task_mstatus"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("task_response_inner"); ?>
+                		<label for="task_response_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Member's Status Updates:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_memberstatus_email"); ?>
+                		<label for="task_memberstatus_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_mstatus" name="TI_task_mstatus" />
-              		<label for="TI_task_mstatus"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Task's Status Updates:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_status" name="TE_task_status" />
-              		<label for="TE_task_status"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("task_memberstatus_inner"); ?>
+                		<label for="task_memberstatus_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Task's Status Updates:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_status_email"); ?>
+                		<label for="task_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_status" name="TI_task_status" />
-              		<label for="TI_task_status"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Task's Info Updates:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_info" name="TE_task_info" />
-              		<label for="TE_task_info"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("task_status_inner"); ?>
+                		<label for="task_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Task's Info Updates:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_info_email"); ?>
+                		<label for="task_info_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_info" name="TI_task_info" />
-              		<label for="TI_task_info"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Task's Deadline Warning:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_task_warning" name="TE_task_warning" />
-              		<label for="TE_task_warning"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("task_info_inner"); ?>
+                		<label for="task_info_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Task's Deadline Warning:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("task_deadline_email"); ?>
+                		<label for="task_deadline_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_task_warning" name="TI_task_warning" />
-              		<label for="TI_task_warning"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            </ul>
+                    <?php echo $form->render("task_deadline_inner"); ?>
+                		<label for="task_deadline_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
 
-            <ul class="collection with-header borderless">
-            	<li class="collection-header"><h5>Tickets:</h5></li>
-            	<li class="collection-item space-between">
-                <div>Created:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_ticket_created" name="TE_ticket_created" />
-              		<label for="TE_ticket_created"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Tickets:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Created:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("ticket_created_email"); ?>
+                		<label for="ticket_created_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_ticket_created" name="TI_ticket_created" />
-              		<label for="TI_ticket_created"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Client's Responses:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_ticket_response" name="TE_ticket_response" />
-              		<label for="TE_ticket_response"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("ticket_created_inner"); ?>
+                		<label for="ticket_created_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Client's Responses:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("ticket_response_email"); ?>
+                		<label for="ticket_response_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_ticket_response" name="TI_ticket_response" />
-              		<label for="TI_ticket_response"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            	<li class="collection-item space-between">
-                <div>Ticket's Status Update:</div>
-                <div class="flex-centered">
-                  <input type="checkbox" id="TE_ticket_status" name="TE_ticket_status" />
-              		<label for="TE_ticket_status"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+                    <?php echo $form->render("ticket_response_inner"); ?>
+                		<label for="ticket_response_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Ticket's Status Update:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("ticket_status_email"); ?>
+                		<label for="ticket_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                  <input type="checkbox" id="TI_ticket_status" name="TI_ticket_status" />
-              		<label for="TI_ticket_status"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                </div>
-              </li>
-            </ul>
+                    <?php echo $form->render("ticket_status_inner"); ?>
+                		<label for="ticket_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
 
           </div>
+
+          <div class="panel-footer flex-end">
+            <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+              <i class="material-icons">done_all</i>
+              Save
+            </button>
+          </div>
+
+          </form>
         </div>
       </div>
 
@@ -182,10 +193,132 @@
           <div class="panel-header">
             <div class="title">Clients</div>
           </div>
-          <div class="panel-body">
+          <form action="/settings/notifications/save/client" method="post" accept-charset="utf8" role="AjaxForm">
+            <?php echo $form->render("security"); ?>
+            <div class="panel-body">
+              <ul class="collection with-header borderless">
+                <li class="collection-header"><h5>Client:</h5></li>
+                <li class="collection-item space-between">
+                  <div>Personal Info Changes:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("client_info_email"); ?>
+                    <label for="client_info_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
+                    <?php echo $form->render("client_info_inner"); ?>
+                    <label for="client_info_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
+              <ul class="collection with-header borderless">
+                <li class="collection-header"><h5>Projects:</h5></li>
+                <li class="collection-item space-between">
+                  <div>Project Create:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("clientproject_create_email"); ?>
+                    <label for="clientproject_create_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-          </div>
+                    <?php echo $form->render("clientproject_create_inner"); ?>
+                    <label for="clientproject_create_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Project Activities:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("clientproject_activities_email"); ?>
+                    <label for="clientproject_activities_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("clientproject_activities_inner"); ?>
+                    <label for="clientproject_activities_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Project Completed:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("clientproject_complete_email"); ?>
+                    <label for="clientproject_complete_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("clientproject_complete_inner"); ?>
+                    <label for="clientproject_complete_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
+              <ul class="collection with-header borderless">
+                <li class="collection-header"><h5>Estimates:</h5></li>
+                <li class="collection-item space-between">
+                  <div>Estimate Status:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("projectestimate_status_email"); ?>
+                    <label for="projectestimate_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("projectestimate_status_inner"); ?>
+                    <label for="projectestimate_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Estimate Deadline Warning:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("projectestimate_deadline_email"); ?>
+                    <label for="projectestimate_deadline_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("projectestimate_deadline_inner"); ?>
+                    <label for="projectestimate_deadline_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
+              <ul class="collection with-header borderless">
+                <li class="collection-header"><h5>Invoices:</h5></li>
+                <li class="collection-item space-between">
+                  <div>Invoice Status:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("projectinvoice_status_email"); ?>
+                    <label for="projectinvoice_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("projectinvoice_status_inner"); ?>
+                    <label for="projectinvoice_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+                <li class="collection-item space-between">
+                  <div>Invoice Deadline Warning:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("projectinvoice_deadline_email"); ?>
+                    <label for="projectinvoice_deadline_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("projectinvoice_deadline_inner"); ?>
+                    <label for="projectinvoice_deadline_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
+              <ul class="collection with-header borderless">
+              	<li class="collection-header"><h5>Tickets:</h5></li>
+              	<li class="collection-item space-between">
+                  <div>Responses:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("clientticket_response_email"); ?>
+                		<label for="clientticket_response_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("clientticket_response_inner"); ?>
+                		<label for="clientticket_response_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              	<li class="collection-item space-between">
+                  <div>Ticket's Status Update:</div>
+                  <div class="flex-centered">
+                    <?php echo $form->render("clientticket_status_email"); ?>
+                		<label for="clientticket_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
+
+                    <?php echo $form->render("clientticket_status_inner"); ?>
+                		<label for="clientticket_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="panel-footer flex-end">
+              <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+                <i class="material-icons">done_all</i>
+                Save
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 

@@ -370,6 +370,27 @@ class ControllerBase extends Controller
       'ticket_status_email'       =>  $line['ticket_status_email']      ?: ($this->configuration->team_notification->ticket_status_email ? 'true' : 'false'),
       'ticket_status_inner'       =>  $line['ticket_status_inner']      ?: ($this->configuration->team_notification->ticket_status_inner ? 'true' : 'false'),
 
+      'client_info_email'               => $line['client_info_email']               ?: ($this->configuration->client_notification->client_info_email ? 'true' : 'false'),
+      'client_info_inner'               => $line['client_info_inner']               ?: ($this->configuration->client_notification->client_info_inner ? 'true' : 'false'),
+      'clientproject_create_email'      => $line['clientproject_create_email']      ?: ($this->configuration->client_notification->project_create_email ? 'true' : 'false'),
+      'clientproject_create_inner'      => $line['clientproject_create_inner']      ?: ($this->configuration->client_notification->project_create_inner ? 'true' : 'false'),
+      'clientproject_activities_email'  => $line['clientproject_activities_email']  ?: ($this->configuration->client_notification->project_activities_email ? 'true' : 'false'),
+      'clientproject_activities_inner'  => $line['clientproject_activities_inner']  ?: ($this->configuration->client_notification->project_activities_inner ? 'true' : 'false'),
+      'clientproject_complete_email'    => $line['clientproject_activities_email']  ?: ($this->configuration->client_notification->project_complete_email ? 'true' : 'false'),
+      'clientproject_complete_inner'    => $line['clientproject_activities_inner']  ?: ($this->configuration->client_notification->project_complete_inner ? 'true' : 'false'),
+      'projectestimate_status_email'    => $line['projectestimate_status_email']    ?: ($this->configuration->client_notification->projectestimate_status_email ? 'true' : 'false'),
+      'projectestimate_status_inner'    => $line['projectestimate_status_inner']    ?: ($this->configuration->client_notification->projectestimate_status_inner ? 'true' : 'false'),
+      'projectestimate_deadline_email'  => $line['projectestimate_deadline_email']  ?: ($this->configuration->client_notification->projectestimate_deadline_email ? 'true' : 'false'),
+      'projectestimate_deadline_inner'  => $line['projectestimate_deadline_inner']  ?: ($this->configuration->client_notification->projectestimate_deadline_inner ? 'true' : 'false'),
+      'projectinvoice_status_email'     => $line['projectinvoice_status_email']     ?: ($this->configuration->client_notification->projectinvoice_status_email ? 'true' : 'false'),
+      'projectinvoice_status_inner'     => $line['projectinvoice_status_inner']     ?: ($this->configuration->client_notification->projectinvoice_status_inner ? 'true' : 'false'),
+      'projectinvoice_deadline_email'   => $line['projectinvoice_deadline_email']   ?: ($this->configuration->client_notification->projectinvoice_deadline_email ? 'true' : 'false'),
+      'projectinvoice_deadline_inner'   => $line['projectinvoice_deadline_inner']   ?: ($this->configuration->client_notification->projectinvoice_deadline_inner ? 'true' : 'false'),
+      'clientticket_response_email'     => $line['clientticket_response_email']     ?: ($this->configuration->client_notification->ticket_response_email ? 'true' : 'false'),
+      'clientticket_response_inner'     => $line['clientticket_response_inner']     ?: ($this->configuration->client_notification->ticket_response_inner ? 'true' : 'false'),
+      'clientticket_status_email'       => $line['clientticket_status_email']       ?: ($this->configuration->client_notification->ticket_status_email ? 'true' : 'false'),
+      'clientticket_status_inner'       => $line['clientticket_status_inner']       ?: ($this->configuration->client_notification->ticket_status_inner ? 'true' : 'false'),
+
       'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
     ]);
 
