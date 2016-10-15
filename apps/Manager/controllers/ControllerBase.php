@@ -171,6 +171,40 @@ class ControllerBase extends Controller
     return ($n->_ ? true : false);
   }
 
+  protected function NewEmailNotification(Array $data)
+  {
+    $response = false;
+    $r = $data["receiver"];
+    $t = $data["title"];
+    $x = $data["text"];
+    $h = $data["href"];
+    $u = Users::findFirst($r);
+
+    if($u)
+    {
+      $this->mail->functions->From       = $this->configuration->mail->email;
+      $this->mail->functions->FromName   = $this->configuration->mail->name;
+
+      $this->mail->functions->addAddress($u->email);
+      $this->mail->functions->Subject = $t;
+
+      $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
+        'NOTIFICATION' => true,
+        'SENDER'  => $this->configuration->app->title,
+        'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
+        'TITLE'   => $t,
+        'TEXT'    => $x,
+        'LINK'    => $h,
+        'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
+      ]);
+
+      $response = ($this->mail->functions->send() ? true : false);
+      $this->mail->functions->ClearAddresses();
+    }
+
+    return $response;
+  }
+
   protected function URLGenerator($str)
   {
     setlocale(LC_ALL, 'en_US.UTF8');

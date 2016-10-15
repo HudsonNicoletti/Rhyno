@@ -160,6 +160,34 @@
 </div>
 {{/PASSWORD_RESET}}
 
+{{#NOTIFICATION}}
+<div class="wrapper">
+
+  <div class="card">
+    <img src="{{{LOGO}}}" class="logo"></img>
+    <div class="title-container">
+      <h3>{{TITLE}}</h3>
+      <span>Sent by {{SENDER}}</span>
+      <span>{{DATE}}</span>
+    </div>
+    <div class="description">
+      <p>{{TEXT}}</p>
+    </div>
+    {{#LINK}}
+    <div class="details">
+      <ul>
+        <li>
+          <i class="material-icons">language</i>
+          <a>{{{LINK}}}</a>
+        </li>
+      </ul>
+    </div>
+    {{/LINK}}
+  </div>
+
+</div>
+{{/NOTIFICATION}}
+
 {{#TEST}}
 <div class="wrapper">
 
