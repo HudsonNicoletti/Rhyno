@@ -158,13 +158,13 @@ class ControllerBase extends Controller
     return $notifications;
   }
 
-  protected function NewNotification($receiver,$text,$href = null)
+  protected function NewNotification(Array $data)
   {
     $n = new Notifications;
       $n->modifier = $this->rhyno_user->_;
-      $n->receiver = $receiver;
-      $n->text     = $text;
-      $n->href     = $href;
+      $n->receiver = $data["receiver"];
+      $n->text     = $data["text"];
+      $n->href     = $data["href"];
       $n->date     = (new \DateTime("now"))->format("Y-m-d H:i:s");
     $n->save();
 
