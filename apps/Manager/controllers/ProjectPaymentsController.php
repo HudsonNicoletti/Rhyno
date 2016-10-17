@@ -31,6 +31,7 @@ use Phalcon\Forms\Form,
 class ProjectPaymentsController extends ControllerBase
 {
   private $uniqueP;
+  private $uniqueI;
   private $uniqueY;
   private $rmethod;
   private $project;
@@ -40,6 +41,7 @@ class ProjectPaymentsController extends ControllerBase
   {
     # set all variables before layout
     $this->uniqueP = $this->dispatcher->getParam("project","string");
+    $this->uniqueI = $this->dispatcher->getParam("invoice","string");
     $this->uniqueY = $this->dispatcher->getParam("payment","string");
     $this->rmethod = $this->dispatcher->getParam("method","string");
 
@@ -213,54 +215,90 @@ class ProjectPaymentsController extends ControllerBase
 
   public function PayPalAction()
   {
+    $this->response->setContentType("application/json");
 
-    $payer       = new Payer();
-    $details     = new Details();
-    $amount      = new Amount();
-    $payment     = new Payment();
-    $redirect    = new RedirectUrls();
-    $transaction = new Transaction();
+    if(!$this->request->isPost() || !$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
 
-    $value = ( 10000 / 100) ;
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
 
-    $payer->setPaymentMethod("paypal");
+    if($this->flags['status']):
 
-    $details->setShipping('0.00')->setTax('0.00')->setSubtotal($value);
-    # use client currency here to charge
-    $amount->setCurrency('BRL')->setTotal($value)->setDetails($details);
+      $payer       = new Payer();
+      $details     = new Details();
+      $amount      = new Amount();
+      $payment     = new Payment();
+      $redirect    = new RedirectUrls();
+      $transaction = new Transaction();
 
-    $transaction->setAmount($amount)->setDescription("this is a test payment");
+      $currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      $invoice  = ProjectInvoices::query()
+      ->columns([
+        'Manager\Models\ProjectInvoices._',
+        "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+        "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+      ])
+      ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
+      ->bind([
+        "invoice" => $this->uniqueI
+      ])
+      ->execute();
 
-    $redirect->setReturnUrl('http://rhyno.prod/payments/verification/paypal')->setCancelUrl('http://rhyno.prod/payments/verification/paypal');
+      $orig_value = ( $invoice[0]->total - $invoice[0]->paid );
+      $conv_value = ($orig_value / 100);
 
-    $payment->setIntent("sale")->setPayer($payer)->setTransactions([$transaction])->setRedirectUrls($redirect);
+      $payer->setPaymentMethod("paypal");
+      $details->setShipping('0.00')->setTax('0.00')->setSubtotal($conv_value);
+      $amount->setCurrency($currency->code)->setTotal($conv_value)->setDetails($details);
+      $transaction->setAmount($amount)->setDescription("this is a test payment");
+      $redirect->setReturnUrl('http://'.$this->request->getHttpHost().'/payments/verification/paypal')->setCancelUrl('http://'.$this->request->getHttpHost().'/payments/verification/paypal');
+      $payment->setIntent("sale")->setPayer($payer)->setTransactions([$transaction])->setRedirectUrls($redirect);
 
-    try
-    {
-      $payment->create($this->paypal);
-      $code = sha1($payment->getId());
-      $hash = sha1($code);
-
-      $pp = New PayPalPayments;
-        $pp->user  = $this->rhyno_user->_;
-        $pp->hash  = $hash;
-        $pp->ppid  = $payment->getId();
-        $pp->value = $value;
-        $pp->date  = (new \DateTime("now"))->format("Y-m-d H:i:s");
-      $pp->save();
-
-    }
-    catch(PPConnectionExeption $error){
-        die();
-    }
-
-    foreach($payment->getLinks() as $link )
-    {
-      if($link->getRel() == 'approval_url')
+      try
       {
-        $this->response->redirect($link->getHref());
+        $payment->create($this->paypal);
+
+        $pp = New PayPalPayments;
+          $pp->user  = $this->rhyno_user->_;
+          $pp->invoice = $invoice[0]->_;
+          $pp->ppid  = $payment->getId();
+          $pp->value = $orig_value;
+          $pp->date  = (new \DateTime("now"))->format("Y-m-d H:i:s");
+        $pp->save();
+
+        foreach($payment->getLinks() as $link )
+        {
+          if($link->getRel() == 'approval_url')
+          {
+            $this->flags['toast']      = "success";
+            $this->flags['title']      = "Redirecting to PayPal.";
+            $this->flags['redirect']   = $link->getHref();
+          }
+        }
       }
-    }
+      catch(Exception $error)
+      {
+        $this->flags['toast']      = "error";
+        $this->flags['title']      = $error;
+      }
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function PayPalVerificationAction()

@@ -29,10 +29,13 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <button type="button" class="btn green lighten-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/invoices/pay/<?php echo $invoice->unique; ?>">
-            <i class="material-icons">payment</i>
-              Pay Invoice
-          </button>
+          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/paypal" method="post" accept-charset="utf8" role="AjaxForm">
+            <?php echo $form->render("security"); ?>
+            <button type="submit" class="btn green lighten-1 waves-effect waves-light">
+              <i class="material-icons">payment</i>
+                Pay Invoice
+            </button>
+          </form>
         </div>
       </div>
     </div>
