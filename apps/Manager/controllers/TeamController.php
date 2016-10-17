@@ -228,13 +228,13 @@ class TeamController extends ControllerBase
         $m->save();
 
         ($this->configuration->team_notification->member_info_inner) ? $this->NewNotification([
-          "receiver" => $m,
+          "receiver" => $m->uid,
           "text"     => "Your account information was updated!",
           "href"     => "/account"
         ]) : null ;
 
         ($this->configuration->team_notification->member_info_email) ? $this->NewEmailNotification([
-          "receiver" => $m,
+          "receiver" => $m->uid,
           "title"    => "Your account information was updated!",
           "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
           "href"     => "http://".$this->request->getHttpHost()."/account",
