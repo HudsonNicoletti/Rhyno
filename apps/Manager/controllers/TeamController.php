@@ -227,6 +227,19 @@ class TeamController extends ControllerBase
         $m->image         = $filename;
         $m->save();
 
+        ($this->configuration->team_notification->member_info_inner) ? $this->NewNotification([
+          "receiver" => $m,
+          "text"     => "Your account information was updated!",
+          "href"     => "/account"
+        ]) : null ;
+
+        ($this->configuration->team_notification->member_info_email) ? $this->NewEmailNotification([
+          "receiver" => $m,
+          "title"    => "Your account information was updated!",
+          "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
+          "href"     => "http://".$this->request->getHttpHost()."/account",
+        ]) : null ;
+
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Member information successfully updated!";
       $this->flags['redirect']  = "/team";
@@ -402,8 +415,10 @@ class TeamController extends ControllerBase
         $modal_header = "Update member information!";
 
         $modal_card = [
-          "content"  => "Please note that the fields are optional for updating: <i>Password</i> , <i>User Image</i> , <i>Phone</i>"
+          ["content"  => "Please note that the fields are optional for updating: <i>Password</i> , <i>User Image</i> , <i>Phone</i>"]
         ];
+
+        ($this->configuration->team_notification->member_info_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null ;
 
         $element['name']        ->setAttribute("active",true)->setAttribute("value",$member[0]->name);
         $element['email']       ->setAttribute("active",true)->setAttribute("value",$member[0]->email);
