@@ -122,7 +122,10 @@ class ControllerBase extends Controller
 
       $this->view->user = $user;
       $this->view->info = $info;
-      $this->view->notifications = $this->Notifications(4);
+
+      $this->view->newNotifications = Notifications::find(["new = '1' AND receiver = '{$this->rhyno_user->_}'"]);
+      $this->view->notifications    = $this->Notifications(4);
+
       $this->view->date_format = $this->configuration->app->date_format;
       $this->view->navigation  = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/navigation.tpl"),[ 'nav' => $nav ]);
     }
@@ -145,13 +148,15 @@ class ControllerBase extends Controller
       "Manager\Models\Notifications.text",
       "Manager\Models\Notifications.date",
       "Manager\Models\Notifications.href",
+      "Manager\Models\Notifications.new",
     ])
     ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\Notifications.modifier")
     ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\Notifications.modifier")
     ->where("Manager\Models\Notifications.receiver = :user:")
     ->bind([
-      "user" => 1
+      "user" => $this->rhyno_user->_
     ])
+    ->order("Manager\Models\Notifications.date DESC")
     ->limit($limit,$offset)
     ->execute();
 
@@ -165,6 +170,7 @@ class ControllerBase extends Controller
       $n->receiver = $data["receiver"];
       $n->text     = $data["text"];
       $n->href     = $data["href"];
+      $n->new      = 1;
       $n->date     = (new \DateTime("now"))->format("Y-m-d H:i:s");
     $n->save();
 

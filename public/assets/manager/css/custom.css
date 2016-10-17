@@ -25,6 +25,11 @@ figure.user i.status.manager{
   right: 33px;
   top: -10px;
 }
+.new-notifications{
+  position: absolute;
+  top: -15px;
+  right: 15px;
+}
 .borderless{
   border: 0
 }

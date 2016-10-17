@@ -66,6 +66,8 @@ class AssignmentsController extends ControllerBase
     if($this->flags['status']):
 
       $members = $this->request->getPost("members");
+      $ni = $this->configuration->team_notification->project_assigned_inner;
+      $ne = $this->configuration->team_notification->project_assigned_email;
 
       $this->assignments->delete();
       foreach ($members as $m)
@@ -74,6 +76,19 @@ class AssignmentsController extends ControllerBase
           $assign->project = $this->project->_;
           $assign->member  = $m;
         $assign->save();
+
+        ($ni) ? $this->NewNotification([
+          "receiver" => $m,
+          "text"     => "You are now assigned to a project!",
+          "href"     => "/project/{$this->uniqueP}/overview"
+        ]) : null ;
+
+        ($ne) ? $this->NewEmailNotification([
+          "receiver" => $m,
+          "title"    => "You Were Assigned To a Project !",
+          "text"     => "You are receiving this e-mail because you were assigned to a project!",
+          "href"     => "http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/overview",
+        ]) : null ;
       }
 
       $this->flags['toast']      = "success";

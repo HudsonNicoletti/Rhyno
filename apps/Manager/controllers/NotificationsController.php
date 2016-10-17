@@ -17,6 +17,11 @@ class NotificationsController extends ControllerBase
 {
   public function IndexAction()
   {
+    foreach(Notifications::find(["new = '1' AND receiver = '{$this->rhyno_user->_}' "]) as $n)
+    {
+      $n->new = 0;
+      $n->save();
+    }
     $this->view->allnotifications = $this->Notifications(10);
   }
 }

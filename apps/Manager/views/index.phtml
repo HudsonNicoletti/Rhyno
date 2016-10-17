@@ -38,9 +38,10 @@
 
               <li class="notifications">
                 <a class="dropdown-button" href="#!" data-activates="dropdown-notifications" data-constrainwidth="false" data-beloworigin="true" data-alignment="right">
-                  <div class="valign-wrapper">
-                    <i class="material-icons dropdown-icon">notifications</i>
-                  </div>
+                  <i class="material-icons dropdown-icon">notifications</i>
+                  <?php if(count($newNotifications) > 0): ?>
+                    <span class="new-notifications"><?php echo count($newNotifications);?></span>
+                  <?php endif; ?>
                 </a>
               </li>
               <li class="profile ">
@@ -73,6 +74,8 @@
                     <strong><?php echo $n->modifier; ?></strong>,
                     <br> <?php echo substr(strip_tags($n->text),0,60); ?> ...
                   </div>
+
+                  <?php if($n->new == 1): ?><a href="#"><span class="new badge"></span></a><?php endif;?>
                 </div>
               </li>
               <?php endforeach; ?>
