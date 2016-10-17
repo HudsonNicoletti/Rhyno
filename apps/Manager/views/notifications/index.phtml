@@ -16,9 +16,9 @@
             		<img src="/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle">
             		<span class="title"><?php echo $n->modifier;?></span>
             		<p><?php echo $n->text;?></p>
+                <?php if($n->href):?><a href="<?php echo $n->href;?>">View Page</a><?php endif; ?>
             		<a href="#!" class="secondary-content">
                   <small><?php echo (new Datetime($n->date))->format($date_format);?></small>
-                  <i class="material-icons">access_time</i>
                 </a>
             	</li>
             <?php endforeach;?>

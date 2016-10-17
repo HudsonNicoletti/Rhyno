@@ -178,7 +178,7 @@
       <ul>
         <li>
           <i class="material-icons">language</i>
-          <a>{{{LINK}}}</a>
+          <a href="{{{LINK}}}">{{{LINK}}}</a>
         </li>
       </ul>
     </div>

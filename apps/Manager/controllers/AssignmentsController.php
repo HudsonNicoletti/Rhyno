@@ -27,12 +27,17 @@ class AssignmentsController extends ControllerBase
   private $project;
   private $assignments;
   private $rmethod;
+  private $enotification;
+  private $inotification;
 
   public function onConstruct()
   {
     # set all variables before layout
     $this->uniqueP = $this->dispatcher->getParam("project","string");
     $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->enotification = $this->configuration->team_notification->project_assigned_email;
+    $this->inotification = $this->configuration->team_notification->project_assigned_inner;
 
     $this->project  = Projects::findFirstByUnique($this->uniqueP);
     $this->assignments = Assignments::findByProject($this->project->_);
@@ -66,8 +71,6 @@ class AssignmentsController extends ControllerBase
     if($this->flags['status']):
 
       $members = $this->request->getPost("members");
-      $ni = $this->configuration->team_notification->project_assigned_inner;
-      $ne = $this->configuration->team_notification->project_assigned_email;
 
       $this->assignments->delete();
       foreach ($members as $m)
@@ -76,20 +79,20 @@ class AssignmentsController extends ControllerBase
           $assign->project = $this->project->_;
           $assign->member  = $m;
         $assign->save();
-
-        ($ni) ? $this->NewNotification([
-          "receiver" => $m,
-          "text"     => "You are now assigned to a project!",
-          "href"     => "/project/{$this->uniqueP}/overview"
-        ]) : null ;
-
-        ($ne) ? $this->NewEmailNotification([
-          "receiver" => $m,
-          "title"    => "You Were Assigned To a Project !",
-          "text"     => "You are receiving this e-mail because you were assigned to a project!",
-          "href"     => "http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/overview",
-        ]) : null ;
       }
+
+      ($this->enotification) ? $this->NewNotification([
+        "receiver" => $m,
+        "text"     => "You are now assigned to a project!",
+        "href"     => "/project/{$this->uniqueP}/overview"
+      ]) : null ;
+
+      ($this->inotification) ? $this->NewEmailNotification([
+        "receiver" => $m,
+        "title"    => "You Were Assigned To a Project !",
+        "text"     => "You are receiving this e-mail because you were assigned to a project!",
+        "href"     => "http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/overview",
+      ]) : null ;
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Members successfully assigned to the project!";
@@ -153,8 +156,10 @@ class AssignmentsController extends ControllerBase
         $modal_action = "/project/{$this->uniqueP}/assign";
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
-          "content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'
+          ["content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'],
         ];
+
+        ($this->configuration->team_notification->project_assigned_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null;
 
         foreach($this->assignments as $d)
         {
