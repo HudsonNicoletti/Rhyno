@@ -40,7 +40,7 @@ class DepartmentsController extends ControllerBase
   public function IndexAction()
   {
     $this->permissionHandler("admin");
-    
+
     $departments = Departments::query()
     ->columns([
       'Manager\Models\Departments._',
@@ -53,7 +53,7 @@ class DepartmentsController extends ControllerBase
     ->execute();
 
     $this->view->departments  = $departments;
-    $this->view->pick("team/departments");
+    $this->view->pick("team/admin/departments");
   }
 
   public function NewAction()
