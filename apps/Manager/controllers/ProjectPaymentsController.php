@@ -6,9 +6,19 @@ use Manager\Models\Projects          as Projects,
     Manager\Models\Currencies        as Currencies,
     Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices   as ProjectInvoices,
-    Manager\Models\InvoicePayments   as InvoicePayments;
+    Manager\Models\InvoicePayments   as InvoicePayments,
+    Manager\Models\PayPalPayments    as PayPalPayments;
 
 use Mustache_Engine as Mustache;
+
+use PayPal\Api\Payer        as Payer,
+    PayPal\Api\Details      as Details,
+    PayPal\Api\Amount       as Amount,
+    PayPal\Api\Transaction  as Transaction,
+    PayPal\Api\Payment      as Payment,
+    PayPal\Api\PaymentExecution as PaymentExecution,
+    PayPal\Api\RedirectUrls as RedirectUrls,
+    PayPal\Exeption\PPConnectionExeption as PPConnectionExeption;
 
 use Phalcon\Forms\Form,
     Phalcon\Forms\Element\Text,
@@ -199,6 +209,75 @@ class ProjectPaymentsController extends ControllerBase
 
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function PayPalAction()
+  {
+
+    $payer       = new Payer();
+    $details     = new Details();
+    $amount      = new Amount();
+    $payment     = new Payment();
+    $redirect    = new RedirectUrls();
+    $transaction = new Transaction();
+
+    $value = ( 10000 / 100) ;
+
+    $payer->setPaymentMethod("paypal");
+
+    $details->setShipping('0.00')->setTax('0.00')->setSubtotal($value);
+    # use client currency here to charge
+    $amount->setCurrency('BRL')->setTotal($value)->setDetails($details);
+
+    $transaction->setAmount($amount)->setDescription("this is a test payment");
+
+    $redirect->setReturnUrl('http://rhyno.prod/payments/verification/paypal')->setCancelUrl('http://rhyno.prod/payments/verification/paypal');
+
+    $payment->setIntent("sale")->setPayer($payer)->setTransactions([$transaction])->setRedirectUrls($redirect);
+
+    try
+    {
+      $payment->create($this->paypal);
+      $code = sha1($payment->getId());
+      $hash = sha1($code);
+
+      $pp = New PayPalPayments;
+        $pp->user  = $this->rhyno_user->_;
+        $pp->hash  = $hash;
+        $pp->ppid  = $payment->getId();
+        $pp->value = $value;
+        $pp->date  = (new \DateTime("now"))->format("Y-m-d H:i:s");
+      $pp->save();
+
+    }
+    catch(PPConnectionExeption $error){
+        die();
+    }
+
+    foreach($payment->getLinks() as $link )
+    {
+      if($link->getRel() == 'approval_url')
+      {
+        $this->response->redirect($link->getHref());
+      }
+    }
+  }
+
+  public function PayPalVerificationAction()
+  {
+    $paymentid = $this->request->getQuery("paymentId","string");
+    $token     = $this->request->getQuery("token","string");
+    $payerid   = $this->request->getQuery("PayerID","string");
+
+    $execute = new PaymentExecution();
+    $execute->setPayerId($payerid);
+
+    $payment = Payment::get($paymentid, $this->paypal);
+    $payment->execute($execute, $this->paypal);
+
+    var_dump($payment->state);
+    exit;
+
   }
 
   public function ModalAction()

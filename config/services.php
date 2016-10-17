@@ -68,9 +68,9 @@ $di['configuration'] = function () use ($cf) {
       "database"      => $cf->database ,
       "mail"          => $cf->mail,
       "app"           => $cf->application,
-      "payments"      => $cf->payments,
+      "taxes"         => $cf->taxes,
       "paypal"        => $cf->paypal,
-      "stripe"        => $cf->stipe,
+      "stripe"        => $cf->stripe,
       "team_crud"     => $cf->team_crud,
       "client_crud"   => $cf->client_crud,
       "debug"         => $cf->debug,
@@ -114,6 +114,10 @@ $di['paypal'] = function () use ($cf) {
     $api->setConfig([
        'mode'                      =>  $cf->paypal->mode,
        'http.ConnectionTimeOut'    =>  30,
+      'log.LogEnabled'            =>  false,
+      'log.FileName'              =>  '',
+      'log.LogLevel'              =>  'FINE',
+      'validation.level'          =>  'log'
     ]);
 
     return $api;

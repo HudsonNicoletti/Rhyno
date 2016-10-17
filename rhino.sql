@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-10-07 16:55:52
+Date: 2016-10-17 17:21:50
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -24,16 +24,12 @@ CREATE TABLE `assignments` (
   `project` int(10) NOT NULL,
   `member` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of assignments
 -- ----------------------------
-INSERT INTO `assignments` VALUES ('15', '3', '22');
-INSERT INTO `assignments` VALUES ('16', '3', '1');
-INSERT INTO `assignments` VALUES ('17', '3', '20');
-INSERT INTO `assignments` VALUES ('18', '3', '24');
-INSERT INTO `assignments` VALUES ('19', '3', '21');
+INSERT INTO `assignments` VALUES ('37', '3', '1');
 
 -- ----------------------------
 -- Table structure for clients
@@ -126,7 +122,6 @@ CREATE TABLE `departments` (
 INSERT INTO `departments` VALUES ('7', 'All Members');
 INSERT INTO `departments` VALUES ('8', 'Backend');
 INSERT INTO `departments` VALUES ('9', 'Frontend');
-INSERT INTO `departments` VALUES ('10', 'Ui Design');
 
 -- ----------------------------
 -- Table structure for department_members
@@ -137,18 +132,14 @@ CREATE TABLE `department_members` (
   `department` int(10) NOT NULL,
   `member` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=106 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=110 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of department_members
 -- ----------------------------
 INSERT INTO `department_members` VALUES ('8', '8', '1');
 INSERT INTO `department_members` VALUES ('9', '8', '24');
-INSERT INTO `department_members` VALUES ('26', '10', '25');
-INSERT INTO `department_members` VALUES ('27', '10', '21');
-INSERT INTO `department_members` VALUES ('39', '9', '22');
-INSERT INTO `department_members` VALUES ('40', '9', '1');
-INSERT INTO `department_members` VALUES ('41', '9', '20');
+INSERT INTO `department_members` VALUES ('26', '9', '25');
 INSERT INTO `department_members` VALUES ('96', '7', '22');
 INSERT INTO `department_members` VALUES ('97', '7', '25');
 INSERT INTO `department_members` VALUES ('98', '7', '1');
@@ -159,6 +150,10 @@ INSERT INTO `department_members` VALUES ('102', '7', '27');
 INSERT INTO `department_members` VALUES ('103', '7', '26');
 INSERT INTO `department_members` VALUES ('104', '7', '28');
 INSERT INTO `department_members` VALUES ('105', '7', '29');
+INSERT INTO `department_members` VALUES ('106', '9', '22');
+INSERT INTO `department_members` VALUES ('107', '9', '1');
+INSERT INTO `department_members` VALUES ('108', '9', '20');
+INSERT INTO `department_members` VALUES ('109', '9', '21');
 
 -- ----------------------------
 -- Table structure for estimate_items
@@ -305,6 +300,63 @@ CREATE TABLE `logs` (
 INSERT INTO `logs` VALUES ('1', '1', null, '1', '2016-09-13 14:30:58', 'a new client, Ethan Hayes');
 INSERT INTO `logs` VALUES ('2', '1', null, '2', '2016-09-14 20:54:48', 'the department, All Members');
 INSERT INTO `logs` VALUES ('3', '1', null, '2', '2016-09-26 14:19:39', 'Douglas Fowler\'s client information');
+
+-- ----------------------------
+-- Table structure for notifications
+-- ----------------------------
+DROP TABLE IF EXISTS `notifications`;
+CREATE TABLE `notifications` (
+  `_` int(10) NOT NULL AUTO_INCREMENT,
+  `modifier` int(10) NOT NULL,
+  `receiver` int(10) NOT NULL,
+  `text` text,
+  `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `href` varchar(255) DEFAULT NULL,
+  `new` int(10) DEFAULT NULL,
+  PRIMARY KEY (`_`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of notifications
+-- ----------------------------
+INSERT INTO `notifications` VALUES ('1', '1', '22', 'You are now assigned to a project!', '2016-10-17 15:02:07', '/project/PRO474019/overview', '1');
+INSERT INTO `notifications` VALUES ('2', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:02:08', '/project/PRO474019/overview', '0');
+INSERT INTO `notifications` VALUES ('3', '1', '24', 'You are now assigned to a project!', '2016-10-17 15:02:08', '/project/PRO474019/overview', '1');
+INSERT INTO `notifications` VALUES ('4', '1', '26', 'You are now assigned to a project!', '2016-10-17 15:02:08', '/project/PRO474019/overview', '1');
+INSERT INTO `notifications` VALUES ('5', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:05:52', '/project/PRO474019/overview', '0');
+INSERT INTO `notifications` VALUES ('6', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:10:32', '/project/PRO474019/overview', '0');
+INSERT INTO `notifications` VALUES ('7', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:11:35', '/project/PRO474019/overview', '0');
+INSERT INTO `notifications` VALUES ('8', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:26:29', '/project/PRO474019/overview', '0');
+INSERT INTO `notifications` VALUES ('9', '1', '1', 'You are now assigned to a project!', '2016-10-17 15:27:11', '/project/PRO474019/overview', '0');
+
+-- ----------------------------
+-- Table structure for paypal_payments
+-- ----------------------------
+DROP TABLE IF EXISTS `paypal_payments`;
+CREATE TABLE `paypal_payments` (
+  `_` int(10) NOT NULL AUTO_INCREMENT,
+  `user` int(10) NOT NULL,
+  `ppid` varchar(255) NOT NULL,
+  `hash` varchar(255) NOT NULL,
+  `value` int(60) DEFAULT NULL,
+  `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`_`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of paypal_payments
+-- ----------------------------
+INSERT INTO `paypal_payments` VALUES ('1', '1', 'PAY-9WJ195619C515235DLACRXRI', 'c1a91173c1ba9998892fa6deba897e6e1b1f37af', '100', '2016-10-17 20:41:46');
+INSERT INTO `paypal_payments` VALUES ('2', '1', 'PAY-09M660375V252483GLACRXZY', 'a701dbeaf77402c7e96e0799b8bd6b10e3f914ff', '100', '2016-10-17 20:42:20');
+INSERT INTO `paypal_payments` VALUES ('3', '1', 'PAY-1HW09928WK606434SLACR73Y', '38e7ddee434bc77af81ab0db2d5a6ba851dfa213', '100', '2016-10-17 20:59:33');
+INSERT INTO `paypal_payments` VALUES ('4', '1', 'PAY-3XR910588N060324HLACSBOY', 'd48dcf0756b93cdcc83372966abf9ea3c7c76cf4', '100', '2016-10-17 21:02:57');
+INSERT INTO `paypal_payments` VALUES ('5', '1', 'PAY-8EG16929LH280704GLACSCXQ', 'ba9dbbb73f05f20749f44a81db45d4db6bb59f19', '100', '2016-10-17 21:05:39');
+INSERT INTO `paypal_payments` VALUES ('6', '1', 'PAY-3RY202790X4138834LACSD3Q', '50592e473aaab8f11f890075b5fba2eef5cb09de', '100', '2016-10-17 21:08:04');
+INSERT INTO `paypal_payments` VALUES ('7', '1', 'PAY-3HU785526W0338824LACSGNA', '6b73ad2b0579f404f8e606c504f8b662aa92d01e', '100', '2016-10-17 21:13:30');
+INSERT INTO `paypal_payments` VALUES ('8', '1', 'PAY-8CA90110UN096321PLACSHSI', '96fc159ee477e0da04397d2042e8b726c11a8ebe', '100', '2016-10-17 21:15:58');
+INSERT INTO `paypal_payments` VALUES ('9', '1', 'PAY-04J02149A9556692ALACSIDQ', '81910d966a826a4fe0050d27041d5721fab9632a', '100', '2016-10-17 21:17:07');
+INSERT INTO `paypal_payments` VALUES ('10', '1', 'PAY-02332973HB124092CLACSJEI', 'f5b0643d43f6d17f83bef3e17dfa0f63116fdf0d', '100', '2016-10-17 21:19:19');
+INSERT INTO `paypal_payments` VALUES ('11', '1', 'PAY-7L393232UX9916333LACSJRQ', '18fe296f3a1bd8ea9bde081c2c097266e081a2dd', '100', '2016-10-17 21:20:11');
 
 -- ----------------------------
 -- Table structure for projects
@@ -577,7 +629,7 @@ CREATE TABLE `team` (
 -- ----------------------------
 -- Records of team
 -- ----------------------------
-INSERT INTO `team` VALUES ('1', '1', 'Hudson Nicoletti', '+55-43-9679-9631', '88b00fc7ac55.jpg');
+INSERT INTO `team` VALUES ('1', '1', 'Hudson Nicoletti', '+55-43-9679-9631', 'd2c0474dd10c.jpg');
 INSERT INTO `team` VALUES ('20', '3', 'Jhon Doe', '+1-202-555-0148', '092c9d5d8747.jpg');
 INSERT INTO `team` VALUES ('21', '5', 'Leandro Onofre', '+1-404-555-0174', '424aa53e5c3d.jpg');
 INSERT INTO `team` VALUES ('22', '6', 'Andrew Hughes', '+1-225-555-0149', '14bd12eefd02.jpg');

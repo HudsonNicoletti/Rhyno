@@ -749,6 +749,11 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/delete/{payment:[a-
   'controller' => 'projectpayments',
   'action'     => 'delete',
 ])->via(["POST"]);
+
+$router->add("/payments/verification/paypal", [
+  'controller' => 'projectpayments',
+  'action'     => 'paypalverification',
+])->via(["GET"]);
 # END   - ProjectPaymentsController
 
 # START - SettingsAdministratorsController
