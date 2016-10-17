@@ -88,7 +88,16 @@ class SettingsAdministratorsController extends ControllerBase
           $user->permission = $this->permissions->admin;
           $user->save();
 
-          
+          ($this->configuration->team_notification->member_permission_inner) ? $this->NewNotification([
+            "receiver" => $member,
+            "text"     => "Your account permisson level was updated! You have an admin permission!",
+          ]) : null ;
+
+          ($this->configuration->team_notification->member_permission_email) ? $this->NewEmailNotification([
+            "receiver" => $member,
+            "title"    => "Your account permission was updated!",
+            "text"     => "You are receiving this e-mail because your account permission was updated! You now have admin permissions!"
+          ]) : null ;
         }
       }
 
@@ -147,6 +156,9 @@ class SettingsAdministratorsController extends ControllerBase
         $modal_form   = true;
         $modal_action = "/settings/administrators/save";
         $modal_header = "Manage Admininstrators";
+        $modal_card = [];
+        
+        ($this->configuration->team_notification->member_permission_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null ;
 
         foreach(Users::find(["permission >= '{$this->permissions->admin}'"]) as $admin)
         {
