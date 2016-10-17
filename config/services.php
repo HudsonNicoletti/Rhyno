@@ -69,12 +69,13 @@ $di['configuration'] = function () use ($cf) {
       "mail"          => $cf->mail,
       "app"           => $cf->application,
       "payments"      => $cf->payments,
-      "credentials"   => $cf->credentials,
+      "paypal"        => $cf->paypal,
+      "stripe"        => $cf->stipe,
       "team_crud"     => $cf->team_crud,
       "client_crud"   => $cf->client_crud,
+      "debug"         => $cf->debug,
       "team_notification"   => $cf->team_notification,
       "client_notification" => $cf->client_notification,
-      "debug"         => $cf->debug
     ];
 };
 
@@ -102,27 +103,25 @@ $di['mail'] = function () use ($cf) {
 };
 
 #   Configure system login permissions
-$di['payment'] = function () use ($cf) {
-
-  $paypal_credentials = explode(":?:", $cf->credentials->paypal);
-  $stripe_credentials = $cf->credentials->stripe;
-  if($cf->payments->paypal)
+$di['paypal'] = function () use ($cf) {
+  if($cf->paypal->active)
   {
     $api = new \PayPal\Rest\ApiContext(new \PayPal\Auth\OAuthTokenCredential(
-      $paypal_credentials[0], // ClientID
-      $paypal_credentials[1]  // ClientSecret
+      $cf->paypal->clientID,
+      $cf->paypal->secret
     ));
 
     $api->setConfig([
-       'mode'                      =>  'live',
+       'mode'                      =>  $cf->paypal->mode,
        'http.ConnectionTimeOut'    =>  30,
     ]);
-  }
-  if($cf->payments->stripe)
-  {
-    \Stripe\Stripe::setApiKey($stripe_credentials);
-  }
 
+    return $api;
+  }
+  else
+  {
+    return false;
+  }
 };
 
 #   Configure system login permissions

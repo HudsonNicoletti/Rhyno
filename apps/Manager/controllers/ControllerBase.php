@@ -166,7 +166,7 @@ class ControllerBase extends Controller
   protected function NewNotification(Array $data)
   {
     $n = new Notifications;
-      $n->modifier = $this->rhyno_user->_;
+      $n->modifier = $data["modifier"] || $this->rhyno_user->_;
       $n->receiver = $data["receiver"];
       $n->text     = $data["text"];
       $n->href     = $data["href"];
@@ -324,16 +324,17 @@ class ControllerBase extends Controller
       'app_date'      => $line['app_date']      ?: $this->configuration->app->date_format,
       'app_datetime'  => $line['app_datetime']  ?: $this->configuration->app->datetime_format,
 
-      'pay_paypal'    => $line['pay_paypal'] ?: $this->configuration->payments->paypal,
-      'pay_stripe'    => $line['pay_stripe'] ?: $this->configuration->payments->stripe,
-      'pay_cash'      => $line['pay_cash']   ?: $this->configuration->payments->cash,
-      'pay_taxes'     => $line['pay_taxes']  ?: $this->configuration->payments->taxes,
-      'pay_tax'       => $line['pay_tax']    ?: $this->configuration->payments->tax,
-      'pay_time'      => $line['pay_time']   ?: $this->configuration->payments->taxtime,
+      'paypal'          => $line['paypal']          ?: ($this->configuration->paypal->active ? 'true' : 'false'),
+      'paypal_mode'     => $line['paypal_mode']     ?: $this->configuration->paypal->mode,
+      'paypal_clientID' => $line['paypal_clientID'] ?: $this->configuration->paypal->clientID,
+      'paypal_secret'   => $line['paypal_secret']   ?: $this->configuration->paypal->secret,
 
-      'cred_paypal1'  => $line['cred_paypal1'] ?: $this->configuration->credentials->cred_paypal1,
-      'cred_paypal2'  => $line['cred_paypal2'] ?: $this->configuration->credentials->cred_paypal2,
-      'cred_stripe'   => $line['cred_stripe']  ?: $this->configuration->credentials->cred_stripe,
+      'stripe'       => $line['stripe']       ?: ($this->configuration->stripe->active ? 'true' : 'false'),
+      'stripe_key'   => $line['stripe_key']   ?: $this->configuration->stripe->key,
+
+      'taxes'   => $line['taxes']    ?: ($this->configuration->taxes->taxes ? 'true' : 'false'),
+      'tax'     => $line['tax']      ?: $this->configuration->taxes->tax,
+      'taxtime' => $line['taxtime']  ?: $this->configuration->taxes->taxtime,
 
       'members_page'            => $line['members_page']            ?: ($this->configuration->team_crud->members_page ? 'true' : 'false'),
       'members_create'          => $line['members_create']          ?: ($this->configuration->team_crud->members_create ? 'true' : 'false'),

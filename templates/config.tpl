@@ -24,17 +24,20 @@ currency         = {{{app_currency}}}
 date_format      = {{{app_date}}}
 datetime_format  = {{{app_datetime}}}
 
-[payments]
-paypal  = {{{pay_paypal}}}
-stripe  = {{{pay_stripe}}}
-cash    = {{{pay_cash}}}
-taxes   = {{{pay_taxes}}}
-tax     = {{{pay_tax}}}
-taxtime = {{{pay_time}}}
+[paypal]
+active    = {{paypal}}
+mode      = {{paypal_mode}}
+clientID  = {{paypal_clientID}}
+secret    = {{paypal_secret}}
 
-[credentials]
-paypal  = {{{cred_paypal1}}}:?:{{{cred_paypal2}}}
-stripe  = {{{cred_stripe}}}
+[stripe]
+active = {{stipe}}
+key    = {{stripe_key}}
+
+[taxes]
+active  = {{taxes}}
+tax     = {{tax}}
+taxtime = {{taxtime}}
 
 [permissions]
 user    = 0
