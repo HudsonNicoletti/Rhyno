@@ -197,6 +197,13 @@
     maskup();
   }
 
+  if($(".stripe-toggle").length)
+  {
+    $(".stripe-toggle").on("click",function(){
+      $(".stripe-button-el").trigger("click");
+    });
+  }
+
   function datepikr(){
     $('.datepicker').pickadate({
     	selectMonths: true,
