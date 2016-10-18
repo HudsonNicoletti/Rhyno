@@ -151,6 +151,7 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->invoice = $invoice[0];
     $this->view->items   = $this->items;
     $this->view->form    = $form;
+    $this->view->tax     = $this->calcTax(( $invoice[0]->total - $invoice[0]->paid ),$invoice[0]->due);
 
   }
 

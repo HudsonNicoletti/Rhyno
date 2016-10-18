@@ -444,4 +444,37 @@ class ControllerBase extends Controller
       return false;
     }
   }
+
+
+  protected function calcTax($value,$duedate)
+  {
+    if($this->configuration->taxes->active)
+    {
+      $today = new \DateTime("now");
+      $due   = new \DateTime($duedate);
+      $diff  = $today->diff($due);
+
+      switch ($this->configuration->taxes->taxtime)
+      {
+        case 'daily':
+          $mult = $diff->days;
+        break;
+        case 'monthly':
+          $mult = round($diff->days / 30);
+        break;
+        case 'annually':
+          $mult = round($diff->days / 365);
+        break;
+      }
+
+      if($this->configuration->taxes->type == "percent"):
+        $tax = (($this->configuration->taxes->tax * $value) / 100);
+        $tax = (($tax * $mult) /100);
+      elseif($this->configuration->taxes->type == "direct"):
+        $tax = (($this->configuration->taxes->taxtax * $mult) / 100);
+      endif;
+
+      return ($diff->format('%R') == "-") ? $tax : 0;
+    }
+  }
 }

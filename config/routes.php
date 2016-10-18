@@ -750,7 +750,7 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/payments/delete/{payment:[a-
   'action'     => 'delete',
 ])->via(["POST"]);
 
-$router->add("/payments/verification/paypal", [
+$router->add("/payments/verification/paypal/{project:[a-zA-Z0-9\_\-\.]+}/{invoice:[a-zA-Z0-9\_\-\.]+}", [
   'controller' => 'projectpayments',
   'action'     => 'paypalverification',
 ])->via(["GET"]);

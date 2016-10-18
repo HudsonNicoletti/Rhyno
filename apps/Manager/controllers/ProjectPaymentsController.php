@@ -35,6 +35,7 @@ class ProjectPaymentsController extends ControllerBase
   private $uniqueY;
   private $rmethod;
   private $project;
+  private $invoice;
   private $payment;
 
   public function onConstruct()
@@ -46,6 +47,7 @@ class ProjectPaymentsController extends ControllerBase
     $this->rmethod = $this->dispatcher->getParam("method","string");
 
     $this->project = Projects::findFirstByUnique($this->uniqueP);
+    $this->invoice = ProjectInvoices::findFirstByUnique($this->uniqueI);
     $this->payment = InvoicePayments::findFirstByUnique($this->uniqueY);
   }
 
@@ -217,7 +219,7 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isPost()):
+    if(!$this->request->isPost()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
@@ -237,10 +239,10 @@ class ProjectPaymentsController extends ControllerBase
       $redirect    = new RedirectUrls();
       $transaction = new Transaction();
 
-      $currency = Currencies::findFirst($this->rhyno_user_info->currency);
       $invoice  = ProjectInvoices::query()
       ->columns([
         'Manager\Models\ProjectInvoices._',
+        'Manager\Models\ProjectInvoices.due',
         "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
         "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
       ])
@@ -250,26 +252,37 @@ class ProjectPaymentsController extends ControllerBase
       ])
       ->execute();
 
-      $orig_value = ( $invoice[0]->total - $invoice[0]->paid );
-      $conv_value = ($orig_value / 100);
+      $orig_value  = ( $invoice[0]->total - $invoice[0]->paid );
+      $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
+      $total_value = (($orig_value + $tax_value) /100);
 
-      $payer->setPaymentMethod("paypal");
-      $details->setShipping('0.00')->setTax('0.00')->setSubtotal($conv_value);
-      $amount->setCurrency($currency->code)->setTotal($conv_value)->setDetails($details);
-      $transaction->setAmount($amount)->setDescription("this is a test payment");
-      $redirect->setReturnUrl('http://'.$this->request->getHttpHost().'/payments/verification/paypal')->setCancelUrl('http://'.$this->request->getHttpHost().'/payments/verification/paypal');
-      $payment->setIntent("sale")->setPayer($payer)->setTransactions([$transaction])->setRedirectUrls($redirect);
+      $payer
+        ->setPaymentMethod("paypal");
+      $amount
+        ->setCurrency($this->configuration->app->currency)
+        ->setTotal($total_value);
+      $transaction
+        ->setAmount($amount)
+        ->setDescription("Invoice #{$this->uniqueI} payment.");
+      $redirect
+        ->setReturnUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
+        ->setCancelUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}");
+      $payment
+        ->setIntent("sale")
+        ->setPayer($payer)
+        ->setTransactions([$transaction])
+        ->setRedirectUrls($redirect);
 
       try
       {
         $payment->create($this->paypal);
 
         $pp = New PayPalPayments;
-          $pp->user  = $this->rhyno_user->_;
+          $pp->user    = $this->rhyno_user->_;
           $pp->invoice = $invoice[0]->_;
-          $pp->ppid  = $payment->getId();
-          $pp->value = $orig_value;
-          $pp->date  = (new \DateTime("now"))->format("Y-m-d H:i:s");
+          $pp->ppid    = $payment->getId();
+          $pp->value   = ($total_value*100);
+          $pp->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
         $pp->save();
 
         foreach($payment->getLinks() as $link )
@@ -307,15 +320,30 @@ class ProjectPaymentsController extends ControllerBase
     $token     = $this->request->getQuery("token","string");
     $payerid   = $this->request->getQuery("PayerID","string");
 
+    $pp = PayPalPayments::findFirstByPpid($paymentid);
+
     $execute = new PaymentExecution();
     $execute->setPayerId($payerid);
-
     $payment = Payment::get($paymentid, $this->paypal);
     $payment->execute($execute, $this->paypal);
 
-    var_dump($payment->state);
-    exit;
+    switch ($payment->state)
+    {
+      case 'approved':
+        $pay = new InvoicePayments;
+          $pay->unique  = $this->uniqueCode("PAY");
+          $pay->project = $this->invoice->project;
+          $pay->invoice = $this->invoice->_;
+          $pay->amount  = $pp->value;
+          $pay->method  = 2;
+          $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
+        $pay->save();
+      break;
+      case 'failed':
 
+      break;
+    }
+    $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
   }
 
   public function ModalAction()

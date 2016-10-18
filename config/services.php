@@ -112,12 +112,12 @@ $di['paypal'] = function () use ($cf) {
     ));
 
     $api->setConfig([
-       'mode'                      =>  $cf->paypal->mode,
-       'http.ConnectionTimeOut'    =>  100,
-      'log.LogEnabled'            =>  false,
-      'log.FileName'              =>  '',
-      'log.LogLevel'              =>  'FINE',
-      'validation.level'          =>  'log'
+      'mode'                     =>  $cf->paypal->mode,
+      'http.ConnectionTimeOut'   =>  100,
+      'log.LogEnabled'           =>  false,
+      'log.FileName'             =>  '',
+      'log.LogLevel'             =>  'FINE',
+      'validation.level'         =>  'log'
     ]);
 
     return $api;

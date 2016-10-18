@@ -100,6 +100,25 @@
             </span>
         	</li>
         	<li class="collection-item">
+        	  <strong class='teal-text text-darken-2'>Tax Value:</strong>
+            <span class="pull-right">
+              <a class="tooltipped pointer convert" data-convert="<?php echo $tax ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip="">
+                <!--  Preloader -->
+                <div class="preloader-wrapper small active">
+                  <div class="spinner-layer spinner-teal-only">
+                    <div class="circle-clipper left">
+                      <div class="circle"></div>
+                    </div><div class="gap-patch">
+                      <div class="circle"></div>
+                    </div><div class="circle-clipper right">
+                      <div class="circle"></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </span>
+        	</li>
+        	<li class="collection-item">
         	  <strong class='amber-text text-darken-4'>Recurrent Invoice:</strong>
             <span class="pull-right">
               <?php
