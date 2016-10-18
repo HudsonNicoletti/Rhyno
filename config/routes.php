@@ -759,6 +759,11 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9
   'controller' => 'projectpayments',
   'action'     => 'paypal',
 ])->via(["POST"]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/invoices/{invoice:[a-zA-Z0-9\_\-\.]+}/pay/stripe", [
+  'controller' => 'projectpayments',
+  'action'     => 'stripe',
+])->via(["POST"]);
 # END   - ProjectPaymentsController
 
 # START - SettingsAdministratorsController

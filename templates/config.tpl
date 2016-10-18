@@ -31,8 +31,9 @@ clientID  = {{paypal_clientID}}
 secret    = {{paypal_secret}}
 
 [stripe]
-active = {{stipe}}
-key    = {{stripe_key}}
+active      = {{stipe}}
+secret      = {{stripe_secret}}
+publishable = {{stripe_publishable}}
 
 [taxes]
 active  = {{taxes}}
