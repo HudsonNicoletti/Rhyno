@@ -29,12 +29,21 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/paypal" method="post" accept-charset="utf8" role="AjaxForm">
+          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/paypal" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
-            <button type="submit" class="btn green lighten-1 waves-effect waves-light">
-              <i class="material-icons">payment</i>
-                Pay Invoice
+            <button type="submit" class="btn blue waves-effect waves-light">
+              <span class="fa fa-paypal"></span>
+              Pay With PayPal
             </button>
+          </form>
+          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/stripe" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
+            <?php echo $form->render("security"); ?>
+            <button type="button" class="btn pink accent-2 waves-effect waves-light stripe-toggle">
+              <span class="fa fa-cc-stripe"></span>
+              Pay With Stripe
+            </button>
+
+            <script src="https://checkout.stripe.com/checkout.js" class="stripe-button" data-key="<?php echo $stripe; ?>"></script>
           </form>
         </div>
       </div>

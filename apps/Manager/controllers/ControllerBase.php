@@ -329,8 +329,9 @@ class ControllerBase extends Controller
       'paypal_clientID' => $line['paypal_clientID'] ?: $this->configuration->paypal->clientID,
       'paypal_secret'   => $line['paypal_secret']   ?: $this->configuration->paypal->secret,
 
-      'stripe'       => $line['stripe']       ?: ($this->configuration->stripe->active ? 'true' : 'false'),
-      'stripe_key'   => $line['stripe_key']   ?: $this->configuration->stripe->key,
+      'stripe'              => $line['stripe']       ?: ($this->configuration->stripe->active ? 'true' : 'false'),
+      'stripe_secret'       => $line['stripe_secret']   ?: $this->configuration->stripe->secret,
+      'stripe_publishable'  => $line['stripe_publishable']   ?: $this->configuration->stripe->publishable,
 
       'taxes'   => $line['taxes']    ?: ($this->configuration->taxes->taxes ? 'true' : 'false'),
       'tax'     => $line['tax']      ?: $this->configuration->taxes->tax,

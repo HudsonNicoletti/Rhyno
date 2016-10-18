@@ -263,7 +263,7 @@ class ProjectPaymentsController extends ControllerBase
         ->setTotal($total_value);
       $transaction
         ->setAmount($amount)
-        ->setDescription("Invoice #{$this->uniqueI} payment.");
+        ->setDescription("Invoice #{$this->uniqueI} payment. $ {$total_value} {$this->configuration->app->currency}");
       $redirect
         ->setReturnUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
         ->setCancelUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}");
@@ -344,6 +344,89 @@ class ProjectPaymentsController extends ControllerBase
       break;
     }
     $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
+  }
+
+  public function StripeAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $invoice  = ProjectInvoices::query()
+      ->columns([
+        'Manager\Models\ProjectInvoices._',
+        'Manager\Models\ProjectInvoices.due',
+        "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+        "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+      ])
+      ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
+      ->bind([
+        "invoice" => $this->uniqueI
+      ])
+      ->execute();
+
+      $orig_value  = ( $invoice[0]->total - $invoice[0]->paid );
+      $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
+      $total_value = ($orig_value + $tax_value);
+
+
+      try
+      {
+        # need to move this to services
+        \Stripe\Stripe::setApiKey($this->configuration->stripe->secret);
+        \Stripe\Charge::create([
+          "amount"    => $total_value,
+          "currency"  => $this->configuration->app->currency,
+          "source"    => $this->request->getPost("stripeToken"),
+          "metadata"  => array("order_id" => "6735")
+        ]);
+      }
+      catch(\Stripe\Error\Card $e){
+        // Since it's a decline, \Stripe\Error\Card will be caught
+        $body = $e->getJsonBody();
+        $err  = $body['error'];
+
+        $err['message'];
+
+      } catch (\Stripe\Error\RateLimit $e) {
+        // Too many requests made to the API too quickly
+      } catch (\Stripe\Error\InvalidRequest $e) {
+        // Invalid parameters were supplied to Stripe's API
+      } catch (\Stripe\Error\Authentication $e) {
+        // Authentication with Stripe's API failed
+        // (maybe you changed API keys recently)
+      } catch (\Stripe\Error\ApiConnection $e) {
+        // Network communication with Stripe failed
+      } catch (\Stripe\Error\Base $e) {
+        // Display a very generic error to the user, and maybe send
+        // yourself an email
+      } catch (Exception $e) {
+        // Something else happened, completely unrelated to Stripe
+      };
+
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function ModalAction()

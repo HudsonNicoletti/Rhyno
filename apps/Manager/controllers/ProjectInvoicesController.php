@@ -100,7 +100,8 @@ class ProjectInvoicesController extends ControllerBase
 
   public function OverviewAction()
   {
-    $this->assets->addCss("assets/manager/css/pages/profile.css");
+    $this->assets->addCss("assets/manager/css/pages/profile.css")
+                 ->addJs("assets/manager/js/stripe.checkout.js");
 
     switch($this->rhyno_user->permission)
     {
@@ -151,6 +152,7 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->invoice = $invoice[0];
     $this->view->items   = $this->items;
     $this->view->form    = $form;
+    $this->view->stripe  = $this->configuration->stripe->publishable;
     $this->view->tax     = $this->calcTax(( $invoice[0]->total - $invoice[0]->paid ),$invoice[0]->due);
 
   }
