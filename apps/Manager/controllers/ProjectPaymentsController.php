@@ -7,7 +7,8 @@ use Manager\Models\Projects          as Projects,
     Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices   as ProjectInvoices,
     Manager\Models\InvoicePayments   as InvoicePayments,
-    Manager\Models\PayPalPayments    as PayPalPayments;
+    Manager\Models\PayPalPayments    as PayPalPayments,
+    Manager\Models\StripePayments    as StripePayments;
 
 use Mustache_Engine as Mustache;
 
@@ -390,6 +391,15 @@ class ProjectPaymentsController extends ControllerBase
           "source"    => $this->request->getPost("stripeToken"),
           "metadata"  => ["Invoice" => $this->uniqueI]
         ]);
+
+        $sp = new StripePayments;
+          $sp->user    = $this->rhyno_user->_;
+          $sp->invoice = $invoice[0]->_;
+          $sp->spid    = $charge->id;
+          $sp->value   = $total_value;
+          $sp->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
+        $sp->save();
+
         $fl = true;
       }
       catch(\Stripe\Error\Card $e){

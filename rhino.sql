@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-10-17 17:21:50
+Date: 2016-10-19 11:36:45
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -59,7 +59,7 @@ CREATE TABLE `clients` (
 -- ----------------------------
 INSERT INTO `clients` VALUES ('1', '19', 'Douglas Fowler', '+1-202-555-0164', 'Premsuite.com', ' 14 av , 1003 ', '1055020', 'USA', 'New', 'NYC', 'f536eab2b448.jpg', 'US', '29', 'Premsuite', 'CEO');
 INSERT INTO `clients` VALUES ('2', '20', 'Katherine Pena', '+1-202-555-0164', '', '83 av , 1003', '660145', 'USA', 'Miami', 'FL', 'b300b0a27f36.jpg', 'US766318813721', '29', '', '');
-INSERT INTO `clients` VALUES ('3', '21', 'Daniel Newman', '077 4438 7096', 'DanielNewman.co.uk', '54 Great North Road', 'PL152YG', 'UK', 'HAYTON', 'LANDFORD', '7b762721b320.jpg', 'UKSP52YN', '10', 'Knockout Kickboxing', 'Caster');
+INSERT INTO `clients` VALUES ('3', '21', 'Daniel Newman', '077 4438 7096', null, '54 Great North Road', 'PL152YG', 'UK', 'HAYTON', 'LANDFORD', '7b762721b320.jpg', 'UKSP52YN', '10', 'Knockout Kickboxing', 'Caster');
 INSERT INTO `clients` VALUES ('4', '22', 'Dominic Müller', '', '', '', '', '', '', '', null, '', '3', '', '');
 
 -- ----------------------------
@@ -273,12 +273,12 @@ CREATE TABLE `invoice_payments` (
   `method` int(10) NOT NULL,
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_payments
 -- ----------------------------
-INSERT INTO `invoice_payments` VALUES ('4', 'PAY7d41b04', '3', '5', '3315', '1', '2016-09-30 00:00:00');
+INSERT INTO `invoice_payments` VALUES ('10', 'PAY5097d1f', '3', '12', '5310', '2', '2016-10-18 17:24:08');
 
 -- ----------------------------
 -- Table structure for logs
@@ -336,27 +336,16 @@ DROP TABLE IF EXISTS `paypal_payments`;
 CREATE TABLE `paypal_payments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
   `user` int(10) NOT NULL,
+  `invoice` int(10) NOT NULL,
   `ppid` varchar(255) NOT NULL,
-  `hash` varchar(255) NOT NULL,
   `value` int(60) DEFAULT NULL,
   `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of paypal_payments
 -- ----------------------------
-INSERT INTO `paypal_payments` VALUES ('1', '1', 'PAY-9WJ195619C515235DLACRXRI', 'c1a91173c1ba9998892fa6deba897e6e1b1f37af', '100', '2016-10-17 20:41:46');
-INSERT INTO `paypal_payments` VALUES ('2', '1', 'PAY-09M660375V252483GLACRXZY', 'a701dbeaf77402c7e96e0799b8bd6b10e3f914ff', '100', '2016-10-17 20:42:20');
-INSERT INTO `paypal_payments` VALUES ('3', '1', 'PAY-1HW09928WK606434SLACR73Y', '38e7ddee434bc77af81ab0db2d5a6ba851dfa213', '100', '2016-10-17 20:59:33');
-INSERT INTO `paypal_payments` VALUES ('4', '1', 'PAY-3XR910588N060324HLACSBOY', 'd48dcf0756b93cdcc83372966abf9ea3c7c76cf4', '100', '2016-10-17 21:02:57');
-INSERT INTO `paypal_payments` VALUES ('5', '1', 'PAY-8EG16929LH280704GLACSCXQ', 'ba9dbbb73f05f20749f44a81db45d4db6bb59f19', '100', '2016-10-17 21:05:39');
-INSERT INTO `paypal_payments` VALUES ('6', '1', 'PAY-3RY202790X4138834LACSD3Q', '50592e473aaab8f11f890075b5fba2eef5cb09de', '100', '2016-10-17 21:08:04');
-INSERT INTO `paypal_payments` VALUES ('7', '1', 'PAY-3HU785526W0338824LACSGNA', '6b73ad2b0579f404f8e606c504f8b662aa92d01e', '100', '2016-10-17 21:13:30');
-INSERT INTO `paypal_payments` VALUES ('8', '1', 'PAY-8CA90110UN096321PLACSHSI', '96fc159ee477e0da04397d2042e8b726c11a8ebe', '100', '2016-10-17 21:15:58');
-INSERT INTO `paypal_payments` VALUES ('9', '1', 'PAY-04J02149A9556692ALACSIDQ', '81910d966a826a4fe0050d27041d5721fab9632a', '100', '2016-10-17 21:17:07');
-INSERT INTO `paypal_payments` VALUES ('10', '1', 'PAY-02332973HB124092CLACSJEI', 'f5b0643d43f6d17f83bef3e17dfa0f63116fdf0d', '100', '2016-10-17 21:19:19');
-INSERT INTO `paypal_payments` VALUES ('11', '1', 'PAY-7L393232UX9916333LACSJRQ', '18fe296f3a1bd8ea9bde081c2c097266e081a2dd', '100', '2016-10-17 21:20:11');
 
 -- ----------------------------
 -- Table structure for projects
@@ -393,7 +382,7 @@ CREATE TABLE `project_activities` (
   `user` int(11) NOT NULL COMMENT 'user because client can be here',
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_activities
@@ -428,6 +417,7 @@ INSERT INTO `project_activities` VALUES ('34', '3', 'Removed \'teste\' from the 
 INSERT INTO `project_activities` VALUES ('35', '3', 'Added a new Payment \'#PAY7d41b04\'.', '1', '2016-09-30 21:42:16');
 INSERT INTO `project_activities` VALUES ('36', '3', 'Updated project status!', '5', '2016-10-07 19:45:33');
 INSERT INTO `project_activities` VALUES ('37', '3', 'Updated project status!', '5', '2016-10-07 19:45:41');
+INSERT INTO `project_activities` VALUES ('38', '3', '', '21', '2016-10-18 14:49:56');
 
 -- ----------------------------
 -- Table structure for project_estimates
@@ -492,9 +482,9 @@ CREATE TABLE `project_invoices` (
 -- ----------------------------
 INSERT INTO `project_invoices` VALUES ('3', 'INV2641647', '3', '5', 'Amet lacusp lum eleifen', '2016-08-31 00:00:00', '2016-08-27 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('4', 'INV6834171', '3', '4', 'Sit suscip felis aesent liberout arcualiq aesent', '2016-09-06 00:00:00', '2016-09-10 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '3', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
+INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '4', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('6', 'INV2148713', '3', '4', 'Volutpat estmorbi lacus nas', '2016-09-06 00:00:00', '2016-09-06 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '4', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '3', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
 INSERT INTO `project_invoices` VALUES ('24', 'RECbbfbf5c', '3', '1', 'Recursion from #INVIFN ', '2016-09-30 19:45:34', '2016-10-30 19:45:34', '0', '2016-09-30 19:45:34');
 INSERT INTO `project_invoices` VALUES ('25', 'INV5c56265', '3', '4', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0', '2016-09-30 00:00:00');
 
@@ -551,6 +541,24 @@ CREATE TABLE `request_codes` (
 
 -- ----------------------------
 -- Records of request_codes
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for stripe_payments
+-- ----------------------------
+DROP TABLE IF EXISTS `stripe_payments`;
+CREATE TABLE `stripe_payments` (
+  `_` int(10) NOT NULL AUTO_INCREMENT,
+  `user` int(10) NOT NULL,
+  `invoice` int(10) NOT NULL,
+  `spid` varchar(255) NOT NULL,
+  `value` int(60) DEFAULT NULL,
+  `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`_`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+
+-- ----------------------------
+-- Records of stripe_payments
 -- ----------------------------
 
 -- ----------------------------
@@ -728,7 +736,7 @@ INSERT INTO `users` VALUES ('17', 'vincent', '$2y$10$xnG.KXc4nSks0IL2QJcod.qkz6c
 INSERT INTO `users` VALUES ('18', 'Hayes', '$2y$10$9lyCw5.4M1/6M.Ti8/hz8uZEz12wFesxuTqTxv6kt.d4AaYeVk7yu', 'EthanHayes@gmail.com', '1');
 INSERT INTO `users` VALUES ('19', 'Douglas', '$2y$10$9gXMJUvlt24Y6DuWPI5KPeY/Gq6R8z/zOYsyMGQCTBJOGNY3ytHVS', 'DouglasFowler@gmail.com', '1');
 INSERT INTO `users` VALUES ('20', 'Katherine', '$2y$10$Ou1sTfvka8RsLE64Ux3XFO9rtVyUfiVXktzRuSYCEUdIoqTtGnn7.', 'KatherinePena@gmail.com', '1');
-INSERT INTO `users` VALUES ('21', 'Daniel', '$2y$10$Reqdm5MU.Y/N8HhK5LIK.e.h1orpIcHoEKRyiA46F/2UlXxBVK0wK', 'DanielNewman@gmail.com', '1');
+INSERT INTO `users` VALUES ('21', 'Daniel', '$2y$10$vQ0.xaShu1JnvrVY4YVRl.F1Pug8O0oqWJI74Cs5Zj/rT7AlqZNOq', 'DanielNewman@gmail.com', '1');
 INSERT INTO `users` VALUES ('22', 'Dominic', '$2y$10$LZEeUnPstnSh4JEZ.kok8OEbJLdpehjg8d2p2R9sJPUgqWFZkoiJG', 'DominicMuller@yahoo.com', '1');
 
 -- ----------------------------
