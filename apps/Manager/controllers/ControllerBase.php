@@ -333,8 +333,9 @@ class ControllerBase extends Controller
       'stripe_secret'       => $line['stripe_secret']   ?: $this->configuration->stripe->secret,
       'stripe_publishable'  => $line['stripe_publishable']   ?: $this->configuration->stripe->publishable,
 
-      'taxes'   => $line['taxes']    ?: ($this->configuration->taxes->taxes ? 'true' : 'false'),
+      'taxes'   => $line['taxes']    ?: ($this->configuration->taxes->active ? 'true' : 'false'),
       'tax'     => $line['tax']      ?: $this->configuration->taxes->tax,
+      'taxtype' => $line['taxtype']  ?: $this->configuration->taxes->type,
       'taxtime' => $line['taxtime']  ?: $this->configuration->taxes->taxtime,
 
       'members_page'            => $line['members_page']            ?: ($this->configuration->team_crud->members_page ? 'true' : 'false'),
