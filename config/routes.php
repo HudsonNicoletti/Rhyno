@@ -841,3 +841,25 @@ $router->add("/settings/notifications/save/clients", [
   'method'     => 'clients'
 ])->via(["POST"]);
 # END   - SettingsNotificationsController
+
+# START - SettingsNotificationsController
+$router->add("/settings/payments", [
+  'controller' => 'settingspayments',
+  'action'     => 'index',
+]);
+$router->add("/settings/payments/paypal/save", [
+  'controller' => 'settingspayments',
+  'action'     => 'save',
+  'method'     => 'paypal'
+])->via(["POST"]);
+$router->add("/settings/payments/stripe/save", [
+  'controller' => 'settingspayments',
+  'action'     => 'save',
+  'method'     => 'stripe'
+])->via(["POST"]);
+$router->add("/settings/payments/taxes/save", [
+  'controller' => 'settingspayments',
+  'action'     => 'save',
+  'method'     => 'taxes'
+])->via(["POST"]);
+# END   - SettingsNotificationsController

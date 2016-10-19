@@ -31,13 +31,14 @@ clientID  = {{paypal_clientID}}
 secret    = {{paypal_secret}}
 
 [stripe]
-active      = {{stipe}}
+active      = {{stripe}}
 secret      = {{stripe_secret}}
 publishable = {{stripe_publishable}}
 
 [taxes]
 active  = {{taxes}}
 tax     = {{tax}}
+type    = {{taxtype}}
 taxtime = {{taxtime}}
 
 [permissions]
