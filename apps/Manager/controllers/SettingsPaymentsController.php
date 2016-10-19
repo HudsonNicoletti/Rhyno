@@ -23,7 +23,7 @@ class SettingsPaymentsController extends ControllerBase
       "true"  => "Enabled",
       "false" => "Disabled",
     ],[
-      'value'         => $this->configuration->paypal->active,
+      'value'         => ($this->configuration->paypal->active ? "true" : "false"),
       'data-validate' => true
     ]);
 
@@ -51,7 +51,7 @@ class SettingsPaymentsController extends ControllerBase
       "true"  => "Enabled",
       "false" => "Disabled",
     ],[
-      'value'         => $this->configuration->stripe->active,
+      'value'         => ($this->configuration->stripe->active ? "true" : "false"),
       'data-validate' => true
     ]);
 
@@ -71,7 +71,7 @@ class SettingsPaymentsController extends ControllerBase
       "true"  => "Enabled",
       "false" => "Disabled",
     ],[
-      'value'         => $this->configuration->taxes->active,
+      'value'         => ($this->configuration->taxes->active ? "true" : "false"),
       'data-validate' => true
     ]);
 
