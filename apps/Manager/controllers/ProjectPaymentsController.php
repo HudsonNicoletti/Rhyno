@@ -379,42 +379,55 @@ class ProjectPaymentsController extends ControllerBase
       $orig_value  = ( $invoice[0]->total - $invoice[0]->paid );
       $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
       $total_value = ($orig_value + $tax_value);
-
-
+      $fl = false;
       try
       {
         # need to move this to services
         \Stripe\Stripe::setApiKey($this->configuration->stripe->secret);
-        \Stripe\Charge::create([
+        $charge = \Stripe\Charge::create([
           "amount"    => $total_value,
           "currency"  => $this->configuration->app->currency,
           "source"    => $this->request->getPost("stripeToken"),
-          "metadata"  => array("order_id" => "6735")
+          "metadata"  => ["Invoice" => $this->uniqueI]
         ]);
+        $fl = true;
       }
       catch(\Stripe\Error\Card $e){
-        // Since it's a decline, \Stripe\Error\Card will be caught
-        $body = $e->getJsonBody();
-        $err  = $body['error'];
-
-        $err['message'];
-
-      } catch (\Stripe\Error\RateLimit $e) {
-        // Too many requests made to the API too quickly
-      } catch (\Stripe\Error\InvalidRequest $e) {
-        // Invalid parameters were supplied to Stripe's API
-      } catch (\Stripe\Error\Authentication $e) {
-        // Authentication with Stripe's API failed
-        // (maybe you changed API keys recently)
-      } catch (\Stripe\Error\ApiConnection $e) {
-        // Network communication with Stripe failed
+        $this->flags['toast'] = "error";
+        $this->flags['title'] = $e->getJsonBody()['error']['message'];
+      }catch (\Stripe\Error\ApiConnection $e) {
+        $this->flags['toast'] = "error";
+        $this->flags['title'] = $e->getJsonBody()['error']['message'];
       } catch (\Stripe\Error\Base $e) {
-        // Display a very generic error to the user, and maybe send
-        // yourself an email
+        $this->flags['toast'] = "error";
+        $this->flags['title'] = $e->getJsonBody()['error']['message'];
       } catch (Exception $e) {
-        // Something else happened, completely unrelated to Stripe
+        $this->flags['toast'] = "error";
+        $this->flags['title'] = $e->getJsonBody()['error']['message'];
       };
 
+      if($fl)
+      {
+        if($charge->status == "succeeded")
+        {
+          $pay = new InvoicePayments;
+            $pay->unique  = $this->uniqueCode("PAY");
+            $pay->project = $this->invoice->project;
+            $pay->invoice = $this->invoice->_;
+            $pay->amount  = $total_value;
+            $pay->method  = 3;
+            $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
+          $pay->save();
+
+          $this->flags['toast'] = "success";
+          $this->flags['title'] = "Created Payment!";
+        }
+        else
+        {
+          $this->flags['toast'] = "error";
+          $this->flags['title'] = "Payment not approved!";
+        }
+      }
 
     endif;
 
