@@ -267,7 +267,7 @@ class ProjectPaymentsController extends ControllerBase
         ->setDescription("Invoice #{$this->uniqueI} payment. $ {$total_value} {$this->configuration->app->currency}");
       $redirect
         ->setReturnUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
-        ->setCancelUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}");
+        ->setCancelUrl("http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
       $payment
         ->setIntent("sale")
         ->setPayer($payer)
