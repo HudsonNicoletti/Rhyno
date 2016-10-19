@@ -106,3 +106,9 @@ button.add-user
   display: none !important;
   visibility: hidden !important;
 }
+
+.preloader-wrapper.xs
+{
+  width: 25px;
+  height: 25px;
+}
