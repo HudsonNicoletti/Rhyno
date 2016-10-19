@@ -471,7 +471,7 @@ class ControllerBase extends Controller
       if($this->configuration->taxes->type == "percent"):
         $tax = (($this->configuration->taxes->tax * $value) / 100);
         $tax = (($tax * $mult) /100);
-      elseif($this->configuration->taxes->type == "direct"):
+      elseif($this->configuration->taxes->type == "exact"):
         $tax = (($this->configuration->taxes->taxtax * $mult) / 100);
       endif;
 
