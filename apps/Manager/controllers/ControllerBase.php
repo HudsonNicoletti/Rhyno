@@ -450,6 +450,7 @@ class ControllerBase extends Controller
 
   protected function calcTax($value,$duedate)
   {
+    $final_tax = 0;
     if($this->configuration->taxes->active)
     {
       $today = new \DateTime("now");
@@ -476,7 +477,9 @@ class ControllerBase extends Controller
         $tax = (($this->configuration->taxes->taxtax * $mult) / 100);
       endif;
 
-      return ($diff->format('%R') == "-") ? $tax : 0;
+      $final_tax= ($diff->format('%R') == "-") ? $tax : 0;
     }
+
+    return $final_tax;
   }
 }
