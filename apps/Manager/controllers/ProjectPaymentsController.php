@@ -12,13 +12,15 @@ use Manager\Models\Projects          as Projects,
 
 use Mustache_Engine as Mustache;
 
-use PayPal\Api\Payer        as Payer,
-    PayPal\Api\Details      as Details,
-    PayPal\Api\Amount       as Amount,
-    PayPal\Api\Transaction  as Transaction,
-    PayPal\Api\Payment      as Payment,
+use PayPal\Api\Payer            as Payer,
+    PayPal\Api\Details          as Details,
+    PayPal\Api\Item             as Item,
+    PayPal\Api\ItemList         as ItemList,
+    PayPal\Api\Amount           as Amount,
+    PayPal\Api\Transaction      as Transaction,
+    PayPal\Api\Payment          as Payment,
+    PayPal\Api\RedirectUrls     as RedirectUrls,
     PayPal\Api\PaymentExecution as PaymentExecution,
-    PayPal\Api\RedirectUrls as RedirectUrls,
     PayPal\Exeption\PPConnectionExeption as PPConnectionExeption;
 
 use Phalcon\Forms\Form,
@@ -233,7 +235,9 @@ class ProjectPaymentsController extends ControllerBase
 
     if($this->flags['status']):
 
+      $item        = new Item();
       $payer       = new Payer();
+      $itemList    = new ItemList();
       $details     = new Details();
       $amount      = new Amount();
       $payment     = new Payment();
@@ -253,18 +257,32 @@ class ProjectPaymentsController extends ControllerBase
       ])
       ->execute();
 
-      $orig_value  = ( $invoice[0]->total - $invoice[0]->paid );
+      $orig_value  = $invoice[0]->total;
       $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
       $total_value = (($orig_value + $tax_value) /100);
 
+      $item->setName("Invoice #{$this->uniqueI}")
+      ->setCurrency($this->configuration->app->currency)
+      ->setQuantity(1)
+      ->setPrice(($orig_value/100));
+
+      $itemList = new ItemList();
+      $itemList->setItems([$item]);
+
       $payer
         ->setPaymentMethod("paypal");
+      $details
+        ->setShipping(0)
+        ->setTax(($tax_value/100))
+        ->setSubtotal(($orig_value/100));
       $amount
         ->setCurrency($this->configuration->app->currency)
-        ->setTotal($total_value);
+        ->setTotal($total_value)
+        ->setDetails($details);
       $transaction
         ->setAmount($amount)
-        ->setDescription("Invoice #{$this->uniqueI} payment. $ {$total_value} {$this->configuration->app->currency}");
+        ->setItemList($itemList)
+        ->setDescription("Invoice #{$this->uniqueI} payment.");
       $redirect
         ->setReturnUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
         ->setCancelUrl("http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
@@ -377,7 +395,7 @@ class ProjectPaymentsController extends ControllerBase
       ])
       ->execute();
 
-      $orig_value  = ( $invoice[0]->total - $invoice[0]->paid );
+      $orig_value  = $invoice[0]->total;
       $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
       $total_value = ($orig_value + $tax_value);
       $fl = false;

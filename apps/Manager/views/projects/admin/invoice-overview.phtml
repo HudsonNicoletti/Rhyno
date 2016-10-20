@@ -81,6 +81,17 @@
         	  <strong>Due:</strong>
             <span class="pull-right"><?php echo (new DateTime($invoice->due))->format($date_format); ?></span>
         	</li>
+        	<li class="collection-item">
+        	  <strong class='amber-text text-darken-4'>Recurrent Invoice:</strong>
+            <span class="pull-right">
+              <?php
+                switch ($invoice->recurring) {
+                  case 0: echo "No"; break;
+                  case 1: echo "Yes"; break;
+                }
+                ?>
+            </span>
+        	</li>
         </ul>
       </div>
       <div class="col s12 m6 ">
@@ -89,8 +100,12 @@
             <h5>Overview</h5>
           </li>
         	<li class="collection-item">
-        	  <strong class='blue-text text-darken-2'>Total Value:</strong>
+        	  <strong class='blue-text text-darken-2'>Invoice Value:</strong>
             <span class="pull-right">$<?php echo number_format(($invoice->total/100),2,',','.'); ?></span>
+        	</li>
+        	<li class="collection-item">
+        	  <strong class='teal-text text-darken-2'>Tax Value:</strong>
+            <span class="pull-right">$<?php echo number_format(($tax/100),2,',','.'); ?></span>
         	</li>
         	<li class="collection-item">
         	  <strong class='teal-text text-darken-2'>Amount Paid:</strong>
@@ -98,7 +113,7 @@
         	</li>
         	<li class="collection-item">
         	  <strong class='red-text text-darken-2'>Balance Due:</strong>
-            <span class="pull-right">$<?php echo number_format((($invoice->total-$invoice->paid)/100),2,',','.'); ?></span>
+            <span class="pull-right">$<?php echo number_format(((($invoice->total+$tax)-$invoice->paid)/100),2,',','.'); ?></span>
         	</li>
         </ul>
       </div>

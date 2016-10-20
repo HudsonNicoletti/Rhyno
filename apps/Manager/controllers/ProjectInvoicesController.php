@@ -84,9 +84,11 @@ class ProjectInvoicesController extends ControllerBase
       "Manager\Models\ProjectInvoices.issue",
       "Manager\Models\ProjectInvoices.due",
       "Manager\Models\ProjectInvoices.recurring",
+      'Manager\Models\InvoicePayments.date as paydate',
       "(SELECT SUM(Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as items",
-      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value",
+      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value","(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
+    ->leftJoin("Manager\Models\InvoicePayments","Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._")
     ->where("Manager\Models\ProjectInvoices.project = :project:")
     ->bind([
       "project" => $this->project->_
@@ -130,9 +132,11 @@ class ProjectInvoicesController extends ControllerBase
       'Manager\Models\ProjectInvoices.issue',
       'Manager\Models\ProjectInvoices.due',
       'Manager\Models\ProjectInvoices.recurring',
+      'Manager\Models\InvoicePayments.date as paydate',
       "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
       "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
+    ->leftJoin("Manager\Models\InvoicePayments","Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._")
     ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
     ->bind([
       "invoice" => $this->uniqueI
@@ -153,7 +157,7 @@ class ProjectInvoicesController extends ControllerBase
     $this->view->items    = $this->items;
     $this->view->form     = $form;
     $this->view->stripe   = $this->configuration->stripe->publishable;
-    $this->view->tax      = $this->calcTax(( $invoice[0]->total - $invoice[0]->paid ),$invoice[0]->due);
+    $this->view->tax      = $this->calcTax($invoice[0]->total,$invoice[0]->due,$invoice[0]->paydate);
     $this->view->payments = (object)["paypal"=>$this->configuration->paypal->active,"stripe"=>$this->configuration->stripe->active];
 
   }
