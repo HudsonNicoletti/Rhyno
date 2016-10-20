@@ -28,6 +28,10 @@ $router->add("/currencyRates", [
   'controller' => 'ajaxrequest',
   'action'     => 'currencyRates',
 ]);
+$router->add("/request/stripe/publishable", [
+  'controller' => 'ajaxrequest',
+  'action'     => 'stripe',
+]);
 # START - AjaxRequestController
 
 # START - AccountController
