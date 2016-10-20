@@ -49,7 +49,7 @@
                   <?php foreach($payments as $payment): ?>
                     <tr data-searchable >
                       <td>
-                        <a href="/project/invoices/overview/<?php echo $payment->invoiceid; ?>">
+                        <a href="/project/<?php echo $project->unique;?> /invoices/overview/<?php echo $payment->invoice; ?>">
                           #<?php echo $payment->invoice; ?>
                           &mdash;
                           <span><?php echo $payment->title; ?></span>
