@@ -448,14 +448,15 @@ class ControllerBase extends Controller
   }
 
 
-  protected function calcTax($value,$duedate)
+  protected function calcTax($value,$duedate,$paydate = false)
   {
     $final_tax = 0;
     if($this->configuration->taxes->active)
     {
       $today = new \DateTime("now");
       $due   = new \DateTime($duedate);
-      $diff  = $today->diff($due);
+      $pay   = ($paydate) ? new \DateTime($paydate) : null;
+      $diff  = ($paydate) ? $today->diff($pay) : $today->diff($due);
 
       switch ($this->configuration->taxes->taxtime)
       {
@@ -480,6 +481,6 @@ class ControllerBase extends Controller
       $final_tax= ($diff->format('%R') == "-") ? $tax : 0;
     }
 
-    return $final_tax;
+    return round($final_tax);
   }
 }
