@@ -455,8 +455,8 @@ class ControllerBase extends Controller
     {
       $today = new \DateTime("now");
       $due   = new \DateTime($duedate);
-      $pay   = ($paydate) ? new \DateTime($paydate) : null;
-      $diff  = ($paydate) ? $today->diff($pay) : $today->diff($due);
+      $pay   = new \DateTime($paydate);
+      $diff  = ($paydate) ? $pay->diff($due) : $today->diff($due);
 
       switch ($this->configuration->taxes->taxtime)
       {
