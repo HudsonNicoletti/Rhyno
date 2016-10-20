@@ -95,7 +95,7 @@ class ProjectPaymentsController extends ControllerBase
     ->bind([
       "project" => $this->project->_
     ])
-    ->orderBy("date ASC")
+    ->orderBy("date DESC")
     ->execute();
 
     $this->view->project  = $this->project;
