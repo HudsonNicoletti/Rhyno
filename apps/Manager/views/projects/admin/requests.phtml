@@ -57,10 +57,23 @@
                       <td><?php echo (new DateTime($request->date))->format($date_format); ?></td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $request->unique;?>">
+                          <form action="/project/<?php echo $project->unique;?>/requests/update/<?php echo $request->unique;?>" role="AjaxForm" method="post" class="inline-block">
+                            <?php echo $form->render("security"); ?>
+                            <?php if($request->status == 1): ?>
+                              <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
+                                <i class="material-icons">check</i>
+                              </button>
+                            <?php endif; ?>
+                            <?php if($request->status == 2): ?>
+                              <button type="submit" class="btn amber darken-4 waves-effect waves-light">
+                                <i class="material-icons">warning</i>
+                              </button>
+                            <?php endif; ?>
+                          </form>
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/overview/<?php echo $request->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $request->unique;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/remove/<?php echo $request->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
                         </div>
