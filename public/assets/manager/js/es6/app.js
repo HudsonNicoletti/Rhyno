@@ -152,6 +152,31 @@
     });
   }
 
+  if(window.location.hash)
+  {
+    var title,time = 2200,toast = "error";
+    switch (window.location.hash)
+    {
+      case "#card-error":
+        title = "Sorry, there was a problem with your card.";
+      break;
+      case "#api-error":
+        title = "Sorry, there was a problem with the API.";
+      break;
+      case "#error":
+        title = "Sorry, there was an internal error.";
+      break;
+      case "#not-approved":
+        title = "Sorry, there was a problem. Your request was not approved.";
+      break;
+      case "#success":
+        title = "Processed successfully!";
+        toast = "success";
+      break;
+    }
+    Materialize.toast(title, time, toast);
+  }
+
   const $ModalTrigger = $('[data-ajax]');
 
   /********************************
