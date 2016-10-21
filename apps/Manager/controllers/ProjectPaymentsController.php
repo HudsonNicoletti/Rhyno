@@ -447,9 +447,9 @@ class ProjectPaymentsController extends ControllerBase
             $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
           $pay->save();
 
-          $redirect = "success";
+          $redirect = "#success";
         }
-        else { $redirect = "error"; }
+        else { $redirect = "#error"; }
       }
 
       $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
