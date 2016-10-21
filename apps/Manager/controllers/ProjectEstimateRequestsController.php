@@ -115,9 +115,45 @@ class ProjectEstimateRequestsController extends ControllerBase
         case 2: $this->requess->status = 1; break;
       }
       $this->requess->save();
-      
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Request status updated!";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/requests";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function DeleteAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $this->requess->delete();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Request successfuly removed!";
       $this->flags['redirect']   = "/project/{$this->uniqueP}/requests";
 
     endif;
@@ -144,6 +180,14 @@ class ProjectEstimateRequestsController extends ControllerBase
     endif;
 
     if($this->flags['status']):
+
+      $form = new Form;
+      $inputs = [];
+
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       if ($this->rmethod == "remove"):
@@ -181,6 +225,15 @@ class ProjectEstimateRequestsController extends ControllerBase
           ];
 
       endif;
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+      foreach($form as $f)
+      {
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()), "active" => $f->getAttribute("active"), "file" => $f->getAttribute("file"), "cl" => $f->getAttribute("cl") ]);
+      }
 
       # RENDER
       $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[

@@ -36,10 +36,12 @@
             </div>
 
             <div class="col s12">
+              <?php if($crud->projectrequests_create): ?>
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/estimates/create/request">
                 <span class="fa fa-plus"></span>
                 New Request
               </button>
+              <?php endif; ?>
               <table class="responsive-table">
                 <thead>
                   <tr>
@@ -67,11 +69,11 @@
                       <td><?php echo (new DateTime($request->date))->format($date_format); ?></td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $request->unique;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/overview/<?php echo $request->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
                           <?php if($crud->projectrequests_page): ?>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $request->unique;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/remove/<?php echo $request->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
                           <?php endif; ?>
