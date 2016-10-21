@@ -514,6 +514,26 @@ $router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests", [
   'controller' => 'projectestimaterequests',
   'action'     => 'index',
 ]);
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests/overview/{request:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectestimaterequests',
+  'action'     => 'modal',
+  'method'     => 'view',
+]);
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests/remove/{request:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectestimaterequests',
+  'action'     => 'modal',
+  'method'     => 'remove',
+]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests/update/{request:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectestimaterequests',
+  'action'     => 'update',
+])->via(["POST"]);
+
+$router->add("/project/{project:[a-zA-Z0-9\_\-\.]+}/requests/delete/{request:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'projectestimaterequests',
+  'action'     => 'delete',
+])->via(["POST"]);
 # END   - ProjectEstimateRequestsController
 
 # START - ProjectEstimatesController
