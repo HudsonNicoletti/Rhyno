@@ -3,6 +3,7 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Projects          as Projects,
+    Manager\Models\ProjectEstimates  as ProjectEstimates,
     Manager\Models\EstimateRequests  as EstimateRequests,
     Manager\Models\ProjectActivities as ProjectActivities;
 
@@ -24,7 +25,7 @@ class ProjectEstimateRequestsController extends ControllerBase
   private $project;
   private $estimate;
   private $rmethod;
-  private $request;
+  private $requess;
 
   public function onConstruct()
   {
@@ -36,7 +37,7 @@ class ProjectEstimateRequestsController extends ControllerBase
 
     $this->project  = Projects::findFirstByUnique($this->uniqueP);
     $this->estimate = ProjectEstimates::findFirstByUnique($this->uniqueE);
-    $this->request  = EstimateRequests::findFirstByUnique($this->uniqueR);
+    $this->requess  = EstimateRequests::findFirstByUnique($this->uniqueR);
   }
 
   public function IndexAction()
@@ -70,23 +71,71 @@ class ProjectEstimateRequestsController extends ControllerBase
       break;
     }
 
+    $form = new Form;
+
+    $element['security'] = new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]);
+    foreach($element as $e)
+    {
+      $form->add($e);
+    }
+
     $requests = EstimateRequests::find([
       "project" => $this->project->_,
       "order"   => "status ASC , date ASC"
     ]);
 
     $this->view->requests = $requests;
+    $this->view->form = $form;
     $this->view->project = $this->project;
-    $this->view->pick("projects/requests");
+  }
+
+  public function UpdateAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      switch ($this->requess->status)
+      {
+        case 1: $this->requess->status = 2; break;
+        case 2: $this->requess->status = 1; break;
+      }
+      $this->requess->save();
+      
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Request status updated!";
+      $this->flags['redirect']   = "/project/{$this->uniqueP}/requests";
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function ModalAction()
   {
     $this->response->setContentType("application/json");
-
-    $uniqueP = $this->dispatcher->getParam("project","string");
-    $uniqueF = $this->dispatcher->getParam("file","string");
-    $method  = $this->dispatcher->getParam("method","string");
 
     if(!$this->request->isGet()):
       $this->flags['status'] = false ;
@@ -96,59 +145,42 @@ class ProjectEstimateRequestsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $form = new Form();
-      $inputs = [];
-
-      if($uniqueF)
-      {
-        $file = ProjectFiles::findFirstByUnique($uniqueF);
-      }
-
-      if($method == "remove"):
-
-      else:
-        # CREATING ELEMENTS
-        $element['title'] = new Text( "title" ,[
-          'label' => "File Title",
-        ]);
-        $element['file'] = new File( "file" ,[
-          'label' => "Select File",
-          'file'  => true
-        ]);
-      endif;
-
-      $element['security'] = new Hidden( "security" ,[
-        'name'  => $this->security->getTokenKey(),
-        'value' => $this->security->getToken(),
-      ]);
-
-      # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
-      if( $method == "create" ):
-        $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/files/new";
-        $modal_header = "Upload project files!";
-
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
-      elseif ($method == "remove"):
+      if ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$uniqueP}/files/delete/{$uniqueF}";
-        $modal_header = "Remove Project files!";
+        $modal_action = "/project/{$this->uniqueP}/requests/delete/{$this->uniqueR}";
+        $modal_header = "Remove Project Request!";
 
         $modal_card = [
-          "content"  => "Are you sure? The selected file will me permanently removed from the server."
+          "content"  => "Are you sure? The selected request will me permanently removed from the server."
         ];
 
-      endif;
+      elseif ($this->rmethod == "view"):
+          $modal_header = "Request Information!";
+          $modal_info = [
+            [
+              "titles" => [
+                ["title" => "Request Title"],
+                ["title" => "Budget"],
+                ["title" => "Reference"],
+              ],
+              "contents"  => [
+                ["content" => $this->requess->title],
+                ["content" => number_format(($this->requess->budget / 100),2,',','.')],
+                ["content" => $this->requess->reference],
+              ]
+            ],
+            [
+              "titles" => [
+                ["title" => "Request Description"],
+              ],
+              "contents"  => [
+                ["content" => $this->requess->text],
+              ]
+            ],
+          ];
 
-      foreach($element as $e)
-      {
-        $form->add($e);
-      }
-      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
-      foreach($form as $f)
-      {
-        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
-      }
+      endif;
 
       # RENDER
       $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
