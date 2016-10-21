@@ -357,12 +357,13 @@ class ProjectPaymentsController extends ControllerBase
           $pay->method  = 2;
           $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
         $pay->save();
+        $redirect = "#success";
       break;
       case 'failed':
-
+        $redirect = "#not-approved";
       break;
     }
-    $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
+    $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
   }
 
   public function StripeAction()
@@ -420,18 +421,17 @@ class ProjectPaymentsController extends ControllerBase
 
         $fl = true;
       }
-      catch(\Stripe\Error\Card $e){
-        $this->flags['toast'] = "error";
-        $this->flags['title'] = $e->getJsonBody()['error']['message'];
-      }catch (\Stripe\Error\ApiConnection $e) {
-        $this->flags['toast'] = "error";
-        $this->flags['title'] = $e->getJsonBody()['error']['message'];
-      } catch (\Stripe\Error\Base $e) {
-        $this->flags['toast'] = "error";
-        $this->flags['title'] = $e->getJsonBody()['error']['message'];
-      } catch (Exception $e) {
-        $this->flags['toast'] = "error";
-        $this->flags['title'] = $e->getJsonBody()['error']['message'];
+      catch(\Stripe\Error\Card $e)
+      {
+        $redirect = "#card-error";
+      }
+      catch (\Stripe\Error\ApiConnection $e)
+      {
+        $redirect = "#api-error";
+      }
+      catch (Exception $e)
+      {
+        $redirect = "#error";
       };
 
       if($fl)
@@ -447,15 +447,12 @@ class ProjectPaymentsController extends ControllerBase
             $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
           $pay->save();
 
-          $this->flags['toast'] = "success";
-          $this->flags['title'] = "Created Payment!";
+          $redirect = "success";
         }
-        else
-        {
-          $this->flags['toast'] = "error";
-          $this->flags['title'] = "Payment not approved!";
-        }
+        else { $redirect = "error"; }
       }
+
+      $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
 
     endif;
 
