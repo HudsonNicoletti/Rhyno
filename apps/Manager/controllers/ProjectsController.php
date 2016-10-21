@@ -259,6 +259,11 @@ class ProjectsController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Unable to locate in database.";
 
+    elseif(!$this->request->getPost("text","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Can't create an empty note.";
+
     elseif(!$this->security->checkToken()):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
