@@ -231,20 +231,24 @@
   }
 
   if ($("[data-chart]").length) {
-    var $this = $("[data-chart]"),
-        type = $this.data("chart"),
-        title = $this.data("title"),
-        labels = $this.data("labels").split(","),
-        values = $this.data("values").split(",");
-    var Lchart = new Chart($this, {
-      type: type,
-      data: {
-        labels: labels,
-        datasets: [{
-          label: title,
-          data: values
-        }]
-      }
+    $("[data-chart]").each(function () {
+
+      var $this = $(this),
+          type = $this.data("chart"),
+          title = $this.data("title"),
+          labels = $this.data("labels").split(","),
+          values = $this.data("values").split(",");
+      var Lchart = new Chart($this, {
+        type: type,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: title,
+            data: values,
+            backgroundColor: ['#' + Math.floor(Math.random() * 16777215).toString(16), '#' + Math.floor(Math.random() * 16777215).toString(16), '#' + Math.floor(Math.random() * 16777215).toString(16), '#' + Math.floor(Math.random() * 16777215).toString(16)]
+          }]
+        }
+      });
     });
   }
 })(jQuery);
