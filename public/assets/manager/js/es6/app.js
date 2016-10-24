@@ -254,37 +254,55 @@
   {
     $("[data-chart]").each(function(){
 
-      var $this  = $(this),
-          type   = $this.data("chart"),
-          title  = $this.data("title"),
-          labels = $this.data("labels").split(","),
-          values = $this.data("values").split(",");
-      var Lchart = new Chart($this,{
-            type: type,
-            data: {
-              labels: labels,
-              datasets: [{
-                  label: title,
-                  data: values,
-                  backgroundColor: [
-                    '#26a69a',
-                    '#0d47a1',
-                    '#b71c1c',
-                    '#29b6f6',
-                    '#f57f17',
-                    '#2e7d32',
-                    '#0097a7',
-                    '#26a69a',
-                    '#0d47a1',
-                    '#b71c1c',
-                    '#29b6f6',
-                    '#f57f17',
-                    '#2e7d32',
-                    '#0097a7',
-                ]
-              }]
-            }
-          });
+      var $this      = $(this),
+          comparison = $this.data("comparison"),
+          type       = $this.data("chart"),
+          title      = $this.data("title"),
+          labels     = $this.data("labels").split(","),
+          values     = $this.data("values").split(",");
+
+      if(comparison)
+      {
+        var title2     = $this.data("title2"),
+            values2    = $this.data("values2").split(",");
+        var Lchart = new Chart($this,{
+          type: type,
+          data: {
+            labels: labels,
+            datasets: [{
+                label: title,
+                data: values,
+                fill: true,
+                backgroundColor: "rgba(78,182,173,0.2)",
+                borderColor: "rgba(78,182,173,1)"
+              },
+              {
+                label: title2,
+                data: values2,
+                fill: true,
+                backgroundColor: "rgba(183,28,28,0.2)",
+                borderColor: "rgba(183,28,28,1)"
+              }
+            ]
+          }
+        });
+      }
+      else
+      {
+        var Lchart = new Chart($this,{
+          type: type,
+          data: {
+            labels: labels,
+            datasets: [{
+                label: title,
+                data: values,
+                backgroundColor: ['#26a69a', '#0d47a1', '#b71c1c', '#29b6f6', '#f57f17', '#2e7d32', '#0097a7', '#26a69a', '#0d47a1', '#b71c1c', '#29b6f6', '#f57f17', '#2e7d32', '#0097a7']
+              }
+            ]
+          }
+        });
+      }
+
     });
   }
 
