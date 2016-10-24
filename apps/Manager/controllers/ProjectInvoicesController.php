@@ -86,14 +86,19 @@ class ProjectInvoicesController extends ControllerBase
       "Manager\Models\ProjectInvoices.recurring",
       'Manager\Models\InvoicePayments.date as paydate',
       "(SELECT SUM(Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as items",
-      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value","(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value",
+      "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
     ])
     ->leftJoin("Manager\Models\InvoicePayments","Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._")
     ->where("Manager\Models\ProjectInvoices.project = :project:")
     ->bind([
       "project" => $this->project->_
     ])
-    ->orderBy("Manager\Models\ProjectInvoices.issue DESC, Manager\Models\ProjectInvoices.due ASC")
+    ->orderBy("Manager\Models\ProjectInvoices.status=1 desc,
+               Manager\Models\ProjectInvoices.status=4 desc,
+               Manager\Models\ProjectInvoices.status=3 desc,
+               Manager\Models\ProjectInvoices.status=2 desc,
+               Manager\Models\ProjectInvoices.status=5 desc")
     ->execute();
 
     $this->view->project  = $this->project;
