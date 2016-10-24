@@ -92,7 +92,11 @@ class ProjectEstimatesController extends ControllerBase
       ->bind([
         "project" => $this->project->_
       ])
-      ->orderBy("Manager\Models\ProjectEstimates.due ASC")
+      ->orderBy("Manager\Models\ProjectEstimates.status=1 desc,
+                 Manager\Models\ProjectEstimates.status=4 desc,
+                 Manager\Models\ProjectEstimates.status=3 desc,
+                 Manager\Models\ProjectEstimates.status=2 desc,
+                 Manager\Models\ProjectEstimates.status=5 desc")
       ->execute();
 
     elseif($this->rhyno_user->permission <= $this->permissions->client):
