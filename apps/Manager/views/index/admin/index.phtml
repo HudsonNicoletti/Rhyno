@@ -2,108 +2,120 @@
   <section id="dashboard">
 
     <div class="row">
-      <div class="col l4 m6 s12">
-        <div class="panel panel-bordered z-depth-1">
-          <div class="panel-header">
-            <div class="title">
-              Project Statistics
-            </div>
-          </div>
-          <div class="panel-body">
+      <div class="col m5 s12">
+        <div class="row">
 
-            <canvas width="100" height="50"
+          <div class="col s12">
+            <div class="panel panel-bordered z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Project Statistics
+                </div>
+              </div>
+              <div class="panel-body">
 
-            data-chart="doughnut"
-            data-title=""
-            data-labels="In Progress, Completed"
-            data-values="<?php echo "{$project['pending']},{$project['completed']}"; ?>"
-            </canvas>
-            </div>
-          </div>
-        </div>
-      <div class="col l4 m6 s12">
-        <div class="panel panel-bordered z-depth-1">
-          <div class="panel-header">
-            <div class="title">
-              Tasks Statistics
-            </div>
-          </div>
-          <div class="panel-body">
+                <canvas width="100" height="50"
 
-            <canvas width="100" height="50"
-
-            data-chart="doughnut"
-            data-title=""
-            data-labels="In Progress, Completed"
-            data-values="<?php echo "{$tasks['pending']},{$tasks['completed']}"; ?>"
-            </canvas>
+                data-chart="doughnut"
+                data-title=""
+                data-labels="In Progress, Completed"
+                data-values="<?php echo "{$project['pending']},{$project['completed']}"; ?>"
+                </canvas>
+              </div>
             </div>
           </div>
         </div>
-      <div class="col l4 m6 s12">
-        <div class="panel panel-bordered z-depth-1">
-          <div class="panel-header">
-            <div class="title">
-              Tickets Statistics
-            </div>
-          </div>
-          <div class="panel-body">
 
-            <canvas width="100" height="50"
+        <div class="row">
+          <div class="col s12">
+            <div class="panel panel-bordered z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Tasks Statistics
+                </div>
+              </div>
+              <div class="panel-body">
 
-            data-chart="doughnut"
-            data-title=""
-            data-labels="Open, Pending ,Closed"
-            data-values="<?php echo "{$tickets['open']},{$tickets['pending']},{$tickets['closed']}"; ?>"
-            </canvas>
+                <canvas width="100" height="50"
+
+                data-chart="doughnut"
+                data-title=""
+                data-labels="In Progress, Completed"
+                data-values="<?php echo "{$tasks['pending']},{$tasks['completed']}"; ?>"
+                </canvas>
+              </div>
             </div>
           </div>
         </div>
+
+        <div class="row">
+          <div class="col s12">
+            <div class="panel panel-bordered z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Tickets Statistics
+                </div>
+              </div>
+              <div class="panel-body">
+
+                <canvas width="100" height="50"
+
+                data-chart="doughnut"
+                data-title=""
+                data-labels="Open, Pending ,Closed"
+                data-values="<?php echo "{$tickets['open']},{$tickets['pending']},{$tickets['closed']}"; ?>"
+                </canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="col m7 s12">
+        <div class="row">
+          <div class="col s12">
+            <div class="panel panel-bordered z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Monthly Payments Records
+                </div>
+              </div>
+              <div class="panel-body">
+
+                <canvas width="100" height="50"
+
+                data-chart="bar"
+                data-title="Amount"
+                data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Agu,Sep,Oct,Nov,Dec"
+                data-values="<?php echo "{$monthly->jan},{$monthly->feb},{$monthly->mar},{$monthly->apr},{$monthly->may},{$monthly->jun},{$monthly->jul},{$monthly->agu},{$monthly->sep},{$monthly->oct},{$monthly->nov},{$monthly->dec}"; ?>"
+                </canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col s12">
+            <div class="panel panel-bordered z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Weekly Payments Records
+                </div>
+              </div>
+              <div class="panel-body">
+
+                <canvas width="100" height="50"
+
+                data-chart="bar"
+                data-title="Amount"
+                data-labels="Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
+                data-values="<?php echo "{$weekly->sun},{$weekly->mon},{$weekly->tue},{$weekly->wed},{$weekly->thu},{$weekly->fri},{$weekly->sat}"; ?>"
+                </canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-
-
-    <div class="row">
-
-    <div class="col l6 m12 s12">
-      <div class="panel panel-bordered z-depth-1">
-        <div class="panel-header">
-          <div class="title">
-            Monthly Payments Records
-          </div>
-        </div>
-        <div class="panel-body">
-
-          <canvas width="100" height="50"
-
-          data-chart="bar"
-          data-title="Amount"
-          data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Agu,Sep,Oct,Nov,Dec"
-          data-values="<?php echo "{$monthly->jan},{$monthly->feb},{$monthly->mar},{$monthly->apr},{$monthly->may},{$monthly->jun},{$monthly->jul},{$monthly->agu},{$monthly->sep},{$monthly->oct},{$monthly->nov},{$monthly->dec}"; ?>"
-          </canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="col l6 m12 s12">
-        <div class="panel panel-bordered z-depth-1">
-          <div class="panel-header">
-            <div class="title">
-              Weekly Payments Records
-            </div>
-          </div>
-          <div class="panel-body">
-
-            <canvas width="100" height="50"
-
-            data-chart="bar"
-            data-title="Amount"
-            data-labels="Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
-            data-values="<?php echo "{$weekly->sun},{$weekly->mon},{$weekly->tue},{$weekly->wed},{$weekly->thu},{$weekly->fri},{$weekly->sat}"; ?>"
-            </canvas>
-            </div>
-          </div>
-        </div>
-      </div>
 
   </section>
 </div>

@@ -6,7 +6,8 @@ use Manager\Models\Team               as Team,
     Manager\Models\Tasks              as Tasks,
     Manager\Models\Tickets            as Tickets,
     Manager\Models\Projects           as Projects,
-    Manager\Models\InvoicePayments  as InvoicePayments,
+    Manager\Models\Assignments        as Assignments,
+    Manager\Models\InvoicePayments    as InvoicePayments,
     Manager\Models\TaskCollaborators  as TaskCollaborators;
 
 class IndexController extends ControllerBase
@@ -50,15 +51,48 @@ class IndexController extends ControllerBase
           $months[$d] = $months[$d] + ($m->amount / 100);
         }
 
+        $projects = Projects::find();
+        $tasks    = Tasks::find();
+        $tickets  = Tickets::find();
+
         $this->view->weekly  = (object) $days;
         $this->view->monthly = (object) $months;
         $this->view->pick("index/admin/index");
       break;
       case $this->permissions->team:
+
+        $projects = Assignments::query()
+        ->columns([
+          'Manager\Models\Projects.status',
+        ])
+        ->innerJoin('Manager\Models\Projects', 'Manager\Models\Projects._ = Manager\Models\Assignments.project')
+        ->where("Manager\Models\Assignments.member = :user: ")
+        ->bind([
+          "user" => $this->rhyno_user_info->_
+        ])
+        ->execute();
+
+        $tasks    = TaskCollaborators::query()
+        ->columns([
+          'Manager\Models\Tasks.status',
+        ])
+        ->innerJoin('Manager\Models\Tasks', 'Manager\Models\Tasks._ = Manager\Models\TaskCollaborators.task')
+        ->where("Manager\Models\TaskCollaborators.member = :user: ")
+        ->bind([
+          "user" => $this->rhyno_user_info->_
+        ])
+        ->execute();
+
+        $tickets  = Tickets::find();
+
         $this->view->pick("index/team/index");
         $this->view->crud = $this->configuration->team_crud;
       break;
       case $this->permissions->client:
+
+        $projects = Projects::findByClient($this->rhyno_user_info->_);
+        $tickets  = Tickets::findByUid($this->rhyno_user->_);
+
         $this->view->pick("index/client/index");
         $this->view->crud = $this->configuration->client_crud;
       break;
@@ -68,7 +102,7 @@ class IndexController extends ControllerBase
       // create a redirect for clients
 
       $p = ["pending"=>0,"completed"=>0,"canceled"=>0];
-      foreach (Projects::find() as $project) {
+      foreach ($projects as $project) {
         switch ($project->status){
           case 1 : $p['pending']    = $p['pending'] + 1 ; break;
           case 2 : $p['completed']  = $p['completed'] + 1 ; break;
@@ -77,7 +111,7 @@ class IndexController extends ControllerBase
       }
 
       $t = ["pending"=>0,"completed"=>0,"canceled"=>0];
-      foreach (Tasks::find() as $task) {
+      foreach ($tasks as $task) {
         switch ($task->status){
           case 1 : $t['pending']    = $t['pending'] + 1 ; break;
           case 2 : $t['completed']  = $t['completed'] + 1 ; break;
@@ -86,7 +120,7 @@ class IndexController extends ControllerBase
       }
 
       $k = ["open"=>0,"pending"=>0,"closed"=>0];
-      foreach (Tickets::find() as $ticket) {
+      foreach ($tickets as $ticket) {
         switch ($ticket->status){
           case 1 : $k['open']    = $k['open'] + 1 ; break;
           case 3 : $k['pending'] = $k['pending'] + 1 ; break;
