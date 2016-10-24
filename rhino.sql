@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-10-20 16:12:38
+Date: 2016-10-24 17:28:53
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -24,12 +24,13 @@ CREATE TABLE `assignments` (
   `project` int(10) NOT NULL,
   `member` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of assignments
 -- ----------------------------
-INSERT INTO `assignments` VALUES ('37', '3', '1');
+INSERT INTO `assignments` VALUES ('38', '3', '1');
+INSERT INTO `assignments` VALUES ('39', '3', '21');
 
 -- ----------------------------
 -- Table structure for clients
@@ -198,15 +199,15 @@ CREATE TABLE `estimate_requests` (
   `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   `status` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of estimate_requests
 -- ----------------------------
-INSERT INTO `estimate_requests` VALUES ('1', null, '3', 'dasdasdad', null, '100000', '', '2016-09-28 15:09:58', '2');
-INSERT INTO `estimate_requests` VALUES ('2', null, '3', 'Faucibus temporin', 'Faucibus temporin aliquama massan sodalesm aesent nunc. Ante rutrumnu lum quispr enean massama isque quam semper enean. Egetal egestas lus laoreet facilis eratphas ras himena lectuss liquam pretiu lacusaen ulum sodales sapienma tur lacinia.', '150000', '', '2016-09-28 15:09:59', '2');
-INSERT INTO `estimate_requests` VALUES ('3', null, '3', 'senectus', 'Nas pellente aliquet tfusce ac ris naeos faucibus. Primis nunc snam nulla seminteg nunc ris turpiset feugiat. Aliquama diampr nislae molest nislsed nean imperdie turpis magnap senectus uisque justo nec viverr egestas turpisn aliquam.', '76800', '', '2016-09-28 19:56:47', '1');
-INSERT INTO `estimate_requests` VALUES ('4', null, '3', 'TEST', 'teste', '76800', '', '2016-09-28 19:59:03', '1');
+INSERT INTO `estimate_requests` VALUES ('1', 'sadas', '3', 'dasdasdad', null, '100000', '', '2016-10-21 16:37:53', '2');
+INSERT INTO `estimate_requests` VALUES ('2', 'asdasd', '3', 'Faucibus temporin', 'Faucibus temporin aliquama massan sodalesm aesent nunc. Ante rutrumnu lum quispr enean massama isque quam semper enean. Egetal egestas lus laoreet facilis eratphas ras himena lectuss liquam pretiu lacusaen ulum sodales sapienma tur lacinia.', '150000', '', '2016-10-21 16:37:53', '2');
+INSERT INTO `estimate_requests` VALUES ('3', 'sdaasdddd', '3', 'senectus', 'Nas pellente aliquet tfusce ac ris naeos faucibus. Primis nunc snam nulla seminteg nunc ris turpiset feugiat. Aliquama diampr nislae molest nislsed nean imperdie turpis magnap senectus uisque justo nec viverr egestas turpisn aliquam.', '76800', '', '2016-10-21 16:37:55', '1');
+INSERT INTO `estimate_requests` VALUES ('4', 'dds', '3', 'TEST', 'teste', '76800', '', '2016-10-21 16:37:57', '2');
 
 -- ----------------------------
 -- Table structure for estimate_reviews
@@ -228,6 +229,25 @@ INSERT INTO `estimate_reviews` VALUES ('2', '8', 'Waaaaaaaay to pricy', '2016-09
 INSERT INTO `estimate_reviews` VALUES ('3', '8', 'Justov ent lacusp quiscras metusd eratetia magnap teger. Liberout tudin ger rutruma vestib sodale metusqui iquam eger. Leo nislae sed tiam miquis lectusa natoque quamut proin liquam diamin leofusce erossed quam snam aliquet conubia.', '2016-09-20 21:55:59');
 INSERT INTO `estimate_reviews` VALUES ('4', '3', 'Curae accumsan laut quam cusut torquent congue accumsan. Metusd nec nisiinte oin laoreet elitphas. Entum ent quamnunc llaut uam amus lacusp ellus maurisve turpisp volutp msed faucibus tur disse iain dictumst aenean onec llus.', '2016-09-28 20:12:25');
 INSERT INTO `estimate_reviews` VALUES ('5', '3', 'Isse enimlo suscip sed massacra bus abitur. Eroscu quamin ullam naeos rutruma adipis liberout. Sque sodale ras ssed nas donec sapiendo ornare liquam etsed bibendu disse esent dignis egesta nullap tsed proin vel ultrici.', '2016-09-28 20:28:49');
+
+-- ----------------------------
+-- Table structure for expenses
+-- ----------------------------
+DROP TABLE IF EXISTS `expenses`;
+CREATE TABLE `expenses` (
+  `_` int(10) NOT NULL AUTO_INCREMENT,
+  `unique` varchar(255) NOT NULL,
+  `amount` int(60) NOT NULL,
+  `date` datetime NOT NULL,
+  `title` varchar(255) DEFAULT NULL,
+  `text` text,
+  PRIMARY KEY (`_`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+
+-- ----------------------------
+-- Records of expenses
+-- ----------------------------
+INSERT INTO `expenses` VALUES ('2', 'test', '25000', '2016-09-01 16:14:13', 'test', 'test');
 
 -- ----------------------------
 -- Table structure for invoice_items
@@ -272,17 +292,15 @@ CREATE TABLE `invoice_payments` (
   `amount` int(60) NOT NULL,
   `method` int(10) NOT NULL,
   `date` datetime NOT NULL,
+  `payer` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_payments
 -- ----------------------------
-INSERT INTO `invoice_payments` VALUES ('11', 'PAYb6d809c', '3', '5', '3461', '2', '2016-10-20 18:40:20');
-INSERT INTO `invoice_payments` VALUES ('12', 'PAY0355275', '3', '4', '93600', '2', '2016-10-20 19:05:06');
-INSERT INTO `invoice_payments` VALUES ('13', 'PAY588b7a0', '3', '25', '11174', '3', '2016-10-20 19:29:40');
-INSERT INTO `invoice_payments` VALUES ('14', 'PAYf1d4b9e', '3', '24', '5285', '2', '2016-10-20 19:33:22');
-INSERT INTO `invoice_payments` VALUES ('16', 'PAY91fef6d', '3', '12', '5544', '3', '2016-10-20 19:59:09');
+INSERT INTO `invoice_payments` VALUES ('2', 'PAYfdef13c', '3', '12', '5565', '3', '2016-10-24 20:12:39', '21');
+INSERT INTO `invoice_payments` VALUES ('3', 'PAY0d957f1', '3', '4', '93960', '3', '2016-10-24 20:26:54', '21');
 
 -- ----------------------------
 -- Table structure for logs
@@ -393,7 +411,7 @@ CREATE TABLE `project_activities` (
   `user` int(11) NOT NULL COMMENT 'user because client can be here',
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_activities
@@ -429,6 +447,8 @@ INSERT INTO `project_activities` VALUES ('35', '3', 'Added a new Payment \'#PAY7
 INSERT INTO `project_activities` VALUES ('36', '3', 'Updated project status!', '5', '2016-10-07 19:45:33');
 INSERT INTO `project_activities` VALUES ('37', '3', 'Updated project status!', '5', '2016-10-07 19:45:41');
 INSERT INTO `project_activities` VALUES ('38', '3', '', '21', '2016-10-18 14:49:56');
+INSERT INTO `project_activities` VALUES ('39', '3', 'Vitaef sapiendo telluss afusce quis justop oin oin duifusce liberout sellus uis bibendum dis convalli hendre quat.', '1', '2016-10-21 14:29:39');
+INSERT INTO `project_activities` VALUES ('40', '3', 'Requested an estimate.', '21', '2016-10-21 21:12:09');
 
 -- ----------------------------
 -- Table structure for project_estimates
@@ -493,11 +513,11 @@ CREATE TABLE `project_invoices` (
 -- ----------------------------
 INSERT INTO `project_invoices` VALUES ('3', 'INV2641647', '3', '5', 'Amet lacusp lum eleifen', '2016-08-31 00:00:00', '2016-08-27 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('4', 'INV6834171', '3', '3', 'Sit suscip felis aesent liberout arcualiq aesent', '2016-09-06 00:00:00', '2016-09-10 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '3', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
+INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '4', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('6', 'INV2148713', '3', '4', 'Volutpat estmorbi lacus nas', '2016-09-06 00:00:00', '2016-09-06 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '4', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
-INSERT INTO `project_invoices` VALUES ('24', 'RECbbfbf5c', '3', '3', 'Recursion from #INVIFN ', '2016-09-30 19:45:34', '2016-10-30 19:45:34', '0', '2016-09-30 19:45:34');
-INSERT INTO `project_invoices` VALUES ('25', 'INV5c56265', '3', '3', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0', '2016-09-30 00:00:00');
+INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '3', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('24', 'RECbbfbf5c', '3', '1', 'Recursion from #INVIFN ', '2016-09-30 19:45:34', '2016-10-30 19:45:34', '0', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('25', 'INV5c56265', '3', '4', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0', '2016-09-30 00:00:00');
 
 -- ----------------------------
 -- Table structure for project_recursions
@@ -566,7 +586,7 @@ CREATE TABLE `stripe_payments` (
   `value` int(60) DEFAULT NULL,
   `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 -- ----------------------------
 -- Records of stripe_payments
@@ -574,6 +594,14 @@ CREATE TABLE `stripe_payments` (
 INSERT INTO `stripe_payments` VALUES ('1', '21', '25', 'ch_196kNsF1kx10X3ORae0Mzmb6', '11174', '2016-10-20 19:29:40');
 INSERT INTO `stripe_payments` VALUES ('2', '21', '12', 'ch_196klCF1kx10X3OR5JK8ytZZ', '5544', '2016-10-20 19:53:46');
 INSERT INTO `stripe_payments` VALUES ('3', '21', '12', 'ch_196kqPF1kx10X3ORunyxx8Lb', '5544', '2016-10-20 19:59:09');
+INSERT INTO `stripe_payments` VALUES ('4', '21', '12', 'ch_1971BAF1kx10X3ORKU9OYe0q', '5549', '2016-10-21 13:25:38');
+INSERT INTO `stripe_payments` VALUES ('5', '21', '12', 'ch_1971JDF1kx10X3OR730gNRvy', '5549', '2016-10-21 13:33:56');
+INSERT INTO `stripe_payments` VALUES ('6', '21', '5', 'ch_1971j8F1kx10X3ORundMfIDa', '3464', '2016-10-21 14:00:44');
+INSERT INTO `stripe_payments` VALUES ('7', '21', '24', 'ch_1972d7F1kx10X3ORboRKXIQI', '5285', '2016-10-21 14:58:34');
+INSERT INTO `stripe_payments` VALUES ('8', '21', '4', 'ch_1988c9F1kx10X3OR8AfYXU0m', '93960', '2016-10-24 15:34:02');
+INSERT INTO `stripe_payments` VALUES ('9', '21', '12', 'ch_198BrwF1kx10X3ORWcI7BBjB', '5565', '2016-10-24 19:02:34');
+INSERT INTO `stripe_payments` VALUES ('10', '21', '12', 'ch_198CxkF1kx10X3ORGSDXyXVu', '5565', '2016-10-24 20:12:38');
+INSERT INTO `stripe_payments` VALUES ('11', '21', '4', 'ch_198DBYF1kx10X3ORuH8Skbvf', '93960', '2016-10-24 20:26:54');
 
 -- ----------------------------
 -- Table structure for tasks
@@ -653,7 +681,7 @@ CREATE TABLE `team` (
 -- ----------------------------
 INSERT INTO `team` VALUES ('1', '1', 'Hudson Nicoletti', '+55-43-9679-9631', 'd2c0474dd10c.jpg');
 INSERT INTO `team` VALUES ('20', '3', 'Jhon Doe', '+1-202-555-0148', '092c9d5d8747.jpg');
-INSERT INTO `team` VALUES ('21', '5', 'Leandro Onofre', '+1-404-555-0174', '424aa53e5c3d.jpg');
+INSERT INTO `team` VALUES ('21', '5', 'Leandro Onofre', '+1-404-555-0174', '031595e25efe.jpg');
 INSERT INTO `team` VALUES ('22', '6', 'Andrew Hughes', '+1-225-555-0149', '14bd12eefd02.jpg');
 INSERT INTO `team` VALUES ('24', '8', 'Kyle Freeman', '+1-614-555-0188', 'ad54fe48d8b6.jpg');
 INSERT INTO `team` VALUES ('25', '9', 'Dylan Payne', '+1-303-555-0106', '57825c4852a7.jpg');
@@ -681,7 +709,7 @@ CREATE TABLE `tickets` (
 -- ----------------------------
 -- Records of tickets
 -- ----------------------------
-INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Egestasm lectusn', '2', '1', '2016-10-07 21:22:42', '2016-10-04 21:45:47');
+INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Egestasm lectusn', '4', '1', '2016-10-24 17:16:03', '2016-10-04 21:45:47');
 
 -- ----------------------------
 -- Table structure for ticket_categories
@@ -735,7 +763,7 @@ CREATE TABLE `users` (
 -- Records of users
 -- ----------------------------
 INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$gabEFku4DUe48sMZBAQnd.q0jxa4W1FBvtbBgYk04RTKgbsu6Tk4q', 'desenvolvimento@dzoe.com.br', '3');
-INSERT INTO `users` VALUES ('5', 'criacao', '$2y$10$VaNrAuzM.bCZSO2EhlPGgOmGKBjnc7cWN3QJJpgCsiPR1L2QXGOhq', 'criacao@dzoe.com.br', '2');
+INSERT INTO `users` VALUES ('5', 'criacao', '$2y$10$VaNrAuzM.bCZSO2EhlPGgOmGKBjnc7cWN3QJJpgCsiPR1L2QXGOhq', 'criacao@dzoe.com.brd', '2');
 INSERT INTO `users` VALUES ('6', 'hughes', '$2y$10$laNL8N9tDb.Rp3.ZiauyH.3v0avoKv0sdC8eDfXqwMgIioYJNqR3W', 'hughes@hughes.com', '2');
 INSERT INTO `users` VALUES ('8', 'freeman', '$2y$10$N57GGtWvbTnqslljBYywyucOxWZfZnF.Iuhq5nKX8awU/jRqiImwK', 'freeman@freeman.com', '2');
 INSERT INTO `users` VALUES ('9', 'payne', '$2y$10$0CuixOmblvNYTry/4iBhu..Wj4RQyw/eUokQvVhzkjkjEbgemzNlC', 'payne@payne.com', '2');
