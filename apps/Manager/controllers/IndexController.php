@@ -6,6 +6,7 @@ use Manager\Models\Team               as Team,
     Manager\Models\Tasks              as Tasks,
     Manager\Models\Tickets            as Tickets,
     Manager\Models\Projects           as Projects,
+    Manager\Models\InvoicePayments  as InvoicePayments,
     Manager\Models\TaskCollaborators  as TaskCollaborators;
 
 class IndexController extends ControllerBase
@@ -26,14 +27,14 @@ class IndexController extends ControllerBase
         $this->view->crud = $this->configuration->client_crud;
       break;
     }
+
     $this->assets->addCss("assets/manager/css/pages/dashboard.css");
 
       $member = Team::findFirstByUid($this->rhyno_user->_);
       // create a redirect for clients
 
-      $p = ["pending"=>0,"completed"=>0,"canceled"=>0,"total"=>0];
+      $p = ["pending"=>0,"completed"=>0,"canceled"=>0];
       foreach (Projects::find() as $project) {
-        $p['total'] = $p['total'] + 1;
         switch ($project->status){
           case 1 : $p['pending']    = $p['pending'] + 1 ; break;
           case 2 : $p['completed']  = $p['completed'] + 1 ; break;
@@ -41,9 +42,8 @@ class IndexController extends ControllerBase
         }
       }
 
-      $t = ["pending"=>0,"completed"=>0,"canceled"=>0,"total"=>0];
+      $t = ["pending"=>0,"completed"=>0,"canceled"=>0];
       foreach (Tasks::find() as $task) {
-        $t['total'] = $t['total'] + 1;
         switch ($task->status){
           case 1 : $t['pending']    = $t['pending'] + 1 ; break;
           case 2 : $t['completed']  = $t['completed'] + 1 ; break;
@@ -51,9 +51,8 @@ class IndexController extends ControllerBase
         }
       }
 
-      $k = ["open"=>0,"pending"=>0,"closed"=>0,"total"=>0];
+      $k = ["open"=>0,"pending"=>0,"closed"=>0];
       foreach (Tickets::find() as $ticket) {
-        $k['total'] = $k['total'] + 1;
         switch ($ticket->status){
           case 1 : $k['open']    = $k['open'] + 1 ; break;
           case 2 : $k['open']    = $k['open'] + 1 ; break;
@@ -62,9 +61,43 @@ class IndexController extends ControllerBase
         }
       }
 
-      $this->view->project = [ "pending" => $p['pending'],"completed" => $p['completed'],"canceled" => $p['canceled'],"total" => $p['total'] ];
-      $this->view->tasks   = [ "pending" => $t['pending'],"completed" => $t['completed'],"canceled" => $t['canceled'],"total" => $t['total'], 'collaborating' => TaskCollaborators::findByMember($member->_)->count() ];
-      $this->view->tickets = [ "open"    => $k['open'],"pending" => $k['pending'],"closed" => $k['closed'],"total" => $k['total'] ];
+      $sun = new \DateTime("last Sunday");
+      $sat = new \DateTime("next Saturday");
 
+      $days   = ["sun" => 0,"mon" => 0,"tue" => 0,"wed" => 0,"thu" => 0,"fri" => 0,"sat" => 0,];
+      $months = ["jan" => 0,"feb" => 0,"mar" => 0,"apr" => 0,"may" => 0,"jun" => 0,"jul" => 0,"agu" => 0,"sep" => 0,"oct" => 0,"nov" => 0,"dec" => 0];
+
+      $weekly = InvoicePayments::find([
+        'conditions' => 'date BETWEEN :start: AND :end:',
+        'bind' => [
+          "start" => $sun->format("Y-m-d H:i:s"),
+          "end" => $sat->format("Y-m-d H:i:s"),
+        ]
+      ]);
+
+      $monthly = InvoicePayments::find([
+        'conditions' => 'date BETWEEN :start: AND :end:',
+        'bind' => [
+          "start" => (new \DateTime("first day of January"))->format("Y-m-d H:i:s"),
+          "end"   => (new \DateTime("last day of December"))->format("Y-m-d H:i:s")
+        ]
+      ]);
+
+      foreach ($weekly as $w)
+      {
+        $d = strtolower((new \DateTime($w->date))->format("D"));
+        $days[$d] = $days[$d] + ($w->amount / 100);
+      }
+      foreach ($monthly as $m)
+      {
+        $d = strtolower((new \DateTime($m->date))->format("M"));
+        $months[$d] = $months[$d] + ($m->amount / 100);
+      }
+
+      $this->view->project = [ "pending" => $p['pending'],"completed" => $p['completed'],"canceled" => $p['canceled']];
+      $this->view->tasks   = [ "pending" => $t['pending'],"completed" => $t['completed'],"canceled" => $t['canceled']];
+      $this->view->tickets = [ "open"    => $k['open'],"pending" => $k['pending'],"closed" => $k['closed'],"total" => $k['total'] ];
+      $this->view->weekly  = (object) $days;
+      $this->view->monthly = (object) $months;
   }
 }

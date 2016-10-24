@@ -1,82 +1,109 @@
 <div class="main-content no-gutter">
   <section id="dashboard">
+
+    <div class="row">
+      <div class="col l4 m6 s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Project Statistics
+            </div>
+          </div>
+          <div class="panel-body">
+
+            <canvas width="100" height="50"
+
+            data-chart="doughnut"
+            data-title=""
+            data-labels="In Progress, Completed"
+            data-values="<?php echo "{$project['pending']},{$project['completed']}"; ?>"
+            </canvas>
+            </div>
+          </div>
+        </div>
+      <div class="col l4 m6 s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Tasks Statistics
+            </div>
+          </div>
+          <div class="panel-body">
+
+            <canvas width="100" height="50"
+
+            data-chart="doughnut"
+            data-title=""
+            data-labels="In Progress, Completed"
+            data-values="<?php echo "{$tasks['pending']},{$tasks['completed']}"; ?>"
+            </canvas>
+            </div>
+          </div>
+        </div>
+      <div class="col l4 m6 s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Tickets Statistics
+            </div>
+          </div>
+          <div class="panel-body">
+
+            <canvas width="100" height="50"
+
+            data-chart="doughnut"
+            data-title=""
+            data-labels="Open, Pending ,Closed"
+            data-values="<?php echo "{$tickets['open']},{$tickets['pending']},{$tickets['closed']}"; ?>"
+            </canvas>
+            </div>
+          </div>
+        </div>
+    </div>
+
+
     <div class="row">
 
-      <div class="col s12 m4">
-				<div class="panel panel-stats main lighten-1 white-text z-depth-1">
-					<div class="panel-header">
-						<div class="title">
-							Projects
-						</div>
-					</div>
+    <div class="col l6 m12 s12">
+      <div class="panel panel-bordered z-depth-1">
+        <div class="panel-header">
+          <div class="title">
+            Monthly Payments Records
+          </div>
+        </div>
+        <div class="panel-body">
 
-					<div class="panel-footer valign-wrapper">
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $project['pending']; ?></div>
-							<div class="description">In Process</div>
-						</div>
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $project['completed']; ?></div>
-							<div class="description">Completed</div>
-						</div>
-						<div class="col s4 valign center-align">
-							<div class="value"><?php echo $project['total']; ?></div>
-							<div class="description">Total</div>
-						</div>
-					</div>
-				</div>
-			</div>
+          <canvas width="100" height="50"
 
-      <div class="col s12 m4">
-				<div class="panel panel-stats main lighten-1 white-text z-depth-1">
-					<div class="panel-header">
-						<div class="title">
-							My Tasks
-						</div>
-					</div>
+          data-chart="line"
+          data-title="Amount"
+          data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Agu,Sep,Oct,Nov,Dec"
+          data-values="<?php echo "{$monthly->jan},{$monthly->feb},{$monthly->mar},{$monthly->apr},{$monthly->may},{$monthly->jun},{$monthly->jul},{$monthly->agu},{$monthly->sep},{$monthly->oct},{$monthly->nov},{$monthly->dec}"; ?>"
+          </canvas>
+          </div>
+        </div>
+      </div>
 
-					<div class="panel-footer valign-wrapper">
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $tasks['collaborating']; ?></div>
-							<div class="description">Collaborating</div>
-						</div>
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $tasks['pending']; ?></div>
-							<div class="description">Pending</div>
-						</div>
-						<div class="col s4 valign center-align">
-							<div class="value"><?php echo $tasks['completed']; ?></div>
-							<div class="description">Completed</div>
-						</div>
-					</div>
-				</div>
-			</div>
+      <div class="col l6 m12 s12">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Weekly Payments Records
+            </div>
+          </div>
+          <div class="panel-body">
 
-      <div class="col s12 m4">
-				<div class="panel panel-stats main lighten-1 white-text z-depth-1">
-					<div class="panel-header">
-						<div class="title">
-							Tickets
-						</div>
-					</div>
+            <canvas width="100" height="50"
 
-					<div class="panel-footer valign-wrapper">
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $tickets['open']; ?></div>
-							<div class="description">Open</div>
-						</div>
-						<div class="col s4 valign center-align bordered">
-							<div class="value"><?php echo $tickets['pending']; ?></div>
-							<div class="description">In Progress</div>
-						</div>
-						<div class="col s4 valign center-align">
-							<div class="value"><?php echo $tickets['closed']; ?></div>
-							<div class="description">Closed</div>
-						</div>
-					</div>
-				</div>
-			</div>
+            data-chart="bar"
+            data-title="Amount"
+            data-labels="Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday"
+            data-values="<?php echo "{$weekly->sun},{$weekly->mon},{$weekly->tue},{$weekly->wed},{$weekly->thu},{$weekly->fri},{$weekly->sat}"; ?>"
+            </canvas>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    </div>
   </section>
 </div>

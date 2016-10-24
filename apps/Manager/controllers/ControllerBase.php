@@ -53,6 +53,7 @@ class ControllerBase extends Controller
          ->addJs("assets/manager/addons/amcharts3/amcharts/amcharts.js")
          ->addJs("assets/manager/addons/amcharts3/amcharts/themes/light.js")
          ->addJs("assets/manager/addons/amcharts3/amcharts/pie.js")
+         ->addJs("assets/manager/js/Chart.js")
          ->addJs('assets/manager/js/main.js');
 
     #    SETS SESSION TOKENS GLOBALY ACCESSABLE
