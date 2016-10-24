@@ -2,7 +2,7 @@
 
   function AjaxForm(form)
   {
-    let $this   = $(form),
+    var $this   = $(form),
         action  = $this.attr("action"),
         method  = $this.attr("method"),
         inputs  = $this.find("input:not(:file):not(:submit):not(:checkbox) , textarea, select, input:hidden, input:checked"),
@@ -10,13 +10,13 @@
         flags   = {},
         content = new FormData();
 
-    for (let i = 0; i < inputs.length; ++i){
+    for (var i = 0; i < inputs.length; ++i){
       content.append($(inputs[i]).attr("name"), $(inputs[i]).val()); // Add all fields automatic
     }
 
     //  Loop & append files with file data
     if (files.length) {
-      for (let i = 0; i < files.length; ++i) {
+      for (var i = 0; i < files.length; ++i) {
         if (files[i].files[i] != undefined) {
           content.append(files.eq(i).attr("name"), files[i].files[i], files[i].files[i].name); // add files if exits
         }
@@ -59,7 +59,7 @@
     $(this).parent().find("input:checkbox").click();
   })
   .delegate("select[checkbox]", "change", function (e) {
-    let checkbox = $(this).attr("checkbox"),
+    var checkbox = $(this).attr("checkbox"),
         chs = $("input:checkbox[name='" + checkbox + "']");
     $.ajax({
       url: $(this).data("ajax"),
@@ -127,13 +127,13 @@
       url: "/currencyRates",
       type: "GET",
       success: function (r){
-        const currency = $("[data-convert]").eq(0).data('currency'),
+        var currency = $("[data-convert]").eq(0).data('currency'),
               rate     = r.rates[currency]
 
         $("[data-convert]").each(function(){
-          const $this = $(this);
+          var $this = $(this);
           $this.ready(function(){
-            let value = ($this.data("convert") / 100)
+            var value = ($this.data("convert") / 100)
 
             if(!rate){
               $this.attr("data-tooltip", currencyFormat(value, "$") +" "+ r.base )
@@ -177,14 +177,14 @@
     Materialize.toast(title, time, toast);
   }
 
-  const $ModalTrigger = $('[data-ajax]');
+  var $ModalTrigger = $('[data-ajax]');
 
   /********************************
   Modal Templating
   ********************************/
   if ($ModalTrigger.length) {
     $ModalTrigger.each(function () {
-      const $this = $(this);
+      var $this = $(this);
 
       $this.on("click", function () {
         $.ajax({
@@ -239,15 +239,34 @@
 
   function maskup()
   {
-    let $this    = $("[data-mask]")
+    var $this    = $("[data-mask]")
 
     $this.each(function(){
-      let mask     = $(this).data("mask"),
+      var mask     = $(this).data("mask"),
           reverse  = $(this).data("mask-reverse")
       $(this).mask(mask,{
         "reverse" : reverse
       })
     })
+  }
+
+  if($("[data-chart]").length)
+  {
+    var $this  = $("[data-chart]"),
+        type   = $this.data("chart"),
+        title  = $this.data("title"),
+        labels = $this.data("labels").split(","),
+        values = $this.data("values").split(",");
+    var Lchart = new Chart($this,{
+          type: type,
+          data: {
+            labels: labels,
+            datasets: [{
+                label: title,
+                data: values,
+            }]
+          }
+        });
   }
 
 })(jQuery);

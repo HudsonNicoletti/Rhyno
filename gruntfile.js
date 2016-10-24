@@ -10,9 +10,18 @@ module.exports = function(grunt){
              { dest:  'public/assets/manager/js/main.js', src: 'public/assets/manager/js/compiled/*.js' }
            ]
           }
-        }
+        },
+
+        uglify: {
+            my_target: {
+                files: {
+                    'public/assets/manager/js/main.js': ['public/assets/manager/js/main.js']
+                }
+            }
+        },
     });
 
     grunt.loadNpmTasks('grunt-contrib-concat');
-    grunt.registerTask('default', ['concat']);
+    grunt.loadNpmTasks('grunt-contrib-uglify');
+    grunt.registerTask('default', ['concat','uglify']);
 }
