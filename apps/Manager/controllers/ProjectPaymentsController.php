@@ -145,6 +145,7 @@ class ProjectPaymentsController extends ControllerBase
         $pay->project = $this->project->_;
         $pay->amount  = $this->request->getPost("value","int");
         $pay->method  = $this->request->getPost("method","int");
+        $pay->payer   = $this->rhyno_user->_;
         $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
       $pay->save();
 
@@ -355,6 +356,7 @@ class ProjectPaymentsController extends ControllerBase
           $pay->invoice = $this->invoice->_;
           $pay->amount  = $pp->value;
           $pay->method  = 2;
+          $pay->payer   = $this->rhyno_user->_;
           $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
         $pay->save();
         $redirect = "#success";
@@ -444,6 +446,7 @@ class ProjectPaymentsController extends ControllerBase
             $pay->invoice = $this->invoice->_;
             $pay->amount  = $total_value;
             $pay->method  = 3;
+            $pay->payer   = $this->rhyno_user->_;
             $pay->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
           $pay->save();
 

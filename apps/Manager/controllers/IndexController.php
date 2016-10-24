@@ -14,15 +14,16 @@ class IndexController extends ControllerBase
 {
   public function IndexAction()
   {
+
+    $sun = new \DateTime("last Sunday");
+    $sat = new \DateTime("next Saturday");
+
+    $days   = ["sun" => 0,"mon" => 0,"tue" => 0,"wed" => 0,"thu" => 0,"fri" => 0,"sat" => 0,];
+    $months = ["jan" => 0,"feb" => 0,"mar" => 0,"apr" => 0,"may" => 0,"jun" => 0,"jul" => 0,"agu" => 0,"sep" => 0,"oct" => 0,"nov" => 0,"dec" => 0];
+
     switch($this->rhyno_user->permission)
     {
       case $this->permissions->admin:
-
-        $sun = new \DateTime("last Sunday");
-        $sat = new \DateTime("next Saturday");
-
-        $days   = ["sun" => 0,"mon" => 0,"tue" => 0,"wed" => 0,"thu" => 0,"fri" => 0,"sat" => 0,];
-        $months = ["jan" => 0,"feb" => 0,"mar" => 0,"apr" => 0,"may" => 0,"jun" => 0,"jul" => 0,"agu" => 0,"sep" => 0,"oct" => 0,"nov" => 0,"dec" => 0];
 
         $weekly = InvoicePayments::find([
           'conditions' => 'date BETWEEN :start: AND :end:',
@@ -93,6 +94,22 @@ class IndexController extends ControllerBase
         $projects = Projects::findByClient($this->rhyno_user_info->_);
         $tickets  = Tickets::findByUid($this->rhyno_user->_);
 
+        $monthly = InvoicePayments::find([
+          'conditions' => 'payer = :payer: AND date BETWEEN :start: AND :end:',
+          'bind' => [
+            "payer" => $this->rhyno_user->_,
+            "start" => (new \DateTime("first day of January"))->format("Y-m-d H:i:s"),
+            "end"   => (new \DateTime("last day of December"))->format("Y-m-d H:i:s")
+          ]
+        ]);
+
+        foreach ($monthly as $m)
+        {
+          $d = strtolower((new \DateTime($m->date))->format("M"));
+          $months[$d] = $months[$d] + ($m->amount / 100);
+        }
+
+        $this->view->monthly = (object) $months;
         $this->view->pick("index/client/index");
         $this->view->crud = $this->configuration->client_crud;
       break;
