@@ -267,10 +267,13 @@
                   label: title,
                   data: values,
                   backgroundColor: [
-                    '#'+Math.floor(Math.random()*16777215).toString(16),
-                    '#'+Math.floor(Math.random()*16777215).toString(16),
-                    '#'+Math.floor(Math.random()*16777215).toString(16),
-                    '#'+Math.floor(Math.random()*16777215).toString(16)
+                    '#26a69a',
+                    '#0d47a1',
+                    '#b71c1c',
+                    '#29b6f6',
+                    '#f57f17',
+                    '#2e7d32',
+                    '#0097a7',
                 ]
               }]
             }
