@@ -5,19 +5,19 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
 
               <?php if($crud->projectfiles_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectrequests_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
               <?php endif; ?>
 
-              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -30,7 +30,7 @@
       <div class="col s12">
         <div class="btn-group pull-right">
           <?php if($payments->paypal): ?>
-          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/paypal" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
+          <form action="<?php echo $staticUrl;?>/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/paypal" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
             <button type="submit" class="btn blue waves-effect waves-light">
               <span class="fa fa-paypal"></span>
@@ -38,7 +38,7 @@
             </button>
           </form>
         <?php endif; if($payments->stripe): ?>
-          <form action="/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/stripe" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
+          <form action="<?php echo $staticUrl;?>/project/<?php echo $project->unique; ?>/invoices/<?php echo $invoice->unique; ?>/pay/stripe" method="post" accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
             <button type="button" class="btn pink accent-2 waves-effect waves-light stripe-toggle">
               <span class="fa fa-cc-stripe"></span>

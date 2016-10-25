@@ -103,7 +103,7 @@ class SettingsAdministratorsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Admins have been updated!";
-      $this->flags['redirect']   = "/settings/administrators";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/administrators";
 
     endif;
 
@@ -154,10 +154,10 @@ class SettingsAdministratorsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "manage" ):
         $modal_form   = true;
-        $modal_action = "/settings/administrators/save";
+        $modal_action = "{$this->rhyno_url}/settings/administrators/save";
         $modal_header = "Manage Admininstrators";
         $modal_card = [];
-        
+
         ($this->configuration->team_notification->member_permission_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null ;
 
         foreach(Users::find(["permission >= '{$this->permissions->admin}'"]) as $admin)
@@ -175,7 +175,7 @@ class SettingsAdministratorsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

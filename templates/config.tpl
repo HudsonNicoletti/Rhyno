@@ -17,6 +17,7 @@ email     = {{{mail_mail}}}
 name      = {{{mail_name}}}
 
 [application]
+baseUri          = {{{app_base}}}
 logo             = {{{app_logo}}}
 title            = {{{app_title}}}
 token            = {{{app_token}}}

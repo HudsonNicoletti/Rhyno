@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/settings">Overview</a></li>
-              <li><a href="/settings/permissions/">Permissions</a></li>
-              <li><a href="/settings/notifications/">Notifications</a></li>
-              <li class="active"><a href="/settings/administrators/">Administrators</a></li>
-              <li><a href="/settings/payments/">Payments</a></li>
-              <li><a href="/settings/email/">E-Mail</a></li>
-              <li><a href="/settings/server/">Server</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/permissions/">Permissions</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/notifications/">Notifications</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/settings/administrators/">Administrators</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/payments/">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/email/">E-Mail</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/server/">Server</a></li>
             </ul>
           </div>
         </nav>
@@ -24,7 +24,7 @@
           <div class="row">
             <br>
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/settings/administrators/manage">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/settings/administrators/manage">
                 <i class="material-icons">people</i>
                 Manage Admins
               </button>
@@ -42,7 +42,7 @@
                     <tr data-searchable >
                       <td>
                         <div class="chip">
-                          <img src="/assets/manager/images/avatar/<?php echo $admin->image ?: 'placeholder/'.substr($admin->name,0,1).'.jpg'; ?>" alt="<?php echo $admin->name; ?>">
+                          <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $admin->image ?: 'placeholder/'.substr($admin->name,0,1).'.jpg'; ?>" alt="<?php echo $admin->name; ?>">
                           <?php echo $admin->name; ?>
                         </div>
                       </td>

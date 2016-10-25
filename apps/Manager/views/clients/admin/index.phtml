@@ -13,7 +13,7 @@
     				</div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/client/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/client/create">
                 <span class="fa fa-plus"></span>
                 New Client
               </button>
@@ -34,7 +34,7 @@
                     <tr data-searchable >
                         <td>
                           <div class="chip">
-                            <img src="/assets/manager/images/avatar/<?php echo $client->image ?: 'placeholder/'.substr($client->name,0,1).'.jpg'; ?>" alt="<?php echo $client->name; ?>">
+                            <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $client->image ?: 'placeholder/'.substr($client->name,0,1).'.jpg'; ?>" alt="<?php echo $client->name; ?>">
                             <?php echo $client->name; ?>
 
                             <?php if($client->company): ?>
@@ -50,13 +50,13 @@
                         <td><?php echo $client->currency; ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/client/view/<?php echo $client->_ ;?>">
+                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/client/view/<?php echo $client->_ ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/client/modify/<?php echo $client->_ ;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/client/modify/<?php echo $client->_ ;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/client/remove/<?php echo $client->_ ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/client/remove/<?php echo $client->_ ;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

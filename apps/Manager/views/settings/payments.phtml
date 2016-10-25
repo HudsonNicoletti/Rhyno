@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/settings">Overview</a></li>
-              <li><a href="/settings/permissions/">Permissions</a></li>
-              <li><a href="/settings/notifications/">Notifications</a></li>
-              <li><a href="/settings/administrators/">Administrators</a></li>
-              <li class="active"><a href="/settings/payments/">Payments</a></li>
-              <li><a href="/settings/email/">E-Mail</a></li>
-              <li><a href="/settings/server/">Server</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/permissions/">Permissions</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/notifications/">Notifications</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/administrators/">Administrators</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/settings/payments/">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/email/">E-Mail</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/server/">Server</a></li>
             </ul>
           </div>
         </nav>
@@ -36,7 +36,7 @@
           </div>
           <div class="panel-body">
             <div class="row">
-              <form action="/settings/payments/paypal/save" method="post" accept-charset="utf8" role="AjaxForm">
+              <form action="<?php echo $staticUrl;?>/settings/payments/paypal/save" method="post" accept-charset="utf8" role="AjaxForm">
                 <?php echo $form->render("security"); ?>
 
                 <div class="input-field col s12">
@@ -81,7 +81,7 @@
           </div>
           <div class="panel-body">
             <div class="row">
-              <form action="/settings/payments/stripe/save" method="post" accept-charset="utf8" role="AjaxForm">
+              <form action="<?php echo $staticUrl;?>/settings/payments/stripe/save" method="post" accept-charset="utf8" role="AjaxForm">
                 <?php echo $form->render("security"); ?>
 
                 <div class="input-field col s12">
@@ -121,7 +121,7 @@
           </div>
           <div class="panel-body">
             <div class="row">
-              <form action="/settings/payments/taxes/save" method="post" accept-charset="utf8" role="AjaxForm">
+              <form action="<?php echo $staticUrl;?>/settings/payments/taxes/save" method="post" accept-charset="utf8" role="AjaxForm">
                 <?php echo $form->render("security"); ?>
 
                 <div class="input-field col s12">

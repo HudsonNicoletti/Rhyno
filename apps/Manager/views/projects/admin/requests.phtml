@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -57,7 +57,7 @@
                       <td><?php echo (new DateTime($request->date))->format($date_format); ?></td>
                       <td>
                         <div class="btn-group">
-                          <form action="/project/<?php echo $project->unique;?>/requests/update/<?php echo $request->unique;?>" role="AjaxForm" method="post" class="inline-block">
+                          <form action="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests/update/<?php echo $request->unique;?>" role="AjaxForm" method="post" class="inline-block">
                             <?php echo $form->render("security"); ?>
                             <?php if($request->status == 1): ?>
                               <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
@@ -70,10 +70,10 @@
                               </button>
                             <?php endif; ?>
                           </form>
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/overview/<?php echo $request->unique;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/requests/overview/<?php echo $request->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/requests/remove/<?php echo $request->unique;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/requests/remove/<?php echo $request->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
                         </div>

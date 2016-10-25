@@ -6,8 +6,8 @@
           <nav>
           	<div class="nav-wrapper">
         		<ul class="right">
-        			<li><a href="/projects">All Projects</a></li>
-        			<li class="active"><a href="/project/categories">Categories</a></li>
+        			<li><a href="<?php echo $staticUrl;?>/projects">All Projects</a></li>
+        			<li class="active"><a href="<?php echo $staticUrl;?>/project/categories">Categories</a></li>
             </ul>
         	</div>
         </nav>
@@ -26,7 +26,7 @@
     				</div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/categories/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/categories/create">
                 <span class="fa fa-plus"></span>
                 New Category
               </button>
@@ -48,10 +48,10 @@
                     </td>
                     <td class="right">
                       <div class="btn-group">
-                        <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/categories/modify/<?php echo $category->_ ;?>">
+                        <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/categories/modify/<?php echo $category->_ ;?>">
                           <i class="material-icons">settings</i>
                         </button>
-                        <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/categories/remove/<?php echo $category->_ ;?>">
+                        <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/categories/remove/<?php echo $category->_ ;?>">
                           <i class="material-icons">close</i>
                         </button>
                       </div>

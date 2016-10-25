@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -21,16 +21,16 @@
     <div class="row">
       <div class="col s12">
         <div class="btn-group pull-right">
-          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $estimate->unique;?>">
+          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/remove/<?php echo $estimate->unique;?>">
             <i class="material-icons">clear</i>
             Delete Estimate
           </button>
-          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/modify/<?php echo $estimate->unique;?>">
+          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/modify/<?php echo $estimate->unique;?>">
             <i class="material-icons">settings</i>
             Edit Estimate
           </button>
           <?php if(in_array($estimate->status,[1,4,5])): ?>
-          <form action="/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm" class="inline-block">
+          <form action="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates/send/<?php echo $estimate->unique; ?>" method="post"  accept-charset="utf8" role="AjaxForm" class="inline-block">
             <?php echo $form->render("security"); ?>
             <button type="submit" class="btn teal lighten-1 waves-effect waves-light">
               <i class="material-icons">send</i>
@@ -124,7 +124,7 @@
             <div class="row">
               <br>
               <div class="col s12">
-                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/create">
+                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/create">
                   <span class="fa fa-plus"></span>
                   New Item
                 </button>
@@ -156,10 +156,10 @@
                         <td>$<?php echo number_format(( ($item->price * $item->amount ) / 100),2,',','.'); ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/modify/<?php echo $item->unique;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/modify/<?php echo $item->unique;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/remove/<?php echo $item->unique;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/<?php echo $estimate->unique;?>/item/remove/<?php echo $item->unique;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

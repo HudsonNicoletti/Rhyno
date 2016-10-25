@@ -58,7 +58,7 @@ class TicketCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Category successfully created!";
-      $this->flags['redirect']   = "/ticket/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
 
     endif;
 
@@ -108,7 +108,7 @@ class TicketCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Category successfully updated!";
-      $this->flags['redirect']   = "/ticket/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
 
     endif;
 
@@ -167,7 +167,7 @@ class TicketCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Category successfully removed!";
-      $this->flags['redirect']   = "/ticket/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
 
     endif;
 
@@ -220,17 +220,17 @@ class TicketCategoriesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/ticket/categories/new";
+        $modal_action = "{$this->rhyno_url}/ticket/categories/new";
         $modal_header = "Create new ticket category!";
       elseif( $method == "modify" ):
         $modal_form   = true;
-        $modal_action = "/ticket/categories/update/{$unique}";
+        $modal_action = "{$this->rhyno_url}/ticket/categories/update/{$unique}";
         $modal_header = "Update ticket category!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$category->category);
       elseif( $method == "remove" ):
         $modal_form   = true;
-        $modal_action = "/ticket/categories/delete/{$unique}";
+        $modal_action = "{$this->rhyno_url}/ticket/categories/delete/{$unique}";
         $modal_header = "Remove ticket category!";
       endif;
 
@@ -245,7 +245,7 @@ class TicketCategoriesController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

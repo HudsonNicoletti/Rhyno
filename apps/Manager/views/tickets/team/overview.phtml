@@ -8,7 +8,7 @@
             <div class="row">
 
               <div class="col s12">
-                <img src="/assets/manager/images/avatar/<?php echo $ticket->image ?: 'placeholder/'.substr($ticket->name,0,1).'.jpg'; ?>" class="circle z-depth-1">
+                <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $ticket->image ?: 'placeholder/'.substr($ticket->name,0,1).'.jpg'; ?>" class="circle z-depth-1">
 
                 <div class="name"><?php echo $ticket->name; ?></div>
                 <div class="location"><?php echo $ticket->company; ?></div>
@@ -81,27 +81,27 @@
 
 
               <?php if($crud->tickets_create): ?>
-              <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/ticket/modify/<?php echo $ticket->unique ;?>">
+              <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/ticket/modify/<?php echo $ticket->unique ;?>">
                 <i class="material-icons">settings</i>
                 Edit Ticket
               </button>
               <?php endif; ?>
               <?php if($crud->tickets_delete): ?>
-              <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/ticket/remove/<?php echo $ticket->unique ;?>">
+              <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/ticket/remove/<?php echo $ticket->unique ;?>">
                 <i class="material-icons">close</i>
                 Delete Ticket
               </button>
               <?php endif; ?>
 
               <?php if(in_array($ticket->status,[1,2])): ?>
-                <form action="/ticket/status/progress/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="<?php echo $staticUrl;?>/ticket/status/progress/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn amber accent-4 waves-effect waves-light">
                     <i class="material-icons">swap_calls</i>
                     Set In Progress
                   </button>
                 </form>
-                <form action="/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="<?php echo $staticUrl;?>/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn teal darken-1 waves-effect waves-light">
                     <i class="material-icons">check</i>
@@ -109,7 +109,7 @@
                   </button>
                 </form>
               <?php elseif($ticket->status == 3 ): ?>
-                <form action="/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="<?php echo $staticUrl;?>/ticket/status/close/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn teal darken-1 waves-effect waves-light">
                     <i class="material-icons">check</i>
@@ -117,7 +117,7 @@
                   </button>
                 </form>
               <?php elseif($ticket->status == 4 ): ?>
-                <form action="/ticket/status/reopen/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
+                <form action="<?php echo $staticUrl;?>/ticket/status/reopen/<?php echo $ticket->unique;?>" method="post" role="AjaxForm" class="inline-block">
                   <?php echo $form->render("security"); ?>
                   <button type="submit" class="btn amber accent-4 waves-effect waves-light">
                     <i class="material-icons">call_made</i>
@@ -141,7 +141,7 @@
                   <?php foreach($responses as $response): ?>
                   <div class="row message <?php echo ($response->user == $me ? 'sent' : 'received');?>">
 										<div class="col s12">
-											<img src="/assets/manager/images/avatar/<?php echo $response->image ?: 'placeholder/'.substr($response->name,0,1).'.jpg'; ?>" alt="<?php echo $response->name; ?>" class="circle responsive-img <?php echo ($response->user == $me ? 'left-aligned' : 'right-aligned');?>">
+											<img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $response->image ?: 'placeholder/'.substr($response->name,0,1).'.jpg'; ?>" alt="<?php echo $response->name; ?>" class="circle responsive-img <?php echo ($response->user == $me ? 'left-aligned' : 'right-aligned');?>">
 											<div class="text">
 												<div class="name"><?php echo $response->name; ?> <small class="teal-text text-darken-3"><?php echo(new DateTime($response->date))->format($date_format); ?></small></div>
 
@@ -158,7 +158,7 @@
             </div>
           </div>
           <div class="panel-footer">
-            <form action="/ticket/send/<?php echo $ticket->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="<?php echo $staticUrl;?>/ticket/send/<?php echo $ticket->unique ;?>" method="post" accept-charset="utf8" role="AjaxForm">
               <?php echo $form->render("security"); ?>
               <input type="text" name="text" placeholder="Type a message and hit 'enter' to send">
             </form>

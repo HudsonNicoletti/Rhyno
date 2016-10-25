@@ -110,7 +110,7 @@
   if ($("[data-convert]").length) {
 
     $.ajax({
-      url: "/currencyRates",
+      url: "./currencyRates",
       type: "GET",
       success: function (r) {
         var currency = $("[data-convert]").eq(0).data('currency'),

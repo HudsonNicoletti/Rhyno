@@ -109,7 +109,7 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully created!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -187,7 +187,7 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully updated!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -238,7 +238,7 @@ class ProjectInvoiceItemsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Invoice item successfully removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}";
 
     endif;
 
@@ -299,13 +299,13 @@ class ProjectInvoiceItemsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/new";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/new";
         $modal_header = "Create a invoice item!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/update/{$this->uniqueT}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/update/{$this->uniqueT}";
         $modal_header = "Update Project invoice item!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$this->item->title);
@@ -316,7 +316,7 @@ class ProjectInvoiceItemsController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/delete/{$this->uniqueT}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices/{$this->uniqueI}/item/delete/{$this->uniqueT}";
         $modal_header = "Remove Project invoice item!";
 
         $modal_card = [
@@ -334,7 +334,7 @@ class ProjectInvoiceItemsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

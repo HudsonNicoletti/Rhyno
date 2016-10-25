@@ -290,7 +290,7 @@ class SettingsPermissionsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Permissions Updated!";
-      $this->flags['redirect']   = "/settings/permissions";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/permissions";
     endif;
 
     return $this->response->setJsonContent([

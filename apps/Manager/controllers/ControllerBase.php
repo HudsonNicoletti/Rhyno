@@ -19,6 +19,7 @@ use Phalcon\Mvc\Controller;
 
 class ControllerBase extends Controller
 {
+  protected $rhyno_url;
   protected $rhyno_token;
   protected $rhyno_id;
   protected $rhyno_date;
@@ -58,6 +59,7 @@ class ControllerBase extends Controller
          ->addJs('assets/manager/js/main.js');
 
     #    SETS SESSION TOKENS GLOBALY ACCESSABLE
+    $this->rhyno_url      = rtrim($this->url->getStatic(),'/');
     $this->rhyno_token    = $this->configuration->app->token;
     $this->rhyno_id       = $this->session->get($this->rhyno_token);
     $this->rhyno_date     = $this->configuration->app->date_format;
@@ -66,7 +68,7 @@ class ControllerBase extends Controller
     if($this->session->has($this->rhyno_token))
     {
       if($this->router->getControllerName() == 'login'):
-        return $this->response->redirect("/index");
+        return $this->response->redirect("{$this->rhyno_url}/index");
       endif;
 
       $id   = $this->session->get($this->rhyno_token);
@@ -90,36 +92,36 @@ class ControllerBase extends Controller
       if($user->permission >= $this->permissions->admin)
       {
         $nav = [
-          ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"],
-          ["active"=> ($cont === "tasks"),          "href" => "/tasks",    "label" => "My Tasks" ],
-          ["active"=> ($cont === "tickets"),        "href" => "/tickets",  "label" => "Tickets"  ],
-          ["active"=> (in_array($cont,$team,true)), "href" => "/team",     "label" => "Team"     ],
-          ["active"=> ($cont === "clients"),        "href" => "/clients",  "label" => "Clients"  ],
-          ["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ],
-          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"  ],
-          ["active"=> (in_array($cont,$sett,true)), "href" => "/settings", "label" => "Settings" ],
+          ["active"=> ($cont === "index"),          "href" => "{$this->rhyno_url}/",         "label" => "Dashboard"],
+          ["active"=> ($cont === "tasks"),          "href" => "{$this->rhyno_url}/tasks",    "label" => "My Tasks" ],
+          ["active"=> ($cont === "tickets"),        "href" => "{$this->rhyno_url}/tickets",  "label" => "Tickets"  ],
+          ["active"=> (in_array($cont,$team,true)), "href" => "{$this->rhyno_url}/team",     "label" => "Team"     ],
+          ["active"=> ($cont === "clients"),        "href" => "{$this->rhyno_url}/clients",  "label" => "Clients"  ],
+          ["active"=> (in_array($cont,$proj,true)), "href" => "{$this->rhyno_url}/projects", "label" => "Projects" ],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "{$this->rhyno_url}/finance",  "label" => "Finance"  ],
+          ["active"=> (in_array($cont,$sett,true)), "href" => "{$this->rhyno_url}/settings", "label" => "Settings" ],
         ];
       }
       elseif($user->permission == $this->permissions->team)
       {
         $nav = [
-          ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"],
-          ["active"=> ($cont === "tasks"),          "href" => "/tasks",    "label" => "My Tasks" ],
+          ["active"=> ($cont === "index"),          "href" => "{$this->rhyno_url}/",         "label" => "Dashboard"],
+          ["active"=> ($cont === "tasks"),          "href" => "{$this->rhyno_url}/tasks",    "label" => "My Tasks" ],
         ];
         # Handle Page Permissions
-        (!$this->configuration->team_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "/tickets",  "label" => "Tickets"  ]);
-        (!$this->configuration->team_crud->clients_page) ?: array_push($nav,["active"=> ($cont === "clients"), "href" => "/clients",  "label" => "Clients"  ]);
-        (!$this->configuration->team_crud->projects_page) ?: array_push($nav,["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ]);
+        (!$this->configuration->team_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "{$this->rhyno_url}/tickets",  "label" => "Tickets"  ]);
+        (!$this->configuration->team_crud->clients_page) ?: array_push($nav,["active"=> ($cont === "clients"), "href" => "{$this->rhyno_url}/clients",  "label" => "Clients"  ]);
+        (!$this->configuration->team_crud->projects_page) ?: array_push($nav,["active"=> (in_array($cont,$proj,true)), "href" => "{$this->rhyno_url}/projects", "label" => "Projects" ]);
       }
       elseif($user->permission <= $this->permissions->client)
       {
         $nav = [
-          ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"  ],
-          ["active"=> ($cont === "projects"),       "href" => "/projects", "label" => "My Projects"],
-          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"  ],
+          ["active"=> ($cont === "index"),          "href" => "{$this->rhyno_url}/",         "label" => "Dashboard"  ],
+          ["active"=> ($cont === "projects"),       "href" => "{$this->rhyno_url}/projects", "label" => "My Projects"],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "{$this->rhyno_url}/finance",  "label" => "Finance"  ],
         ];
 
-        (!$this->configuration->client_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "/tickets",  "label" => "Tickets"  ]);
+        (!$this->configuration->client_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "{$this->rhyno_url}/tickets",  "label" => "Tickets"  ]);
       }
 
       $this->view->user = $user;
@@ -129,16 +131,18 @@ class ControllerBase extends Controller
       $this->view->notifications    = $this->Notifications(4);
 
       $this->view->date_format = $this->configuration->app->date_format;
-      $this->view->navigation  = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/navigation.tpl"),[ 'nav' => $nav ]);
+      $this->view->navigation  = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/navigation.tpl"),[ 'nav' => $nav ]);
     }
     else
     {
       if($this->router->getControllerName() != 'login'):
-        return $this->response->redirect("/login");
+        return $this->response->redirect("{$this->rhyno_url}/login");
       endif;
     }
-    $this->view->logo = $this->configuration->app->logo;
+
+    $this->view->logo      = $this->configuration->app->logo;
     $this->view->pagetitle = $this->configuration->app->title;
+    $this->view->staticUrl = $this->rhyno_url;
   }
 
   protected function Notifications($limit,$offset=0)
@@ -196,7 +200,7 @@ class ControllerBase extends Controller
       $this->mail->functions->addAddress($u->email);
       $this->mail->functions->Subject = $t;
 
-      $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
+      $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
         'NOTIFICATION' => true,
         'SENDER'  => $this->configuration->app->title,
         'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
@@ -281,7 +285,7 @@ class ControllerBase extends Controller
 
   protected function CurrencyRateCheck()
   {
-    $json      = (object) json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json"),true);
+    $json      = (object) json_decode(file_get_contents(__DIR__."/../../../config/rates.json"),true);
     $today     = new \DateTime("now");
     $json_date = new \DateTime($json->date);
 
@@ -296,8 +300,8 @@ class ControllerBase extends Controller
       $result = curl_exec($ch);
       curl_close($ch);
 
-      file_put_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json", $result);
-      $json = (object) json_decode(file_get_contents($_SERVER['DOCUMENT_ROOT']."/config/rates.json"),true);
+      file_put_contents(__DIR__."/../../../config/rates.json", $result);
+      $json = (object) json_decode(file_get_contents(__DIR__."/../../../config/rates.json"),true);
     }
 
     return $json;
@@ -305,7 +309,7 @@ class ControllerBase extends Controller
 
   protected function UpdateConfigFile(array $line)
   {
-    $template = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/config.tpl"), [
+    $template = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/config.tpl"), [
       'db_host'       => $line['db_host'] ?: $this->configuration->database->host,
       'db_user'       => $line['db_user'] ?: $this->configuration->database->username,
       'db_pass'       => $line['db_pass'] ?: $this->configuration->database->password,
@@ -319,6 +323,7 @@ class ControllerBase extends Controller
       'mail_mail'     => $line['mail_mail'] ?: $this->configuration->mail->email,
       'mail_name'     => $line['mail_name'] ?: $this->configuration->mail->name,
 
+      'app_base'      => $line['app_base']      ?: $this->configuration->app->baseUri,
       'app_logo'      => $line['app_logo']      ?: $this->configuration->app->logo,
       'app_title'     => $line['app_title']     ?: $this->configuration->app->title,
       'app_token'     => $line['app_token']     ?: $this->configuration->app->token,
@@ -439,7 +444,7 @@ class ControllerBase extends Controller
       'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
     ]);
 
-    if(file_put_contents($_SERVER['DOCUMENT_ROOT']."/config/config.ini",$template))
+    if(file_put_contents(__DIR__."/../../../templates/config.tpl",$template))
     {
       return true;
     }

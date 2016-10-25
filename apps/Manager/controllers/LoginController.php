@@ -118,12 +118,12 @@ class LoginController extends ControllerBase
         $this->mail->functions->addAddress($user->email,  $user->name);
         $this->mail->functions->Subject = "Reset Password confirmation";
 
-        $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
+        $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
           'PASSWORD_RESET' => true,
           'SENDER'  => $this->configuration->app->title,
           'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
           'CODE'    => $code,
-          'LINK'    => "http://".$this->request->getHttpHost()."/login/confirmation/{$hash}",
+          'LINK'    => "{$this->rhyno_url}/login/confirmation/{$hash}",
           'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
         ]);
 
@@ -132,7 +132,7 @@ class LoginController extends ControllerBase
 
         $this->flags['toast']  = "success";
         $this->flags['title']  = "An E-Mail was sent to you! Please follow the instructions to create a new password.";
-        $this->flags['redirect'] = "/login/confirmation/{$hash}";
+        $this->flags['redirect'] = "{$this->rhyno_url}/login/confirmation/{$hash}";
       }
 
       return $this->response->setJsonContent([
@@ -152,10 +152,10 @@ class LoginController extends ControllerBase
       $hash = $this->dispatcher->getParam("hash");
 
       if(!$hash):
-        $this->response->redirect("/login");
+        $this->response->redirect("{$this->rhyno_url}/login");
 
       elseif(!RequestCodes::findFirstByHash($hash)):
-        $this->response->redirect("/login");
+        $this->response->redirect("{$this->rhyno_url}/login");
       endif;
 
       $form = new Form();
@@ -230,7 +230,7 @@ class LoginController extends ControllerBase
 
         $this->flags['toast']  = "success";
         $this->flags['title']  = "Your password has been reset! You will be redirected to the login screen.";
-        $this->flags['redirect'] = "/login";
+        $this->flags['redirect'] = "{$this->rhyno_url}/login";
       }
 
       return $this->response->setJsonContent([
@@ -288,7 +288,7 @@ class LoginController extends ControllerBase
 
         $this->flags['toast']     = "success";
         $this->flags['title']     = "Wellcome, {$name} !";
-        $this->flags['redirect']  = "/";
+        $this->flags['redirect']  = "{$this->rhyno_url}/";
       endif;
       return $this->response->setJsonContent([
         "toast"     =>  $this->flags['toast'],

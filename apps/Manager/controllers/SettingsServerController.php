@@ -96,7 +96,7 @@ class SettingsServerController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Server Configuration Updated!";
-      $this->flags['redirect']   = "/settings/server";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/server";
     endif;
 
     return $this->response->setJsonContent([

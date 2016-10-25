@@ -5,30 +5,30 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
 
               <?php if($crud->projecttasks_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectfiles_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectrequests_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectestimates_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectinvoices_page): ?>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectpayments_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
               <?php endif; ?>
             </ul>
           </div>
@@ -49,7 +49,7 @@
 
             <div class="col s12">
               <?php if($crud->projectinvoices_createprojectinvoices_page):?>
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/invoices/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/invoices/create">
                 <span class="fa fa-plus"></span>
                 New Invoice
               </button>
@@ -100,16 +100,16 @@
                       <td>$<?php echo number_format(($invoice->value / 100),2,',','.'); ?></td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/invoices/overview/<?php echo $invoice->unique;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices/overview/<?php echo $invoice->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
                           <?php if($crud->projectinvoices_update):?>
-                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/modify/<?php echo $invoice->unique;?>">
+                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/invoices/modify/<?php echo $invoice->unique;?>">
                             <i class="material-icons">settings</i>
                           </button>
                           <?php endif;?>
                           <?php if($crud->projectinvoices_close):?>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/invoices/remove/<?php echo $invoice->unique;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/invoices/remove/<?php echo $invoice->unique;?>">
                             <i class="material-icons">close</i>
                           </button>
                           <?php endif;?>

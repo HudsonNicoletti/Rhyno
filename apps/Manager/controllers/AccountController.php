@@ -171,7 +171,7 @@ class AccountController extends ControllerBase
 
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Account information successfully updated!";
-      $this->flags['redirect']  = "/account";
+      $this->flags['redirect']  = "{$this->rhyno_url}/account";
 
     endif;
 

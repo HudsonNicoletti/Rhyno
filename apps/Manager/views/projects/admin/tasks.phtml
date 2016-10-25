@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/tasks">Tasks</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -30,7 +30,7 @@
             </div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique; ?>/tasks/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique; ?>/tasks/create">
                 <span class="fa fa-plus"></span>
                 New Task
               </button>
@@ -64,22 +64,22 @@
                       <td><?php echo (new DateTime($task->created))->format($date_format); ?></td>
                       <td><?php echo (new DateTime($task->deadline))->format($date_format); ?></td>
                       <td>
-                        <img src="/assets/manager/images/avatar/<?php echo $task->managerimage ?: 'placeholder/'.substr($task->manager,0,1).'.jpg'; ?>" class="circle tooltipped x45" data-position="bottom" data-delay="50" data-tooltip="<?php echo $task->manager; ?> ">
+                        <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $task->managerimage ?: 'placeholder/'.substr($task->manager,0,1).'.jpg'; ?>" class="circle tooltipped x45" data-position="bottom" data-delay="50" data-tooltip="<?php echo $task->manager; ?> ">
                       </td>
                       <td>
                         <?php foreach($collaborators[$task->_] as $c): ?>
-                          <img src="/assets/manager/images/avatar/<?php echo $c['image'] ?: 'placeholder/'.substr($c['member'],0,1).'.jpg'; ?>" class="circle tooltipped x45" data-position="bottom" data-delay="50" data-tooltip="<?php echo $c['member']; ?> ">
+                          <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $c['image'] ?: 'placeholder/'.substr($c['member'],0,1).'.jpg'; ?>" class="circle tooltipped x45" data-position="bottom" data-delay="50" data-tooltip="<?php echo $c['member']; ?> ">
                         <?php endforeach; ?>
                       </td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/overview/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique; ?>/tasks/overview/<?php echo $task->unique ;?>">
                             <i class="material-icons">visibility</i>
                           </button>
-                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/modify/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique; ?>/tasks/modify/<?php echo $task->unique ;?>">
                             <i class="material-icons">settings</i>
                           </button>
-                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique; ?>/tasks/remove/<?php echo $task->unique ;?>">
+                          <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique; ?>/tasks/remove/<?php echo $task->unique ;?>">
                             <i class="material-icons">close</i>
                           </button>
                         </div>

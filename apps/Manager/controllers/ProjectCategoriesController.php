@@ -21,7 +21,7 @@ class ProjectCategoriesController extends ControllerBase
   public function IndexAction()
   {
     $this->permissionHandler("admin");
-    
+
     $categories = ProjectTypes::query()
     ->columns([
       'Manager\Models\ProjectTypes._',
@@ -60,7 +60,7 @@ class ProjectCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully created!";
-      $this->flags['redirect']   = "/project/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
 
     endif;
 
@@ -100,7 +100,7 @@ class ProjectCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully updated!";
-      $this->flags['redirect']   = "/project/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
 
     endif;
 
@@ -145,7 +145,7 @@ class ProjectCategoriesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project Category successfully removed!";
-      $this->flags['redirect']   = "/project/categories";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
 
     endif;
 
@@ -202,7 +202,7 @@ class ProjectCategoriesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/categories/new";
+        $modal_action = "{$this->rhyno_url}/project/categories/new";
         $modal_header = "Create a new project category!";
 
         foreach($element as $e)
@@ -213,7 +213,7 @@ class ProjectCategoriesController extends ControllerBase
       # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/categories/update/{$uid}";
+        $modal_action = "{$this->rhyno_url}/project/categories/update/{$uid}";
         $modal_header = "Update project category information!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$category->title);
@@ -225,7 +225,7 @@ class ProjectCategoriesController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/categories/delete/{$uid}";
+        $modal_action = "{$this->rhyno_url}/project/categories/delete/{$uid}";
         $modal_header = "Remove Project Category!";
 
         $modal_card = [
@@ -246,7 +246,7 @@ class ProjectCategoriesController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

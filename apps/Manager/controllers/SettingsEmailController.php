@@ -126,7 +126,7 @@ class SettingsEmailController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "E-Mail Configuration Updated!";
-      $this->flags['redirect']   = "/settings/email";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
     endif;
 
     return $this->response->setJsonContent([
@@ -169,7 +169,7 @@ class SettingsEmailController extends ControllerBase
       $this->mail->functions->addAddress($this->request->getPost("send","email"));
       $this->mail->functions->Subject = "E-Mail Test!";
 
-      $this->mail->functions->Body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/mail.tpl"), [
+      $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__"/../../../templates/mail.tpl"), [
         'TEST'    => true,
         'SENDER'  => $this->configuration->app->title,
         'LOGO'    => 'data: '.mime_content_type("assets/manager/images/logo.png").';base64,'.base64_encode(file_get_contents("assets/manager/images/logo.png")),
@@ -180,7 +180,7 @@ class SettingsEmailController extends ControllerBase
       {
         $this->flags['toast']      = "success";
         $this->flags['title']      = "E-Mail Sent!";
-        $this->flags['redirect']   = "/settings/email";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
       }
       else
       {

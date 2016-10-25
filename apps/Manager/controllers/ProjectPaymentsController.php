@@ -158,7 +158,7 @@ class ProjectPaymentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully added!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/payments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
 
     endif;
 
@@ -204,7 +204,7 @@ class ProjectPaymentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/payments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
 
     endif;
 
@@ -285,8 +285,8 @@ class ProjectPaymentsController extends ControllerBase
         ->setItemList($itemList)
         ->setDescription("Invoice #{$this->uniqueI} payment.");
       $redirect
-        ->setReturnUrl("http://".$this->request->getHttpHost()."/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
-        ->setCancelUrl("http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
+        ->setReturnUrl("{$this->rhyno_url}/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
+        ->setCancelUrl("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
       $payment
         ->setIntent("sale")
         ->setPayer($payer)
@@ -365,7 +365,7 @@ class ProjectPaymentsController extends ControllerBase
         $redirect = "#not-approved";
       break;
     }
-    $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
+    $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
   }
 
   public function StripeAction()
@@ -455,7 +455,7 @@ class ProjectPaymentsController extends ControllerBase
         else { $redirect = "#error"; }
       }
 
-      $this->response->redirect("/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
+      $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
 
     endif;
 
@@ -519,12 +519,12 @@ class ProjectPaymentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/payments/new";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/payments/new";
         $modal_header = "Add a Payment!";
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/payments/delete/{$this->uniqueY}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/payments/delete/{$this->uniqueY}";
         $modal_header = "Remove Payment!";
 
         $modal_card = [
@@ -545,7 +545,7 @@ class ProjectPaymentsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

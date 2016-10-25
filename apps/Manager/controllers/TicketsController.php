@@ -238,7 +238,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "/ticket/overview/{$this->unique}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/overview/{$this->unique}";
 
     endif;
 
@@ -291,7 +291,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Status Updated!";
-      $this->flags['redirect']   = "/ticket/overview/{$this->unique}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/overview/{$this->unique}";
 
     endif;
 
@@ -353,7 +353,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket successfully created!";
-      $this->flags['redirect']   = "/tickets";
+      $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
 
     endif;
 
@@ -444,7 +444,7 @@ class TicketsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket successfully removed!";
-      $this->flags['redirect']   = "/tickets";
+      $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
 
     endif;
 
@@ -509,12 +509,12 @@ class TicketsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/ticket/new";
+        $modal_action = "{$this->rhyno_url}/ticket/new";
         $modal_header = "Create new Ticket!";
 
       elseif( $this->rmethod == "modify" ):
         $modal_form   = true;
-        $modal_action = "/ticket/update/{$this->unique}";
+        $modal_action = "{$this->rhyno_url}/ticket/update/{$this->unique}";
         $modal_header = "Update Ticket Information!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$this->ticket->title);
@@ -522,7 +522,7 @@ class TicketsController extends ControllerBase
 
       elseif( $this->rmethod == "remove" ):
         $modal_form   = true;
-        $modal_action = "/ticket/delete/{$this->unique}";
+        $modal_action = "{$this->rhyno_url}/ticket/delete/{$this->unique}";
         $modal_header = "Remove Ticket";
 
         $modal_card = [ "content" => "Are you sure you want to delete this ticket?" ];
@@ -539,7 +539,7 @@ class TicketsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

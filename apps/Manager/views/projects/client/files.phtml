@@ -5,19 +5,19 @@
           <nav>
             <div class="nav-wrapper">
               <ul class="right">
-                <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+                <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
 
                 <?php if($crud->projectfiles_page): ?>
-                <li class="active"><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+                <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
                 <?php endif; ?>
 
                 <?php if($crud->projectrequests_page): ?>
-                <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+                <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
                 <?php endif; ?>
 
-                <li><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-                <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-                <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+                <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+                <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+                <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
               </ul>
             </div>
           </nav>
@@ -37,7 +37,7 @@
 
               <div class="col s12">
                 <?php if($crud->projectfiles_create): ?>
-                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/files/create">
+                <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/files/create">
                   <span class="fa fa-plus"></span>
                   New File
                 </button>
@@ -60,7 +60,7 @@
                         <td><?php echo $file->file; ?></td>
                         <td>
                           <div class="chip">
-                            <img src="/assets/manager/images/avatar/<?php echo $file->image ?: 'placeholder/'.substr($file->name,0,1).'.jpg'; ?>" alt="<?php echo $file->name; ?>">
+                            <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $file->image ?: 'placeholder/'.substr($file->name,0,1).'.jpg'; ?>" alt="<?php echo $file->name; ?>">
                             <?php echo $file->name; ?>
                           </div>
                         </td>
@@ -71,7 +71,7 @@
                               <span class="fa fa-cloud-download"></span>
                             </button>
                             <?php if($crud->projectfiles_delete && $file->user == $me): ?>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/<?php echo $project->unique;?>/files/remove/<?php echo $file->unique ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/files/remove/<?php echo $file->unique ;?>">
                               <i class="material-icons">close</i>
                             </button>
                             <?php endif; ?>

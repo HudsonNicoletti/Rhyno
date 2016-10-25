@@ -148,7 +148,7 @@ class SettingsNotificationsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Notifications Updated!";
-      $this->flags['redirect']   = "/settings/notifications";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/notifications";
     endif;
 
     return $this->response->setJsonContent([

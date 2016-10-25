@@ -6,8 +6,8 @@
           <nav>
             <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/team">Team Memebrs</a></li>
-              <li class="active"><a href="/departments">Departments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/team">Team Memebrs</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/departments">Departments</a></li>
             </ul>
           </div>
         </nav>
@@ -26,7 +26,7 @@
     				</div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/department/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/department/create">
                 <span class="fa fa-plus"></span>
                 New Department
               </button>
@@ -50,10 +50,10 @@
                         </td>
                         <td class="right">
                           <div class="btn-group">
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/department/modify/<?php echo $department->_ ;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/department/modify/<?php echo $department->_ ;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/department/remove/<?php echo $department->_ ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/department/remove/<?php echo $department->_ ;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

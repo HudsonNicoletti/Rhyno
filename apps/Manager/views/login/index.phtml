@@ -1,8 +1,8 @@
 <div class="login-wrapper">
-	<form action="/login/auth" method="post" accept-charset="utf8" role="AjaxForm">
+	<form action="<?php echo $staticUrl;?>/login/auth" method="post" accept-charset="utf8" role="AjaxForm">
 		<div class="panel panel-bordered z-depth-1">
 			<div class="panel-header">
-				<img src="/assets/manager/images/logo.png" alt="" height="120" />
+				<img src="<?php echo $staticUrl;?>/assets/manager/images/logo.png" alt="" height="120" />
 				<h5>
 					<b class="main-text">Rhyno</b> Project Manager
 				</h5>
@@ -22,7 +22,7 @@
 
 			<div class="panel-footer">
 				<div class="right-align">
-					<a href="/login/reset" class="btn-flat waves-effect">
+					<a href="<?php echo $staticUrl;?>/login/reset" class="btn-flat waves-effect">
 						FORGOT PASSWORD
 					</a>
 

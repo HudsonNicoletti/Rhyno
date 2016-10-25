@@ -14,7 +14,7 @@
 
             <div class="col s12">
               <?php if($crud->tickets_create): ?>
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/tickets/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/tickets/create">
                 <span class="fa fa-plus"></span>
                 New Ticket
               </button>
@@ -55,7 +55,7 @@
                         </td>
                         <td class="left">
                           <div class="btn-group">
-                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/ticket/overview/<?php echo $ticket->unique ;?>">
+                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/ticket/overview/<?php echo $ticket->unique ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
                           </div>

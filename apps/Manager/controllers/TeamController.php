@@ -136,7 +136,7 @@ class TeamController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Member successfully created!";
-      $this->flags['redirect']   = "/team";
+      $this->flags['redirect']   = "{$this->rhyno_url}/team";
 
     endif;
 
@@ -230,19 +230,19 @@ class TeamController extends ControllerBase
         ($this->configuration->team_notification->member_info_inner) ? $this->NewNotification([
           "receiver" => $m->uid,
           "text"     => "Your account information was updated!",
-          "href"     => "/account"
+          "href"     => "{$this->rhyno_url}/account"
         ]) : null ;
 
         ($this->configuration->team_notification->member_info_email) ? $this->NewEmailNotification([
           "receiver" => $m->uid,
           "title"    => "Your account information was updated!",
           "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
-          "href"     => "http://".$this->request->getHttpHost()."/account",
+          "href"     => "{$this->rhyno_url}/account",
         ]) : null ;
 
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Member information successfully updated!";
-      $this->flags['redirect']  = "/team";
+      $this->flags['redirect']  = "{$this->rhyno_url}/team";
 
     endif;
 
@@ -301,7 +301,7 @@ class TeamController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Team member deleted!";
-      $this->flags['redirect']   = "/team";
+      $this->flags['redirect']   = "{$this->rhyno_url}/team";
 
     endif;
 
@@ -399,7 +399,7 @@ class TeamController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->dispatcher->getParam("method") == "create" ):
         $modal_form   = true;
-        $modal_action = "/team/new";
+        $modal_action = "{$this->rhyno_url}/team/new";
         $modal_header = "Create a new member!";
 
         $element['password']->setAttribute("data-validate",true)->setAttribute("data-empty","* Campo Obrigatório");
@@ -411,7 +411,7 @@ class TeamController extends ControllerBase
       # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->dispatcher->getParam("method") == "modify"):
         $modal_form   = true;
-        $modal_action = "/team/update/{$uid}";
+        $modal_action = "{$this->rhyno_url}/team/update/{$uid}";
         $modal_header = "Update member information!";
 
         $modal_card = [
@@ -432,7 +432,7 @@ class TeamController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->dispatcher->getParam("method") == "remove"):
         $modal_form   = true;
-        $modal_action = "/team/delete/{$uid}";
+        $modal_action = "{$this->rhyno_url}/team/delete/{$uid}";
         $modal_header = "Remove Member!";
 
         $modal_card = [
@@ -471,7 +471,7 @@ class TeamController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

@@ -5,19 +5,19 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/project/<?php echo $project->unique;?>/overview">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/overview">Overview</a></li>
 
               <?php if($crud->projectfiles_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/files">Files</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/files">Files</a></li>
               <?php endif; ?>
 
               <?php if($crud->projectrequests_page): ?>
-              <li><a href="/project/<?php echo $project->unique;?>/requests">Requests</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/requests">Requests</a></li>
               <?php endif; ?>
 
-              <li class="active"><a href="/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
-              <li><a href="/project/<?php echo $project->unique;?>/payments">Payments</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/payments">Payments</a></li>
             </ul>
           </div>
         </nav>
@@ -36,7 +36,7 @@
             </div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/<?php echo $project->unique;?>/estimates/create/request">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/estimates/create/request">
                 <span class="fa fa-plus"></span>
                 Request Estimate
               </button>
@@ -100,7 +100,7 @@
                       </td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $estimate->unique;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?>/estimates/overview/<?php echo $estimate->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
                         </div>

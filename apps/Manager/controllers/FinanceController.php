@@ -142,4 +142,21 @@ class FinanceController extends ControllerBase
     }
   }
 
+  public function EstimatesAction()
+  {
+    switch ($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+
+        $this->view->pick("finance/admin/estimates");
+      break;
+      case $this->permissions->team:
+        $this->permissionHandler("admin");
+      break;
+      case $this->permissions->client:
+        $this->view->pick("finance/client/estimates");
+      break;
+    }
+  }
+
 }

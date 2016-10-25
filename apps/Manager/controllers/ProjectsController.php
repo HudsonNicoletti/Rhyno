@@ -281,7 +281,7 @@ class ProjectsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project note created!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
     endif;
 
     return $this->response->setJsonContent([
@@ -339,7 +339,7 @@ class ProjectsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project status updated!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
     endif;
 
     return $this->response->setJsonContent([
@@ -393,7 +393,7 @@ class ProjectsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project successfully created!";
-      $this->flags['redirect']   = "/projects";
+      $this->flags['redirect']   = "{$this->rhyno_url}/projects";
 
     endif;
 
@@ -521,7 +521,7 @@ class ProjectsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project successfully removed!";
-      $this->flags['redirect']   = "/projects";
+      $this->flags['redirect']   = "{$this->rhyno_url}/projects";
 
     endif;
 
@@ -598,13 +598,13 @@ class ProjectsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/new";
+        $modal_action = "{$this->rhyno_url}/project/new";
         $modal_header = "Create a new project!";
 
       # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/update/{$this->uniqueP}";
+        $modal_action = "{$this->rhyno_url}/project/update/{$this->uniqueP}";
         $modal_header = "Update project information!";
 
         $element['title']       ->setAttribute("active",true)->setAttribute("value",$this->project->title);
@@ -616,7 +616,7 @@ class ProjectsController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/delete/{$this->uniqueP}";
+        $modal_action = "{$this->rhyno_url}/project/delete/{$this->uniqueP}";
         $modal_header = "Remove Project!";
 
         $modal_card = [
@@ -636,7 +636,7 @@ class ProjectsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

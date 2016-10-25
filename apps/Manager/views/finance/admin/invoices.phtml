@@ -5,11 +5,11 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li><a href="/finance">Overview</a></li>
-              <li><a href="/finance/payments">Payments</a></li>
-              <li><a href="/finance/expenses">Expenses</a></li>
-              <li class="active"><a href="/finance/invoices">Invoices</a></li>
-              <li><a href="/finance/estimates">Estimates</a></li>
+              <li><a href="<?php echo $staticUrl;?>/finance">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/finance/payments">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/finance/expenses">Expenses</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/finance/invoices">Invoices</a></li>
+              <li><a href="<?php echo $staticUrl;?>/finance/estimates">Estimates</a></li>
             </ul>
           </div>
         </nav>
@@ -57,11 +57,11 @@
                       </td>
                       <td><?php echo (new DateTime($invoice->due))->format($date_format); ?></td>
                       <td><?php echo number_format(($invoice->value/100),2,",",".") ;?></td>
-                      <td><a class="tooltipped"  data-tooltip="<?php echo $invoice->title; ?>" href="/project/<?php echo $invoice->uniqueP; ?>/invoices/overview/<?php echo $invoice->unique; ?>">#<?php echo $invoice->unique; ?></a></td>
+                      <td><a class="tooltipped"  data-tooltip="<?php echo $invoice->title; ?>" href="<?php echo $staticUrl;?>/project/<?php echo $invoice->uniqueP; ?>/invoices/overview/<?php echo $invoice->unique; ?>">#<?php echo $invoice->unique; ?></a></td>
                       <td><a class="tooltipped"  data-tooltip="<?php echo $invoice->project; ?>" href="./project/<?php echo $invoice->uniqueP; ?>/overview">#<?php echo $invoice->uniqueP; ?></a></td>
                       <td>
                         <div class="chip">
-                          <img src="/assets/manager/images/avatar/<?php echo $invoice->clientimg ?: 'placeholder/'.substr($invoice->client,0,1).'.jpg'; ?>" alt="<?php echo $invoice->client; ?>">
+                          <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $invoice->clientimg ?: 'placeholder/'.substr($invoice->client,0,1).'.jpg'; ?>" alt="<?php echo $invoice->client; ?>">
                           <?php echo $invoice->client; ?>
 
                           <?php if($invoice->company): ?>
@@ -73,7 +73,7 @@
                       </td>
                       <td>
                         <div class="btn-group">
-                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $invoice->uniqueP;?>/invoices/overview/<?php echo $invoice->unique;?>">
+                          <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/project/<?php echo $invoice->uniqueP;?>/invoices/overview/<?php echo $invoice->unique;?>">
                             <i class="material-icons">visibility</i>
                           </button>
                         </div>

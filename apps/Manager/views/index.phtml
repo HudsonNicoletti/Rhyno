@@ -12,7 +12,7 @@
     <!-- ################## -->
     <?php echo $this->assets->outputCss(); ?>
 
-    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="<?php echo $staticUrl;?>/favicon.ico" type="image/x-icon">
   </head>
 
   <body>
@@ -28,8 +28,8 @@
           <!-- Desktop Menu -->
           <!-- ############ -->
           <div class="nav-wrapper">
-            <a href="/" class="brand-logo">
-              <img src="/assets/manager/images/<?php echo $logo; ?>"/>
+            <a href="<?php echo $staticUrl;?>/" class="brand-logo">
+              <img src="<?php echo $staticUrl; ?>/assets/manager/images/<?php echo $logo; ?>"/>
             </a>
 
             <!-- Desktop -->
@@ -47,7 +47,7 @@
               <li class="profile ">
                 <a class="dropdown-button" href="#!" data-activates="dropdown-profile" data-constrainwidth="false" data-beloworigin="true" data-alignment="right">
                   <div class="valign-wrapper">
-                    <img src="/assets/manager/images/avatar/<?php echo $info->image ?: 'placeholder/'.substr($info->name,0,1).'.jpg'; ?>" alt="My profile" class="circle responsive-img margin-right-10">
+                    <img src="<?php echo $staticUrl; ?>/assets/manager/images/avatar/<?php echo $info->image ?: 'placeholder/'.substr($info->name,0,1).'.jpg'; ?>" alt="My profile" class="circle responsive-img margin-right-10">
                     <?php echo $info->name; ?>
                     <i class="material-icons dropdown-icon right">arrow_drop_down</i>
                   </div>
@@ -69,7 +69,7 @@
               <?php foreach($notifications as $n): ?>
               <li>
                 <div class="valign-wrapper pad-15">
-                  <img src="/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle responsive-img margin-right-10 x45">
+                  <img src="<?php echo $staticUrl; ?>/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle responsive-img margin-right-10 x45">
                   <div class="text">
                     <strong><?php echo $n->modifier; ?></strong>,
                     <br> <?php echo substr(strip_tags($n->text),0,60); ?> ...
@@ -80,11 +80,11 @@
               </li>
               <?php endforeach; ?>
               <li class="divider"></li>
-              <li><a href="/notifications" class="centered-text">View All</a></li>
+              <li><a href="<?php echo $staticUrl; ?>/notifications" class="centered-text">View All</a></li>
             </ul>
             <ul id="dropdown-profile" class="dropdown-content">
-              <li><a href="/account">Account Settings</a></li>
-              <li><a href="/logout">Logout</a></li>
+              <li><a href="<?php echo $staticUrl; ?>/account">Account Settings</a></li>
+              <li><a href="<?php echo $staticUrl; ?>/logout">Logout</a></li>
             </ul>
 
             <!-- Mobile -->
@@ -97,7 +97,7 @@
           <!-- ########### -->
           <ul class="side-nav" id="mobile-demo">
             <li class="logo">
-              <img src="/assets/manager/images/logo.png"/>
+              <img src="<?php echo $staticUrl; ?>/assets/manager/images/logo.png"/>
             </li>
 
             <?php echo $navigation; ?>
@@ -124,7 +124,7 @@
     <footer class="page-footer">
       <div class="footer-copyright">
           <div class="container">
-              © 2016 rhyno Project Manager, All rights reserved.
+              © 2016 Rhyno Project Manager, All rights reserved.
           </div>
       </div>
     </footer>

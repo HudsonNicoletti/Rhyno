@@ -5,7 +5,7 @@
 
         <div class="panel panel-bordered panel-about panel-bar-chart z-depth-1">
           <div class="panel-body">
-            <img src="/assets/manager/images/avatar/<?php echo $client->image ?: 'placeholder/'.substr($client->name,0,1).'.jpg'; ?>" class="circle z-depth-1">
+            <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $client->image ?: 'placeholder/'.substr($client->name,0,1).'.jpg'; ?>" class="circle z-depth-1">
 
             <div class="name"><?php echo $client->name; ?></div>
             <div class="location"><?php echo $client->email; ?></div>
@@ -13,7 +13,7 @@
           <div class="panel-footer">
             <div class="row">
 
-              <form action="/account/update" method="post" accept-charset="utf8" role="AjaxForm">
+              <form action="<?php echo $staticUrl;?>/account/update" method="post" accept-charset="utf8" role="AjaxForm">
                 <?php echo $form->render("security"); ?>
                 <div class="input-field col s12 m4 offset-m4">
                   <input type="text" name="name" value="<?php echo $client->name; ?>" class="validate">

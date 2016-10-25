@@ -84,19 +84,19 @@ class AssignmentsController extends ControllerBase
       ($this->enotification) ? $this->NewNotification([
         "receiver" => $m,
         "text"     => "You are now assigned to a project!",
-        "href"     => "/project/{$this->uniqueP}/overview"
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
       ]) : null ;
 
       ($this->inotification) ? $this->NewEmailNotification([
         "receiver" => $m,
         "title"    => "You Were Assigned To a Project !",
         "text"     => "You are receiving this e-mail because you were assigned to a project!",
-        "href"     => "http://".$this->request->getHttpHost()."/project/{$this->uniqueP}/overview",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",
       ]) : null ;
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Members successfully assigned to the project!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/overview";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
 
     endif;
 
@@ -131,7 +131,7 @@ class AssignmentsController extends ControllerBase
         'label'     => "Team Departments ",
         'multiple'  => true ,
         'checkbox'  => "members[]",
-        'data-ajax' => "/department/members",
+        'data-ajax' => "{$this->rhyno_url}/department/members",
       ]);
 
       foreach(Team::find(["order"=>"name asc"]) as $team)
@@ -153,7 +153,7 @@ class AssignmentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "assign" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/assign";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/assign";
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
           ["content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'],
@@ -178,7 +178,7 @@ class AssignmentsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

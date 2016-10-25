@@ -87,7 +87,7 @@ class DepartmentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully created!";
-      $this->flags['redirect']   = "/departments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
 
     endif;
 
@@ -140,7 +140,7 @@ class DepartmentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully updated!";
-      $this->flags['redirect']   = "/departments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
 
     endif;
 
@@ -195,7 +195,7 @@ class DepartmentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Department successfully removed!";
-      $this->flags['redirect']   = "/departments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
 
     endif;
 
@@ -266,7 +266,7 @@ class DepartmentsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/department/new";
+        $modal_action = "{$this->rhyno_url}/department/new";
         $modal_header = "Create a new department!";
         $modal_card = [
           "content" => "Here you can create a new department and assign some members on the fly!"
@@ -280,7 +280,7 @@ class DepartmentsController extends ControllerBase
       # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
       elseif ( $method == "modify"):
         $modal_form   = true;
-        $modal_action = "/department/update/{$id}";
+        $modal_action = "{$this->rhyno_url}/department/update/{$id}";
         $modal_header = "Update a department!";
         $modal_card = [
           "content" => "You can unassign any member an assign others from here !"
@@ -300,7 +300,7 @@ class DepartmentsController extends ControllerBase
       # IF REQUEST IS TO REMOVE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/department/delete/{$id}";
+        $modal_action = "{$this->rhyno_url}/department/delete/{$id}";
         $modal_header = "Remove Department!";
         $modal_card = [
           "content" => "Are you sure that you want to remove this department ? Every member involved will be affected. Please select a different deparment for data transfer."
@@ -320,7 +320,7 @@ class DepartmentsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

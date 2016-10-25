@@ -246,7 +246,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully created!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/estimates";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates";
 
     endif;
 
@@ -374,7 +374,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/estimates";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates";
 
     endif;
 
@@ -547,7 +547,7 @@ class ProjectEstimatesController extends ControllerBase
       $act->save();
 
       $this->flags['toast']      = "success";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/estimates";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates";
 
     endif;
 
@@ -628,7 +628,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Estimate request sent!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/estimates";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates";
 
     endif;
 
@@ -729,13 +729,13 @@ class ProjectEstimatesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod  == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/estimates/new";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/new";
         $modal_header = "Create a Estimate!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod  == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/estimates/update/{$this->uniqueE}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/update/{$this->uniqueE}";
         $modal_header = "Update Project estimate!";
 
         $element['title']->setAttribute("active",true)->setAttribute("value",$this->estimate->title);
@@ -746,7 +746,7 @@ class ProjectEstimatesController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod  == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/estimates/delete/{$this->uniqueE}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/delete/{$this->uniqueE}";
         $modal_header = "Remove Project invoice!";
 
         $modal_card = [
@@ -755,7 +755,7 @@ class ProjectEstimatesController extends ControllerBase
 
       elseif ($this->rmethod  == "request"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/estimates/request";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/request";
         $modal_header = "Estimate Request";
 
         $modal_card = [
@@ -764,7 +764,7 @@ class ProjectEstimatesController extends ControllerBase
 
       elseif ($this->rmethod  == "decline"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/estimates/decline/{$this->uniqueE}/submit";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/decline/{$this->uniqueE}/submit";
         $modal_header = "What's Wrong?";
 
         $modal_card = [
@@ -791,7 +791,7 @@ class ProjectEstimatesController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

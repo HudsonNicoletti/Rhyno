@@ -14,7 +14,7 @@
 
             <div class="col s12">
               <?php if($crud->members_create): ?>
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/team/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/team/create">
                 <span class="fa fa-plus"></span>
                 New Member
               </button>
@@ -34,7 +34,7 @@
                     <tr data-searchable >
                         <td>
                           <div class="chip">
-                            <img src="/assets/manager/images/avatar/<?php echo $member->image ?: 'placeholder/'.substr($member->name,0,1).'.jpg'; ?>" alt="<?php echo $member->name; ?>">
+                            <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $member->image ?: 'placeholder/'.substr($member->name,0,1).'.jpg'; ?>" alt="<?php echo $member->name; ?>">
                             <?php echo $member->name; ?>
                           </div>
                         </td>
@@ -42,16 +42,16 @@
                         <td><?php echo $member->phone; ?></td>
                         <td>
                           <div class="btn-group">
-                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="/team/view/<?php echo $member->_ ;?>">
+                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/team/view/<?php echo $member->_ ;?>">
                               <i class="material-icons">visibility</i>
                             </button>
                             <?php if($crud->members_update): ?>
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/team/modify/<?php echo $member->_ ;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/team/modify/<?php echo $member->_ ;?>">
                               <i class="material-icons">settings</i>
                             </button>
                             <?php endif; ?>
                             <?php if($crud->members_delete): ?>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/team/remove/<?php echo $member->_ ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/team/remove/<?php echo $member->_ ;?>">
                               <i class="material-icons">close</i>
                             </button>
                             <?php endif; ?>

@@ -248,7 +248,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "/task/overview/{$unique}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
 
     endif;
 
@@ -314,7 +314,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Status updated!";
-      $this->flags['redirect']   = "/task/overview/{$unique}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
 
     endif;
 
@@ -364,7 +364,7 @@ class TasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "/task/overview/{$unique}";
+      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
 
     endif;
 
@@ -431,7 +431,7 @@ class TasksController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "collaborators" ):
         $modal_form   = true;
-        $modal_action = "/task/collaborators/update/{$unique}";
+        $modal_action = "{$this->rhyno_url}/task/collaborators/update/{$unique}";
         $modal_header = "Manage Task Collaborators!";
         $modal_card = [ "content" => "Remember, only assigned members to this task's project are able to be selected as the task collaborators." ];
 
@@ -452,7 +452,7 @@ class TasksController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

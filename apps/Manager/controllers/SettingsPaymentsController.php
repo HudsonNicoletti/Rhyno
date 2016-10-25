@@ -165,7 +165,7 @@ class SettingsPaymentsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment Configuration Updated!";
-      $this->flags['redirect']   = "/settings/payments";
+      $this->flags['redirect']   = "{$this->rhyno_url}/settings/payments";
     endif;
 
     return $this->response->setJsonContent([

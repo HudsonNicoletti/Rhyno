@@ -188,7 +188,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully created!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/tasks";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
 
     endif;
 
@@ -297,7 +297,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/tasks";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
 
     endif;
 
@@ -355,7 +355,7 @@ class ProjectTasksController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project task successfully removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/tasks";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
 
     endif;
 
@@ -443,14 +443,14 @@ class ProjectTasksController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/tasks/new";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks/new";
         $modal_header = "Create a new Task!";
         $modal_card = [ "content" => "Notice that only assigned members to the project are able to be selected as the task collaborators. Also it's not necessary to select the task manager in the project collaborators section, It will be done automaticly ;)" ];
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "modify"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/tasks/update/{$this->uniqueT}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks/update/{$this->uniqueT}";
         $modal_header = "Update Task Information!";
 
         $element['title']       ->setAttribute("active",true)->setAttribute("value",$this->task->title);
@@ -465,7 +465,7 @@ class ProjectTasksController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/tasks/delete/{$this->uniqueT}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks/delete/{$this->uniqueT}";
         $modal_header = "Remove Project Task!";
 
         $modal_card = [
@@ -523,7 +523,7 @@ class ProjectTasksController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

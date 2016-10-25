@@ -6,8 +6,8 @@
           <nav>
           	<div class="nav-wrapper">
         		<ul class="right">
-        			<li class="active"><a href="/projects">All Projects</a></li>
-        			<li><a href="/project/categories">Categories</a></li>
+        			<li class="active"><a href="<?php echo $staticUrl;?>/projects">All Projects</a></li>
+        			<li><a href="<?php echo $staticUrl;?>/project/categories">Categories</a></li>
             </ul>
         	</div>
         </nav>
@@ -26,7 +26,7 @@
     				</div>
 
             <div class="col s12">
-              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="/project/create">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/create">
                 <span class="fa fa-plus"></span>
                 New Project
               </button>
@@ -50,7 +50,7 @@
                         <td><?php echo $project->type; ?></td>
                         <td>
                           <div class="chip">
-                            <img src="/assets/manager/images/avatar/<?php echo $project->image ?: 'placeholder/'.substr($project->name,0,1).'.jpg'; ?>" alt="<?php echo $project->name; ?>">
+                            <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $project->image ?: 'placeholder/'.substr($project->name,0,1).'.jpg'; ?>" alt="<?php echo $project->name; ?>">
                             <?php echo $project->name; ?>
 
                             <?php if($project->company): ?>
@@ -76,13 +76,13 @@
                         </td>
                         <td class="right">
                           <div class="btn-group">
-                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="/project/<?php echo $project->unique ;?>/overview">
+                            <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/project/<?php echo $project->unique ;?>/overview">
                               <i class="material-icons">visibility</i>
                             </button>
-                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="/project/modify/<?php echo $project->unique ;?>">
+                            <button type="button" class="btn blue darken-3 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/modify/<?php echo $project->unique ;?>">
                               <i class="material-icons">settings</i>
                             </button>
-                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="/project/remove/<?php echo $project->unique ;?>">
+                            <button type="button" class="btn red darken-4 waves-effect waves-light" data-ajax="<?php echo $staticUrl; ?>/project/remove/<?php echo $project->unique ;?>">
                               <i class="material-icons">close</i>
                             </button>
                           </div>

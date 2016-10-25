@@ -147,7 +147,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/files";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
 
     endif;
 
@@ -201,7 +201,7 @@ class ProjectFilesController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/files";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
 
     endif;
 
@@ -252,13 +252,13 @@ class ProjectFilesController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $this->rmethod == "create" ):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/files/new";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/files/new";
         $modal_header = "Upload project files!";
 
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/files/delete/{$this->uniqueF}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/files/delete/{$this->uniqueF}";
         $modal_header = "Remove Project files!";
 
         $modal_card = [
@@ -278,7 +278,7 @@ class ProjectFilesController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

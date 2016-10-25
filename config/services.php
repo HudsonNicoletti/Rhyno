@@ -27,9 +27,9 @@ $di['db'] = function() use ($cf) {
 };
 
 #    The URL component is used to generate all kinds of URLs in the application
-$di['url'] = function () {
+$di['url'] = function() use ($cf){
     $url = new UrlResolver();
-    $url->setBaseUri('/');
+    $url->setBaseUri(rtrim($cf->application->baseUri,'/').'/');
 
     return $url;
 };

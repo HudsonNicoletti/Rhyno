@@ -43,7 +43,7 @@ class ClientsController extends ControllerBase
         $this->permissionHandler("team");
       break;
     }
-    
+
     $clients = Clients::query()
     ->columns([
       'Manager\Models\Clients._',
@@ -149,7 +149,7 @@ class ClientsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Client successfully created!";
-      $this->flags['redirect']   = "/clients";
+      $this->flags['redirect']   = "{$this->rhyno_url}/clients";
 
     endif;
 
@@ -252,7 +252,7 @@ class ClientsController extends ControllerBase
 
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Client information successfully updated!";
-      $this->flags['redirect']  = "/clients";
+      $this->flags['redirect']  = "{$this->rhyno_url}/clients";
 
     endif;
 
@@ -322,7 +322,7 @@ class ClientsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Client deleted!";
-      $this->flags['redirect']   = "/clients";
+      $this->flags['redirect']   = "{$this->rhyno_url}/clients";
 
     endif;
 
@@ -498,7 +498,7 @@ class ClientsController extends ControllerBase
       # IF REQUEST IS TO CREATE JUST POPULATE WITH DEFAULT ELEMENTS
       if( $method == "create" ):
         $modal_form   = true;
-        $modal_action = "/client/new";
+        $modal_action = "{$this->rhyno_url}/client/new";
         $modal_header = "Create a new client!";
 
         $currency = Currencies::findFirstByCode($this->configuration->app->currency);
@@ -515,7 +515,7 @@ class ClientsController extends ControllerBase
       # IF REQUEST IS TO UPDATE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "modify"):
         $modal_form   = true;
-        $modal_action = "/client/update/{$uid}";
+        $modal_action = "{$this->rhyno_url}/client/update/{$uid}";
         $modal_header = "Update client information!";
 
         $modal_card = [
@@ -545,7 +545,7 @@ class ClientsController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($method == "remove"):
         $modal_form   = true;
-        $modal_action = "/client/delete/{$uid}";
+        $modal_action = "{$this->rhyno_url}/client/delete/{$uid}";
         $modal_header = "Remove Client!";
 
         $modal_card = [
@@ -613,7 +613,7 @@ class ClientsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,

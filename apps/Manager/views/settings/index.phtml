@@ -5,13 +5,13 @@
         <nav>
           <div class="nav-wrapper">
             <ul class="right">
-              <li class="active"><a href="/settings">Overview</a></li>
-              <li><a href="/settings/permissions/">Permissions</a></li>
-              <li><a href="/settings/notifications/">Notifications</a></li>
-              <li><a href="/settings/administrators/">Administrators</a></li>
-              <li><a href="/settings/payments/">Payments</a></li>
-              <li><a href="/settings/email/">E-Mail</a></li>
-              <li><a href="/settings/server/">Server</a></li>
+              <li class="active"><a href="<?php echo $staticUrl;?>/settings">Overview</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/permissions/">Permissions</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/notifications/">Notifications</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/administrators/">Administrators</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/payments/">Payments</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/email/">E-Mail</a></li>
+              <li><a href="<?php echo $staticUrl;?>/settings/server/">Server</a></li>
             </ul>
           </div>
         </nav>
@@ -24,9 +24,9 @@
         <div class="panel panel-bordered panel-about panel-bar-chart z-depth-1">
           <div class="panel-body flex-centered">
 
-            <img src="/assets/manager/images/<?php echo $logo; ?>" class="circle z-depth-1 x170">
+            <img src="<?php echo $staticUrl;?>/assets/manager/images/<?php echo $logo; ?>" class="circle z-depth-1 x170">
 
-            <form action="/settings/update" method="post" accept-charset="utf8" role="AjaxForm">
+            <form action="<?php echo $staticUrl;?>/settings/update" method="post" accept-charset="utf8" role="AjaxForm">
               <?php echo $form->render("security"); ?>
 
               <div class="file-field input-field col s12 m6 offset-m3">

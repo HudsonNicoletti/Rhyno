@@ -118,7 +118,7 @@ class ProjectEstimateRequestsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Request status updated!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/requests";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
 
     endif;
 
@@ -154,7 +154,7 @@ class ProjectEstimateRequestsController extends ControllerBase
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Request successfuly removed!";
-      $this->flags['redirect']   = "/project/{$this->uniqueP}/requests";
+      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
 
     endif;
 
@@ -192,7 +192,7 @@ class ProjectEstimateRequestsController extends ControllerBase
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       if ($this->rmethod == "remove"):
         $modal_form   = true;
-        $modal_action = "/project/{$this->uniqueP}/requests/delete/{$this->uniqueR}";
+        $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/requests/delete/{$this->uniqueR}";
         $modal_header = "Remove Project Request!";
 
         $modal_card = [
@@ -236,7 +236,7 @@ class ProjectEstimateRequestsController extends ControllerBase
       }
 
       # RENDER
-      $body = (new Mustache)->render(file_get_contents($_SERVER['DOCUMENT_ROOT']."/templates/modal.tpl"),[
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
         "form"    => $modal_form,
         "header"  => $modal_header,
         "action"  => $modal_action,
