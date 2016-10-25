@@ -2,16 +2,34 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\InvoicePayments as InvoicePayments,
-    Manager\Models\ProjectInvoices as ProjectInvoices,
-    Manager\Models\Currencies as Currencies,
-    Manager\Models\Expenses as Expenses;
+use Manager\Models\Currencies as Currencies,
+    Manager\Models\Expenses as Expenses,
+    Manager\Models\Projects as Projects,
+    Manager\Models\InvoicePayments as InvoicePayments,
+    Manager\Models\ProjectInvoices as ProjectInvoices;
 
 class FinanceController extends ControllerBase
 {
+  private $projects;
+
+  public function onConstruct()
+  {
+    if($this->dispatcher->getActionName() == "invoices")
+    {
+      $this->projects = ($this->rhyno_user->permission == $this->permissions->client) ? Projects::findByClient($this->rhyno_user->_) : Projects::find() ;
+
+      foreach($this->projects as $project)
+      {
+        # check recursions
+        $this->RecurringInvoices($project);
+        # check invoice status
+        $this->VerifyInvoices($project);
+      }
+    }
+  }
+
   public function IndexAction()
   {
-
     $income   = ["jan" => 0,"feb" => 0,"mar" => 0,"apr" => 0,"may" => 0,"jun" => 0,"jul" => 0,"agu" => 0,"sep" => 0,"oct" => 0,"nov" => 0,"dec" => 0];
     $expenses = ["jan" => 0,"feb" => 0,"mar" => 0,"apr" => 0,"may" => 0,"jun" => 0,"jul" => 0,"agu" => 0,"sep" => 0,"oct" => 0,"nov" => 0,"dec" => 0];
 
@@ -52,33 +70,76 @@ class FinanceController extends ControllerBase
         $this->permissionHandler("admin");
       break;
       case $this->permissions->client:
-
-      $invoices = ProjectInvoices::query()
-      ->columns([
-        'Manager\Models\ProjectInvoices.unique',
-        'Manager\Models\ProjectInvoices.title',
-        'Manager\Models\ProjectInvoices.status',
-        'Manager\Models\ProjectInvoices.due',
-        '(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value',
-        'Manager\Models\Projects.title   as project',
-        'Manager\Models\Projects.unique  as uniqueP',
-      ])
-      ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectInvoices.project")
-      ->where("Manager\Models\Projects.client = :client:")
-      ->orderBy("Manager\Models\ProjectInvoices.status=1 desc,
-                 Manager\Models\ProjectInvoices.status=4 desc,
-                 Manager\Models\ProjectInvoices.status=3 desc,
-                 Manager\Models\ProjectInvoices.status=2 desc,
-                 Manager\Models\ProjectInvoices.status=5 desc")
-      ->bind([
-        "client" => $this->rhyno_user_info->_
-      ])
-      ->execute();
-
-      $this->view->invoices = $invoices;
-      $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
-      $this->view->pick("finance/client/invoices");
+        $this->response->redirect("finance/invoices");
       break;
     }
   }
+
+  public function InvoicesAction()
+  {
+    switch ($this->rhyno_user->permission)
+    {
+      case $this->permissions->admin:
+
+        $invoices = ProjectInvoices::query()
+        ->columns([
+          'Manager\Models\ProjectInvoices.unique',
+          'Manager\Models\ProjectInvoices.title',
+          'Manager\Models\ProjectInvoices.status',
+          'Manager\Models\ProjectInvoices.due',
+          '(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value',
+          'Manager\Models\Projects.title   as project',
+          'Manager\Models\Projects.unique  as uniqueP',
+          'Manager\Models\Clients.name     as client',
+          'Manager\Models\Clients.company  as company',
+          'Manager\Models\Clients.image    as clientimg',
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectInvoices.project")
+        ->innerJoin("Manager\Models\Clients","Manager\Models\Clients._ = Manager\Models\Projects.client")
+        ->orderBy("Manager\Models\ProjectInvoices.status=1 DESC,
+                   Manager\Models\ProjectInvoices.status=4 DESC,
+                   Manager\Models\ProjectInvoices.status=3 DESC,
+                   Manager\Models\ProjectInvoices.status=2 DESC,
+                   Manager\Models\ProjectInvoices.status=5 DESC,
+                   Manager\Models\ProjectInvoices.due      ASC")
+        ->execute();
+
+        $this->view->invoices = $invoices;
+        $this->view->pick("finance/admin/invoices");
+      break;
+      case $this->permissions->team:
+        $this->permissionHandler("admin");
+      break;
+      case $this->permissions->client:
+
+        $invoices = ProjectInvoices::query()
+        ->columns([
+          'Manager\Models\ProjectInvoices.unique',
+          'Manager\Models\ProjectInvoices.title',
+          'Manager\Models\ProjectInvoices.status',
+          'Manager\Models\ProjectInvoices.due',
+          '(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value',
+          'Manager\Models\Projects.title   as project',
+          'Manager\Models\Projects.unique  as uniqueP',
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectInvoices.project")
+        ->where("Manager\Models\Projects.client = :client:")
+        ->orderBy("Manager\Models\ProjectInvoices.status=1 DESC,
+                   Manager\Models\ProjectInvoices.status=4 DESC,
+                   Manager\Models\ProjectInvoices.status=3 DESC,
+                   Manager\Models\ProjectInvoices.status=2 DESC,
+                   Manager\Models\ProjectInvoices.status=5 DESC,
+                   Manager\Models\ProjectInvoices.due      ASC")
+        ->bind([
+          "client" => $this->rhyno_user_info->_
+        ])
+        ->execute();
+
+        $this->view->invoices = $invoices;
+        $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
+        $this->view->pick("finance/client/invoices");
+      break;
+    }
+  }
+
 }

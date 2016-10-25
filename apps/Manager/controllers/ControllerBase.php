@@ -116,6 +116,7 @@ class ControllerBase extends Controller
         $nav = [
           ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"  ],
           ["active"=> ($cont === "projects"),       "href" => "/projects", "label" => "My Projects"],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"  ],
         ];
 
         (!$this->configuration->client_crud->tickets_page) ?: array_push($nav,["active"=> ($cont === "tickets"), "href" => "/tickets",  "label" => "Tickets"  ]);

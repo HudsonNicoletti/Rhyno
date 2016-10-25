@@ -45,6 +45,21 @@ $router->add("/account/update", [
 ])->via(["POST"]);
 # END   - AccountController
 
+# START - FinanceController
+$router->add("/finance", [
+  'controller' => 'finance',
+  'action'     => 'index',
+]);
+$router->add("/finance/invoices", [
+  'controller' => 'finance',
+  'action'     => 'invoices',
+]);
+$router->add("/finance/estimates", [
+  'controller' => 'finance',
+  'action'     => 'estimates',
+]);
+# END   - FinanceController
+
 # START - NotificationController
 $router->add("/notifications", [
   'controller' => 'notifications',
