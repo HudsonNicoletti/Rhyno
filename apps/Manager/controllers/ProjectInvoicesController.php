@@ -93,11 +93,12 @@ class ProjectInvoicesController extends ControllerBase
     ->bind([
       "project" => $this->project->_
     ])
-    ->orderBy("Manager\Models\ProjectInvoices.status=1 desc,
-               Manager\Models\ProjectInvoices.status=4 desc,
-               Manager\Models\ProjectInvoices.status=3 desc,
-               Manager\Models\ProjectInvoices.status=2 desc,
-               Manager\Models\ProjectInvoices.status=5 desc")
+    ->orderBy("Manager\Models\ProjectInvoices.status=1 DESC,
+               Manager\Models\ProjectInvoices.status=4 DESC,
+               Manager\Models\ProjectInvoices.status=3 DESC,
+               Manager\Models\ProjectInvoices.status=2 DESC,
+               Manager\Models\ProjectInvoices.status=5 DESC,
+               Manager\Models\ProjectInvoices.due      ASC")
     ->execute();
 
     $this->view->project  = $this->project;
