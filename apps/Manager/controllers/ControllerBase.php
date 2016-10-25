@@ -11,6 +11,7 @@ use Manager\Models\Team            as Team,
     Manager\Models\Notifications   as Notifications,
     Manager\Models\Projects        as Projects,
     Manager\Models\ProjectInvoices as ProjectInvoices,
+    Manager\Models\ProjectRecursions as ProjectRecursions,
     Manager\Models\InvoicePayments as InvoicePayments,
     Manager\Models\InvoiceItems    as InvoiceItems;
 
@@ -447,6 +448,95 @@ class ControllerBase extends Controller
     }
   }
 
+  protected function RecurringInvoices($project)
+  {
+
+    $recursions = ProjectRecursions::findByProject($project->_);
+    $today = new \DateTime("NOW");
+
+    foreach($recursions as $r)
+    {
+      $invoice = ProjectInvoices::findFirst($r->invoice);
+      $items   = InvoiceItems::findByInvoice($r->invoice);
+
+      # duplicate invoice
+      $copy    = new ProjectInvoices;
+        $copy->unique         = $this->uniqueCode("REC");
+        $copy->project        = $invoice->project;
+        $copy->status         = 1;
+        $copy->title          = "Recursion from #{$invoice->unique} ";
+        $copy->issue          = $today->format("Y-m-d H:i:s");
+        $copy->due            = (new \DateTime("+1 month"))->format("Y-m-d H:i:s");
+        $copy->recurring      = 0;
+        $copy->last_recursion = $today->format("Y-m-d H:i:s");
+      $copy->save();
+
+      # duplicate invoice items
+      foreach($items as $item)
+      {
+        $newI = new InvoiceItems;
+          $newI->unique     = $this->uniqueCode("ITM");
+          $newI->invoice    = $copy->_;
+          $newI->title      = $item->title;
+          $newI->text       = $item->text;
+          $newI->amount     = $item->amount;
+          $newI->price      = $item->price;
+          $newI->issued     = $today->format("Y-m-d H:i:s");
+        $newI->save();
+      }
+
+      # update original invoice last recursion date
+      $invoice->last_recursion = $today->format("Y-m-d H:i:s");
+      $invoice->save();
+
+      # remove recursion history
+      $r->delete();
+    }
+
+  }
+
+  protected function VerifyInvoices($project)
+  {
+    $status  = 1;
+    // 1 Pending
+    // 2 Partially Paid
+    // 3 Paid
+    // 4 Overdue
+    // 5 Canceled
+    #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
+    $invoices = ProjectInvoices::query()
+    ->columns([
+      'Manager\Models\ProjectInvoices._',
+      'Manager\Models\ProjectInvoices.status',
+      'Manager\Models\ProjectInvoices.issue',
+      'Manager\Models\ProjectInvoices.due',
+      "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+      "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+    ])
+    ->where("project = :project: AND status != :canceled:")
+    ->bind([
+      "project"  => $project->_,
+      "canceled" => 5,
+    ])
+    ->execute();
+
+    $today = new \DateTime("now");
+
+    if($invoices):
+      foreach($invoices as $i)
+      {
+        $due = new \DateTime($i->due);
+        ($i->paid == null) ? $status = 1 : $status = $status;
+        ($i->paid != null && $i->paid < $i->total) ? $status = 2 : $status = $status;
+        ($i->paid != null && $i->paid >= $i->total) ? $status = 3 : $status = $status;
+        ($i->paid == null && $today >= $due || $i->paid != null && $i->paid < $i->total && $today >= $due) ? $status = 4 : $status = $status;
+
+        $inv = ProjectInvoices::findFirst($i->_);
+        $inv->status = $status;
+        $inv->save();
+      }
+    endif;
+  }
 
   protected function calcTax($value,$duedate,$paydate = false)
   {
