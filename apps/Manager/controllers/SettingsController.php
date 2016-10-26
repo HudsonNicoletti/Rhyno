@@ -44,8 +44,6 @@ class SettingsController extends ControllerBase
     $element['date'] = new Select( "date" ,[
       "d-m-Y" => "dd-mm-yyyy",
       "m-d-Y" => "mm-dd-yyyy",
-      "d/m/Y" => "dd/mm/yyyy",
-      "m/d/Y" => "mm/dd/yyyy",
     ],[
       'class' => "validate",
       'value' => $this->configuration->app->date_format
@@ -54,8 +52,6 @@ class SettingsController extends ControllerBase
     $element['datetime'] = new Select( "datetime" ,[
       "d-m-Y H:i:s" => "dd-mm-yyyy Hour:min:sec",
       "m-d-Y H:i:s" => "mm-dd-yyyy Hour:min:sec",
-      "d/m/Y H:i:s" => "dd/mm/yyyy Hour:min:sec",
-      "m/d/Y H:i:s" => "mm/dd/yyyy Hour:min:sec",
     ],[
       'class' => "validate",
       'value' => $this->configuration->app->datetime_format

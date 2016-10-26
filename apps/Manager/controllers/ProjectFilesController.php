@@ -313,7 +313,7 @@ class ProjectFilesController extends ControllerBase
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Wrong number of parameters.";
 
-    elseif(!file_exists($_SERVER['DOCUMENT_ROOT']."/public/assets/manager/files/".$this->dispatcher->getParam("file"))):
+    elseif(!file_exists("assets/manager/files/".$this->dispatcher->getParam("file"))):
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "File does not exits.";
@@ -323,7 +323,7 @@ class ProjectFilesController extends ControllerBase
     {
       $this->flags['toast']    = "success";
       $this->flags['title']    = "File Downloading!";
-      $this->flags['redirect'] = "/download/file/".$this->dispatcher->getParam("file");
+      $this->flags['redirect'] = "{$this->rhyno_url}/download/file/".$this->dispatcher->getParam("file");
     }
 
     return $this->response->setJsonContent([
@@ -341,11 +341,11 @@ class ProjectFilesController extends ControllerBase
   {
     # maybe do a auth
     $filename = $this->dispatcher->getParam("file","string");
-    $mime     = mime_content_type($_SERVER['DOCUMENT_ROOT']."/public/assets/manager/files/{$filename}");
+    $mime     = mime_content_type("assets/manager/files/{$filename}");
 
     $this->response->setContentType($mime);
     $this->response->setHeader("Content-Disposition", "attachment; filename='{$filename}'");
-    $file = file_get_contents($_SERVER['DOCUMENT_ROOT']."/public/assets/manager/files/{$filename}");
+    $file = file_get_contents("assets/manager/files/{$filename}");
     return $this->response->setContent($file);
   }
 }

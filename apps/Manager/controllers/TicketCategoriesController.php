@@ -24,10 +24,12 @@ class TicketCategoriesController extends ControllerBase
   {
     $this->permissionHandler("admin");
 
-    $categories = TicketCategories::find(["order"=>"category ASC"]);
+    $categories = TicketCategories::find([
+      "order" =>  "category ASC"
+    ]);
 
     $this->view->categories = $categories;
-    $this->view->pick("tickets/categories");
+    $this->view->pick("tickets/admin/categories");
   }
 
   public function NewAction()

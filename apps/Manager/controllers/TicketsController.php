@@ -78,6 +78,7 @@ class TicketsController extends ControllerBase
       ])
       ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
       ->innerJoin('Manager\Models\Clients', 'Manager\Models\Clients.uid = Manager\Models\Tickets.uid')
+      ->orderBy("status=1 DESC,status=2 DESC,status=3 DESC,status=4 DESC,updated ASC")
       ->execute();
 
       $this->view->tickets = $tickets;
@@ -94,10 +95,12 @@ class TicketsController extends ControllerBase
       ])
       ->innerJoin('Manager\Models\TicketCategories', 'Manager\Models\Tickets.category = Manager\Models\TicketCategories._')
       ->where("Manager\Models\Tickets.uid = :client:")
+      ->orderBy("status=1 DESC,status=2 DESC,status=3 DESC,status=4 DESC,updated ASC")
       ->bind([
         "client" => $this->rhyno_user->_
       ])
       ->execute();
+
 
       $this->view->tickets = $tickets;
     endif;
@@ -233,8 +236,8 @@ class TicketsController extends ControllerBase
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
       $response->save();
 
-      $ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
-      $ticket->save();
+      $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
+      $this->ticket->save();
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";

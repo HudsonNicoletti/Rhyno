@@ -34,7 +34,7 @@ class ProjectCategoriesController extends ControllerBase
     ->execute();
 
     $this->view->categories = $categories;
-    $this->view->pick("projects/categories");
+    $this->view->pick("projects/admin/categories");
   }
 
   public function NewAction()

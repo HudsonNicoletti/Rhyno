@@ -78,7 +78,7 @@
   })
   .delegate("[data-download]", "click", function (e) {
     $.ajax({
-      url: "/request/file/" + $(this).data("download"),
+      url: _baseUri+"/request/file/" + $(this).data("download"),
       type: "GET",
       success: function (response) {
         if (response) {
@@ -124,7 +124,7 @@
   {
 
     $.ajax({
-      url: "./currencyRates",
+      url: _baseUri+"/currencyRates",
       type: "GET",
       success: function (r){
         var currency = $("[data-convert]").eq(0).data('currency'),

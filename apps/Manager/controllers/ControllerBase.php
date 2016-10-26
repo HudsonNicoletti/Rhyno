@@ -444,7 +444,7 @@ class ControllerBase extends Controller
       'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
     ]);
 
-    if(file_put_contents(__DIR__."/../../../templates/config.tpl",$template))
+    if(file_put_contents(__DIR__."/../../../config/config.ini",$template))
     {
       return true;
     }
