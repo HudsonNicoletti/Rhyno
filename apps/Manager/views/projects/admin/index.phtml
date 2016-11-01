@@ -19,11 +19,22 @@
         <div class="panel panel-bordered z-depth-1">
           <div class="row">
             <br>
-            <div class="input-field col s12">
-    					<i class="fa fa-search prefix"></i>
-    					<input id="icon_prefix" type="text" class="validate" data-search >
-    					<label for="icon_prefix" class="">Filter Results</label>
-    				</div>
+            <div class="input-field col s12 m8">
+              <i class="fa fa-search prefix"></i>
+              <input id="icon_prefix" type="text" class="validate" data-search >
+              <label for="icon_prefix" class="">Filter Results</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <select data-filter >
+                <option value="0" selected="selected">All</option>
+                <option value="1">Incomplete</option>
+                <option value="2">Complete</option>
+                <option value="3">Canceled</option>
+              </select>
+              <label>Status Filter</label>
+            </div>
+          </div>
+          <div class="row">
 
             <div class="col s12">
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/create">
@@ -45,7 +56,7 @@
                 </thead>
                 <tbody>
                   <?php foreach($projects as $project): ?>
-                    <tr data-searchable >
+                    <tr data-searchable  data-filterable="<?php echo $project->status; ?>" >
                         <td><?php echo $project->title; ?></td>
                         <td><?php echo $project->type; ?></td>
                         <td>

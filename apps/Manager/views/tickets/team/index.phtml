@@ -6,11 +6,23 @@
         <div class="panel panel-bordered z-depth-1">
           <div class="row">
             <br>
-            <div class="input-field col s12">
-    					<i class="fa fa-search prefix"></i>
-    					<input id="icon_prefix" type="text" class="validate" data-search >
-    					<label for="icon_prefix" class="">Filter Results</label>
-    				</div>
+            <div class="input-field col s12 m8">
+              <i class="fa fa-search prefix"></i>
+              <input id="icon_prefix" type="text" class="validate" data-search >
+              <label for="icon_prefix" class="">Filter Results</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <select data-filter >
+                <option value="0" selected="selected">All</option>
+                <option value="1">Open</option>
+                <option value="2">Reopened</option>
+                <option value="3">In Progress</option>
+                <option value="4">Canceled</option>
+              </select>
+              <label>Status Filter</label>
+            </div>
+          </div>
+          <div class="row">
 
             <div class="col s12">
               <table class="responsive-table">
@@ -27,7 +39,7 @@
                 </thead>
                 <tbody>
                   <?php foreach($tickets as $ticket): ?>
-                    <tr data-searchable >
+                    <tr data-searchable data-filterable="<?php echo $ticket->status;?>" >
                         <td>#<?php echo $ticket->unique; ?></td>
                         <td><?php echo $ticket->category; ?></td>
                         <td><?php echo $ticket->title; ?></td>
