@@ -112,3 +112,8 @@ button.add-user
   width: 25px;
   height: 25px;
 }
+
+.hidden
+{
+  display: none
+}

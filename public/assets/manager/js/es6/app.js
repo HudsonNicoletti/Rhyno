@@ -229,6 +229,28 @@
     });
   }
 
+  if($('[data-search]').length)
+  {
+    $('[data-search]').filtr({
+      target : "[data-searchable]", // Object to be filterd
+      caseSensitive : false, // Filter strictly  ( true || false , default is false )
+      invert : false,        // Shows non maches ( true || false , default is false )
+    });
+  }
+
+  if($('[data-filter]').length)
+  {
+    $('[data-filter]').on("change",function(){
+      var filt = $(this).val();
+      if(filt != 0){
+        $('[data-filterable]').addClass("hidden").filter("[data-filterable='"+filt+"']").removeClass("hidden");
+      }
+      else{
+        $('[data-filterable]').removeClass("hidden");
+      }
+    });
+  }
+
   function datepikr(){
     $('.datepicker').pickadate({
     	selectMonths: true,
