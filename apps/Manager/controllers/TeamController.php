@@ -297,8 +297,6 @@ class TeamController extends ControllerBase
         $task->save();
       }
 
-      $this->logManager($this->logs->delete,"removed team a member, {$t->name}");
-
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Team member deleted!";
       $this->flags['redirect']   = "{$this->rhyno_url}/team";

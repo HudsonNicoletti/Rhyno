@@ -58,6 +58,38 @@ $router->add("/finance/estimates", [
   'controller' => 'finance',
   'action'     => 'estimates',
 ]);
+$router->add("/finance/expenses", [
+  'controller' => 'financeexpenses',
+  'action'     => 'index',
+]);
+$router->add("/finance/expenses/create", [
+  'controller' => 'financeexpenses',
+  'action'     => 'modal',
+  'method'     => 'create'
+]);
+$router->add("/finance/expenses/modify/{expense:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'financeexpenses',
+  'action'     => 'modal',
+  'method'     => 'modify'
+]);
+$router->add("/finance/expenses/remove/{expense:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'financeexpenses',
+  'action'     => 'modal',
+  'method'     => 'remove'
+]);
+
+$router->add("/finance/expenses/new", [
+  'controller' => 'financeexpenses',
+  'action'     => 'new',
+])->via(["POST"]);
+$router->add("/finance/expenses/update/{expense:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'financeexpenses',
+  'action'     => 'update',
+])->via(["POST"]);
+$router->add("/finance/expenses/delete/{expense:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'financeexpenses',
+  'action'     => 'delete',
+])->via(["POST"]);
 # END   - FinanceController
 
 # START - NotificationController
