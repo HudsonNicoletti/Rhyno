@@ -2,13 +2,14 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Currencies as Currencies,
-    Manager\Models\Expenses as Expenses,
-    Manager\Models\Projects as Projects,
-    Manager\Models\Clients as Clients,
-    Manager\Models\InvoicePayments as InvoicePayments,
+use Manager\Models\Currencies       as Currencies,
+    Manager\Models\Expenses         as Expenses,
+    Manager\Models\Projects         as Projects,
+    Manager\Models\Clients          as Clients,
+    Manager\Models\InvoicePayments  as InvoicePayments,
     Manager\Models\ProjectEstimates as ProjectEstimates,
-    Manager\Models\ProjectInvoices as ProjectInvoices;
+    Manager\Models\ProjectActivities as ProjectActivities,
+    Manager\Models\ProjectInvoices  as ProjectInvoices;
 
 use Mustache_Engine as Mustache;
 
@@ -177,10 +178,14 @@ class FinanceController extends ControllerBase
           "Manager\Models\ProjectEstimates.recurring",
           'Manager\Models\Projects.title   as project',
           'Manager\Models\Projects.unique  as uniqueP',
+          'Manager\Models\Clients.name     as client',
+          'Manager\Models\Clients.company  as company',
+          'Manager\Models\Clients.image    as clientimg',
           "(SELECT SUM(Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as items",
           "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as value",
         ])
         ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectEstimates.project")
+        ->innerJoin("Manager\Models\Clients","Manager\Models\Clients._ = Manager\Models\Projects.client")
         ->orderBy("Manager\Models\ProjectEstimates.status=1 DESC,
                    Manager\Models\ProjectEstimates.status=4 DESC,
                    Manager\Models\ProjectEstimates.status=3 DESC,
@@ -206,6 +211,8 @@ class FinanceController extends ControllerBase
           "Manager\Models\ProjectEstimates.issue",
           "Manager\Models\ProjectEstimates.due",
           "Manager\Models\ProjectEstimates.recurring",
+          'Manager\Models\Projects.title   as project',
+          'Manager\Models\Projects.unique  as uniqueP',
           "(SELECT SUM(Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as items",
           "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as value",
         ])
@@ -222,6 +229,109 @@ class FinanceController extends ControllerBase
         $this->view->pick("finance/client/estimates");
       break;
     }
+  }
+
+  public function newAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() && !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("project")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Project not defined.";
+
+    elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Woah! Issue date can't be after the due date!";
+
+    elseif(!$this->request->getPost("title","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a title.";
+
+    elseif(!$this->request->getPost("issue","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a issue date.";
+
+    elseif(!$this->request->getPost("due","string")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please select a due date.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $title  = $this->request->getPost("title","string");
+
+      switch ($this->rtarget)
+      {
+        case 'invoice':
+
+          $inv = new ProjectInvoices;
+            $inv->unique         = $this->uniqueCode("INV");
+            $inv->project        = $this->request->getPost("project","int");
+            $inv->status         = 1;
+            $inv->title          = $title;
+            $inv->issue          = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+            $inv->due            = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+            $inv->last_recursion = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+            $inv->recurring      = ($this->request->getPost("recurring") == true ? 1 : 0);
+          $inv->save();
+
+          $txt = "Created a new invoice, '{$title}' to the project.";
+
+        break;
+        case 'estimate':
+
+          $est = new ProjectEstimates;
+            $est->unique    = $this->uniqueCode("EST");
+            $est->project   = $this->request->getPost("project","int");
+            $est->status    = 1;
+            $est->title     = $title;
+            $est->issue     = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+            $est->due       = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+            $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
+          $est->save();
+
+          $txt = "Created a new estimate, '{$title}' to the project.";
+
+        break;
+      }
+
+      $act = new ProjectActivities;
+        $act->project = $this->request->getPost("project","int");;
+        $act->text    = $txt;
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Successfully created!";
+      $this->flags['redirect']   = $this->request->getHTTPReferer();;
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function ModalAction()
@@ -284,7 +394,7 @@ class FinanceController extends ControllerBase
         ]);
 
         $element['title'] = new Text( "title" ,[
-          'label' => "Invoice Title",
+          'label' => "Estimate Title",
         ]);
 
         $element['issue'] = new Text( "issue" ,[

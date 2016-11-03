@@ -16,6 +16,7 @@
     </div>
 
     <div class="row">
+
       <div class="col s12">
         <div class="panel panel-bordered z-depth-1">
           <div class="row">
@@ -40,17 +41,23 @@
 
           <div class="row">
 
+            <div class="col s12">
+              <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/finance/estimates/create">
+                <span class="fa fa-plus"></span>
+                New Estimate
+              </button>
+            </div>
+
+            <div class="col s12">
               <table class="responsive-table">
                 <thead>
                   <tr>
                     <th></th>
-                    <th>Estimate</th>
-                    <th>Title</th>
-                    <th>issue Date</th>
                     <th>Due Date</th>
-                    <th>Recurrent Invoice</th>
-                    <th>Items</th>
-                    <th>Value</th>
+                    <th>Estimated Value</th>
+                    <th>Estimate</th>
+                    <th>Project</th>
+                    <th>Client</th>
                     <th><i class="fa fa-cogs"></i></th>
                   </tr>
                 </thead>
@@ -69,20 +76,22 @@
                           }
                         ?>
                       </td>
-                      <td>#<?php echo $estimate->unique; ?></td>
-                      <td><?php echo $estimate->title; ?></td>
-                      <td><?php echo (new DateTime($estimate->issue))->format($date_format); ?></td>
                       <td><?php echo (new DateTime($estimate->due))->format($date_format); ?></td>
-                      <td>
-                        <?php
-                        switch ($estimate->recurring) {
-                          case 0: echo "No"; break;
-                          case 1: echo "Yes"; break;
-                        }
-                        ?>
-                      </td>
-                      <td><?php echo (!$estimate->items ? 0 : $estimate->items); ?></td>
                       <td>$<?php echo number_format(($estimate->value / 100),2,',','.'); ?></td>
+                      <td><a class="tooltipped"  data-tooltip="<?php echo $estimate->title; ?>" href="<?php echo $staticUrl;?>/project/<?php echo $estimate->uniqueP; ?>/invoices/overview/<?php echo $estimate->unique; ?>">#<?php echo $estimate->unique; ?></a></td>
+                      <td><a class="tooltipped"  data-tooltip="<?php echo $estimate->project; ?>" href="./project/<?php echo $estimate->uniqueP; ?>/overview">#<?php echo $estimate->uniqueP; ?></a></td>
+                      <td>
+                        <div class="chip">
+                          <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $estimate->clientimg ?: 'placeholder/'.substr($estimate->client,0,1).'.jpg'; ?>" alt="<?php echo $estimate->client; ?>">
+                          <?php echo $estimate->client; ?>
+
+                          <?php if($estimate->company): ?>
+                          <div class="chip">
+                            <?php echo $estimate->company; ?>
+                          </div>
+                          <?php endif; ?>
+                        </div>
+                      </td>
                       <td>
                         <div class="btn-group">
                           <button type="button" class="btn indigo darken-1 waves-effect waves-light" data-href="<?php echo $staticUrl;?>/project/<?php echo $estimate->uniqueP;?>/estimates/overview/<?php echo $estimate->unique;?>">
@@ -103,3 +112,5 @@
 
   </section>
 </div>
+
+<div id="modal-results"></div>
