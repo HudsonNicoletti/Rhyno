@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-11-01 16:49:39
+Date: 2016-11-03 17:14:58
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -248,13 +248,14 @@ CREATE TABLE `expenses` (
   `text` text,
   `file` varchar(60) DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 -- ----------------------------
 -- Records of expenses
 -- ----------------------------
 INSERT INTO `expenses` VALUES ('2', 'EXPc9cf9b9', '25055', '1', '2016-10-12 00:00:00', 'sdasdasd', 'Orci odio cing himena mauris ras facili. ', null);
-INSERT INTO `expenses` VALUES ('3', 'EXP9084dbe', '39999', '1', '2016-11-01 00:00:00', '', '', null);
+INSERT INTO `expenses` VALUES ('3', 'EXP9084dbe', '39999', '2', '2016-11-01 00:00:00', '6565', 'Unc ligulam quamve proin liberos odioin aliqua. Maurisve imperdie ecenas morbi maurisin teger orciduis. Potenti amet sed ante urna nulla leosed. Nas estnunc urnavest roin ulum laoree rutrum rfusce tellus tur sapien auris feugiatm.', null);
+INSERT INTO `expenses` VALUES ('5', 'EXP5440d24', '32040', '1', '2016-07-21 00:00:00', 'Nonmorbi ullam lisis lla', 'Nas tincid cursusve culus malesu lacuse ullamcor sollic tesque. Nonmorbi ullam lisis lla egetal commodo leoetiam. Metiam nean duis sapien ', null);
 
 -- ----------------------------
 -- Table structure for expense_categories
@@ -287,7 +288,7 @@ CREATE TABLE `invoice_items` (
   `price` decimal(10,0) DEFAULT NULL,
   `issued` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_items
@@ -303,6 +304,14 @@ INSERT INTO `invoice_items` VALUES ('29', 'ITMb5bbfcf', '24', 'fadsfadsf', 'adsf
 INSERT INTO `invoice_items` VALUES ('30', 'ITMcfb5bbf', '24', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-09-30 19:45:34');
 INSERT INTO `invoice_items` VALUES ('31', 'ITM0eeeab8', '25', 'item 01', 'Mus viverr laciniap nullam ipsumin lectusn.', '7', '1499', null);
 INSERT INTO `invoice_items` VALUES ('32', 'ITM0ea8bee', '25', 'dfdsf', 'dsf', '7', '66', null);
+INSERT INTO `invoice_items` VALUES ('33', 'ITMd637cb2', '26', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('34', 'ITM6bc32d7', '26', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('35', 'ITM6372dcb', '27', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('36', 'ITM2c7d36b', '27', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('37', 'ITM4ce467a', '28', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('38', 'ITMca474e6', '28', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('39', 'ITM47c6ae4', '29', 'fadsfadsf', 'adsfsdfa', '10', '230', '2016-11-03 13:26:14');
+INSERT INTO `invoice_items` VALUES ('40', 'ITMc464ea7', '29', 'suspendi ', 'Scum lum suspendi oin ipsumnam mstut. Odio ut disse quam quamin proin congued sociis itor. Sapiendo aptent laoreet nulla venenat tempus liquam. Justonul orem vel ctetur pulvinar felisq facilis nas luctus bus auctorpr lobortis.', '15', '199', '2016-11-03 13:26:14');
 
 -- ----------------------------
 -- Table structure for invoice_payments
@@ -318,7 +327,7 @@ CREATE TABLE `invoice_payments` (
   `date` datetime NOT NULL,
   `payer` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of invoice_payments
@@ -328,6 +337,7 @@ INSERT INTO `invoice_payments` VALUES ('3', 'PAY0d957f1', '3', '4', '93960', '3'
 INSERT INTO `invoice_payments` VALUES ('4', 'PAYcfec5d8', '3', '5', '3477', '3', '2016-10-25 14:18:10', '21');
 INSERT INTO `invoice_payments` VALUES ('5', 'PAY583cdfd', '3', '24', '5285', '3', '2016-10-25 14:53:16', '21');
 INSERT INTO `invoice_payments` VALUES ('6', 'PAYe5b87c1', '3', '3', '100', '1', '2016-10-26 00:00:00', '1');
+INSERT INTO `invoice_payments` VALUES ('7', 'PAY4b88e62', '3', '29', '5285', '3', '2016-11-03 19:23:38', '21');
 
 -- ----------------------------
 -- Table structure for notifications
@@ -520,7 +530,7 @@ CREATE TABLE `project_invoices` (
   `recurring` int(10) NOT NULL,
   `last_recursion` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_invoices
@@ -529,9 +539,13 @@ INSERT INTO `project_invoices` VALUES ('3', 'INV2641647', '3', '5', 'Amet lacusp
 INSERT INTO `project_invoices` VALUES ('4', 'INV6834171', '3', '3', 'Sit suscip felis aesent liberout arcualiq aesent', '2016-09-06 00:00:00', '2016-09-10 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('5', 'INV1731841', '3', '3', 'Quamsusp ger natis ullamcor', '2016-09-04 00:00:00', '2016-09-06 00:00:00', '0', null);
 INSERT INTO `project_invoices` VALUES ('6', 'INV2148713', '3', '4', 'Volutpat estmorbi lacus nas', '2016-09-06 00:00:00', '2016-09-06 00:00:00', '0', null);
-INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '3', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-09-30 19:45:34');
+INSERT INTO `project_invoices` VALUES ('12', 'INVIFN', '3', '3', 'Egesta erdum disse msed enas bibendu', '2016-08-08 00:00:00', '2016-09-01 00:00:00', '1', '2016-11-03 13:26:14');
 INSERT INTO `project_invoices` VALUES ('24', 'RECbbfbf5c', '3', '3', 'Recursion from #INVIFN ', '2016-09-30 19:45:34', '2016-10-30 19:45:34', '0', '2016-09-30 19:45:34');
 INSERT INTO `project_invoices` VALUES ('25', 'INV5c56265', '3', '4', 'Tiam hac lectusin puru', '2016-09-27 00:00:00', '2016-09-30 00:00:00', '0', '2016-09-30 00:00:00');
+INSERT INTO `project_invoices` VALUES ('26', 'RECc3bd276', '3', '1', 'Recursion from #INVIFN ', '2016-11-03 13:26:14', '2016-12-03 13:26:14', '0', '2016-11-03 13:26:14');
+INSERT INTO `project_invoices` VALUES ('27', 'RECc6d3b27', '3', '1', 'Recursion from #INVIFN ', '2016-11-03 13:26:14', '2016-12-03 13:26:14', '0', '2016-11-03 13:26:14');
+INSERT INTO `project_invoices` VALUES ('28', 'REC2db67c3', '3', '1', 'Recursion from #INVIFN ', '2016-11-03 13:26:14', '2016-12-03 13:26:14', '0', '2016-11-03 13:26:14');
+INSERT INTO `project_invoices` VALUES ('29', 'REC4647cae', '3', '3', 'Recursion from #INVIFN ', '2016-11-03 13:26:14', '2016-12-03 13:26:15', '0', '2016-11-03 13:26:14');
 
 -- ----------------------------
 -- Table structure for project_recursions
@@ -545,14 +559,11 @@ CREATE TABLE `project_recursions` (
   `due` datetime NOT NULL ON UPDATE CURRENT_TIMESTAMP,
   `last_recursion` datetime NOT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_recursions
 -- ----------------------------
-INSERT INTO `project_recursions` VALUES ('1', '3', '12', '3', '2016-09-01 00:00:00', '2016-09-30 19:45:34');
-INSERT INTO `project_recursions` VALUES ('2', '3', '12', '3', '2016-09-01 00:00:00', '2016-09-30 19:45:34');
-INSERT INTO `project_recursions` VALUES ('3', '3', '12', '3', '2016-09-01 00:00:00', '2016-09-30 19:45:34');
 
 -- ----------------------------
 -- Table structure for project_types
@@ -603,7 +614,7 @@ CREATE TABLE `stripe_payments` (
   `value` int(60) DEFAULT NULL,
   `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
 -- ----------------------------
 -- Records of stripe_payments
@@ -621,6 +632,7 @@ INSERT INTO `stripe_payments` VALUES ('10', '21', '12', 'ch_198CxkF1kx10X3ORGSDX
 INSERT INTO `stripe_payments` VALUES ('11', '21', '4', 'ch_198DBYF1kx10X3ORuH8Skbvf', '93960', '2016-10-24 20:26:54');
 INSERT INTO `stripe_payments` VALUES ('12', '21', '5', 'ch_198TuJF1kx10X3ORnmCcbzZD', '3477', '2016-10-25 14:18:10');
 INSERT INTO `stripe_payments` VALUES ('13', '21', '24', 'ch_198USHF1kx10X3OROb62aDvH', '5285', '2016-10-25 14:53:16');
+INSERT INTO `stripe_payments` VALUES ('14', '21', '29', 'ch_19Bpu7F1kx10X3ORkN6mCyVp', '5285', '2016-11-03 19:23:38');
 
 -- ----------------------------
 -- Table structure for tasks

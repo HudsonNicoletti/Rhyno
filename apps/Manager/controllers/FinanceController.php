@@ -5,15 +5,31 @@ namespace Manager\Controllers;
 use Manager\Models\Currencies as Currencies,
     Manager\Models\Expenses as Expenses,
     Manager\Models\Projects as Projects,
+    Manager\Models\Clients as Clients,
     Manager\Models\InvoicePayments as InvoicePayments,
+    Manager\Models\ProjectEstimates as ProjectEstimates,
     Manager\Models\ProjectInvoices as ProjectInvoices;
+
+use Mustache_Engine as Mustache;
+
+use Phalcon\Forms\Form,
+    Phalcon\Forms\Element\Text,
+    Phalcon\Forms\Element\Password,
+    Phalcon\Forms\Element\Select,
+    Phalcon\Forms\Element\File,
+    Phalcon\Forms\Element\Check,
+    Phalcon\Forms\Element\Hidden;
 
 class FinanceController extends ControllerBase
 {
   private $projects;
+  private $rmethod;
+  private $rtarget;
 
   public function onConstruct()
   {
+    $this->rmethod = $this->dispatcher->getParam("method","string");
+    $this->rtarget = $this->dispatcher->getParam("target","string");
     if($this->dispatcher->getActionName() == "invoices")
     {
       $this->projects = ($this->rhyno_user->permission == $this->permissions->client) ? Projects::findByClient($this->rhyno_user->_) : Projects::find() ;
@@ -150,15 +166,178 @@ class FinanceController extends ControllerBase
     {
       case $this->permissions->admin:
 
+        $estimates = ProjectEstimates::query()
+        ->columns([
+          "Manager\Models\ProjectEstimates._",
+          "Manager\Models\ProjectEstimates.title",
+          "Manager\Models\ProjectEstimates.unique",
+          "Manager\Models\ProjectEstimates.status",
+          "Manager\Models\ProjectEstimates.issue",
+          "Manager\Models\ProjectEstimates.due",
+          "Manager\Models\ProjectEstimates.recurring",
+          'Manager\Models\Projects.title   as project',
+          'Manager\Models\Projects.unique  as uniqueP',
+          "(SELECT SUM(Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as items",
+          "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as value",
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectEstimates.project")
+        ->orderBy("Manager\Models\ProjectEstimates.status=1 DESC,
+                   Manager\Models\ProjectEstimates.status=4 DESC,
+                   Manager\Models\ProjectEstimates.status=3 DESC,
+                   Manager\Models\ProjectEstimates.status=2 DESC,
+                   Manager\Models\ProjectEstimates.status=5 DESC,
+                   Manager\Models\ProjectEstimates.due      ASC")
+        ->execute();
+
+        $this->view->estimates = $estimates;
         $this->view->pick("finance/admin/estimates");
       break;
       case $this->permissions->team:
         $this->permissionHandler("admin");
       break;
       case $this->permissions->client:
+
+        $estimates = ProjectEstimates::query()
+        ->columns([
+          "Manager\Models\ProjectEstimates._",
+          "Manager\Models\ProjectEstimates.title",
+          "Manager\Models\ProjectEstimates.unique",
+          "Manager\Models\ProjectEstimates.status",
+          "Manager\Models\ProjectEstimates.issue",
+          "Manager\Models\ProjectEstimates.due",
+          "Manager\Models\ProjectEstimates.recurring",
+          "(SELECT SUM(Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as items",
+          "(SELECT SUM(Manager\Models\EstimateItems.price * Manager\Models\EstimateItems.amount) FROM Manager\Models\EstimateItems WHERE Manager\Models\EstimateItems.estimate = Manager\Models\ProjectEstimates._) as value",
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectEstimates.project")
+        ->where("Manager\Models\Projects.client = :client: AND Manager\Models\ProjectEstimates.status != :pending:")
+        ->bind([
+          "client" => $this->rhyno_user_info->_,
+          "pending" => 1
+        ])
+        ->orderBy("Manager\Models\ProjectEstimates.due ASC")
+        ->execute();
+
+        $this->view->estimates = $estimates;
         $this->view->pick("finance/client/estimates");
       break;
     }
   }
 
+  public function ModalAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isGet()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+    endif;
+
+    if($this->flags['status']):
+
+      $form    = new Form;
+      $inputs  = [];
+
+      if($this->rtarget == "invoice" && $this->rmethod == "create")
+      {
+        $modal_form   = true;
+        $modal_action = "{$this->rhyno_url}/finance/invoices/new";
+        $modal_header = "Create a Invoice!";
+        $modal_card   = ["content" => "<strong>Remember!</strong> The invoice value is defined by the item values within, creating a invoice will not generate a value ! All Items must be added inside the invoice."];
+
+        $element['project'] = new Select( "project" , Projects::find() ,[
+          'using' => ['_','title'],
+          'label' => "Select a Project"
+        ]);
+
+        $element['title'] = new Text( "title" ,[
+          'label' => "Invoice Title",
+        ]);
+
+        $element['issue'] = new Text( "issue" ,[
+          'label' => "Select a issue date",
+          'class' => "datepicker",
+        ]);
+
+        $element['due'] = new Text( "due" ,[
+          'label' => "Select a due date",
+          'class' => "datepicker",
+        ]);
+
+        $element['recurring'] = new Check( "recurring" ,[
+          'label'  => "Recurrent Invoice?",
+          'switch' => true,
+        ]);
+
+      }
+      if($this->rtarget == "estimate" && $this->rmethod == "create")
+      {
+        $modal_form   = true;
+        $modal_action = "{$this->rhyno_url}/finance/estimates/new";
+        $modal_header = "Create a Estimate!";
+        $modal_card   = ["content" => "<strong>Remember!</strong> The estimate value is defined by the item values within, creating a estimate will not generate a value ! All Items must be added inside the estimate."];
+
+        $element['project'] = new Select( "project" , Projects::find() ,[
+          'using' => ['_','title'],
+          'label' => "Select a Project"
+        ]);
+
+        $element['title'] = new Text( "title" ,[
+          'label' => "Invoice Title",
+        ]);
+
+        $element['issue'] = new Text( "issue" ,[
+          'label' => "Select a issue date",
+          'class' => "datepicker",
+        ]);
+
+        $element['due'] = new Text( "due" ,[
+          'label' => "Select a due date",
+          'class' => "datepicker",
+        ]);
+
+        $element['recurring'] = new Check( "recurring" ,[
+          'label'  => "Recurrent as Invoice?",
+          'switch' => true,
+        ]);
+
+      }
+
+      $element['security'] = new Hidden( "security" ,[
+        'name'  => $this->security->getTokenKey(),
+        'value' => $this->security->getToken(),
+      ]);
+
+      foreach($element as $e)
+      {
+        $form->add($e);
+      }
+      # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
+      foreach($form as $f)
+      {
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl"), "switch" => $f->getAttribute("switch") ]);
+      }
+
+      # RENDER
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/modal.tpl"),[
+        "form"    => $modal_form,
+        "header"  => $modal_header,
+        "action"  => $modal_action,
+        "card"    => $modal_card,
+        "info"    => $modal_info,
+        "bottom"  => $modal_bottom,
+        "inputs"  => $inputs
+      ]);
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "status"    =>  $this->flags['status'],
+      "data"      =>  $body
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }

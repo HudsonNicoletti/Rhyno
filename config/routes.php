@@ -50,15 +50,20 @@ $router->add("/finance", [
   'controller' => 'finance',
   'action'     => 'index',
 ]);
-
 $router->add("/finance/invoices", [
   'controller' => 'finance',
   'action'     => 'invoices',
 ]);
-
 $router->add("/finance/estimates", [
   'controller' => 'finance',
   'action'     => 'estimates',
+]);
+
+$router->add("/finance/invoices/create", [
+  'controller' => 'finance',
+  'action'     => 'modal',
+  'method'     => 'create',
+  'target'     => 'invoice',
 ]);
 
 $router->add("/finance/expenses", [
