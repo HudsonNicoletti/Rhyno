@@ -46,6 +46,8 @@ class FinanceExpensesController extends ControllerBase
     ->orderBy("date ASC")
     ->execute();
 
+    $categories = ExpenseCategories::find();
+    $this->view->categories = $categories;
     $this->view->expenses = $expenses;
     $this->view->pick("finance/admin/expenses");
   }
