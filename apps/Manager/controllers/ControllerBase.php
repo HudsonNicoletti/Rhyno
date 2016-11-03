@@ -87,7 +87,7 @@ class ControllerBase extends Controller
       $team = ["team","departments"];
       $proj = ["projects","projectcategories","projectfiles","projectrequests","projectinvoices","projectestimates","projectpayments"];
       $sett = ["settings","settingsadministrators","settingspermissions","settingsnotifications","settingspayments","settingsemail","settingsserver"];
-      $fina = ["finance","financeexpenses","estimates","invoices"];
+      $fina = ["finance","financeexpenses"];
 
       if($user->permission >= $this->permissions->admin)
       {

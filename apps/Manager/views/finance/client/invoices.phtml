@@ -18,11 +18,25 @@
         <div class="panel panel-bordered z-depth-1">
           <div class="row">
             <br>
-            <div class="input-field col s12">
+            <div class="input-field col s12 m8">
               <i class="fa fa-search prefix"></i>
               <input id="icon_prefix" type="text" class="validate" data-search >
               <label for="icon_prefix" class="">Filter Results</label>
             </div>
+            <div class="input-field col s12 m4">
+              <select data-filter >
+                <option value="0" selected="selected">All</option>
+                <option value="1">Pending</option>
+                <option value="2">Partially Paid</option>
+                <option value="3">Paid</option>
+                <option value="4">Overdue</option>
+                <option value="5">Canceled</option>
+              </select>
+              <label>Status Filter</label>
+            </div>
+          </div>
+
+          <div class="row">
 
             <div class="col s12">
               <table class="responsive-table">
@@ -31,6 +45,7 @@
                     <th></th>
                     <th>Due Date</th>
                     <th>Original Value</th>
+                    <th>Paid Value</th>
                     <th>Invoice</th>
                     <th>Project</th>
                     <th><i class="fa fa-cogs"></i></th>
@@ -54,6 +69,22 @@
                       <td><?php echo (new DateTime($invoice->due))->format($date_format); ?></td>
                       <td>
                         <a class="tooltipped pointer convert" data-convert="<?php echo $invoice->value ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip="">
+                          <!--  Preloader -->
+                          <div class="preloader-wrapper xs active">
+                            <div class="spinner-layer spinner-teal-only">
+                              <div class="circle-clipper left">
+                                <div class="circle"></div>
+                              </div><div class="gap-patch">
+                                <div class="circle"></div>
+                              </div><div class="circle-clipper right">
+                                <div class="circle"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </td>
+                      <td>
+                        <a class="tooltipped pointer convert" data-convert="<?php echo $invoice->paid ;?>" data-currency="<?php echo $currency->code ;?>" data-tooltip="">
                           <!--  Preloader -->
                           <div class="preloader-wrapper xs active">
                             <div class="spinner-layer spinner-teal-only">

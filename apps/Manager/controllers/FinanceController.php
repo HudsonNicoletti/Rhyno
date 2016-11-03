@@ -88,6 +88,7 @@ class FinanceController extends ControllerBase
           'Manager\Models\ProjectInvoices.status',
           'Manager\Models\ProjectInvoices.due',
           '(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value',
+          "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
           'Manager\Models\Projects.title   as project',
           'Manager\Models\Projects.unique  as uniqueP',
           'Manager\Models\Clients.name     as client',
@@ -119,6 +120,7 @@ class FinanceController extends ControllerBase
           'Manager\Models\ProjectInvoices.status',
           'Manager\Models\ProjectInvoices.due',
           '(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as value',
+          "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
           'Manager\Models\Projects.title   as project',
           'Manager\Models\Projects.unique  as uniqueP',
         ])

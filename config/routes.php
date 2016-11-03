@@ -50,14 +50,17 @@ $router->add("/finance", [
   'controller' => 'finance',
   'action'     => 'index',
 ]);
+
 $router->add("/finance/invoices", [
   'controller' => 'finance',
   'action'     => 'invoices',
 ]);
+
 $router->add("/finance/estimates", [
   'controller' => 'finance',
   'action'     => 'estimates',
 ]);
+
 $router->add("/finance/expenses", [
   'controller' => 'financeexpenses',
   'action'     => 'index',
@@ -77,7 +80,6 @@ $router->add("/finance/expenses/remove/{expense:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'modal',
   'method'     => 'remove'
 ]);
-
 $router->add("/finance/expenses/new", [
   'controller' => 'financeexpenses',
   'action'     => 'new',
