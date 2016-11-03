@@ -23,11 +23,23 @@
         <div class="panel panel-bordered z-depth-1">
           <div class="row">
             <br>
-            <div class="input-field col s12">
+            <div class="input-field col s12 m8">
               <i class="fa fa-search prefix"></i>
               <input id="icon_prefix" type="text" class="validate" data-search >
               <label for="icon_prefix" class="">Filter Results</label>
             </div>
+            <div class="input-field col s12 m4">
+              <select data-filter >
+                <option value="0" selected="selected">All</option>
+                <option value="1">Cash</option>
+                <option value="2">PayPal</option>
+                <option value="3">Stripe</option>
+              </select>
+              <label>Method Filter</label>
+            </div>
+          </div>
+
+          <div class="row">
 
             <div class="col s12">
               <button type="button" class="btn teal lighten-1 waves-effect waves-light right" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $project->unique;?>/payments/create">
@@ -47,7 +59,7 @@
                 </thead>
                 <tbody>
                   <?php foreach($payments as $payment): ?>
-                    <tr data-searchable >
+                    <tr data-searchable  data-filterable="<?php echo $payment->method;?>"  >
                       <td>
                         <a href="<?php echo $staticUrl;?>/project/<?php echo $project->unique;?> /invoices/overview/<?php echo $payment->invoice; ?>">
                           #<?php echo $payment->invoice; ?>
