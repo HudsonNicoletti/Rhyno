@@ -4,6 +4,7 @@ namespace Manager\Controllers;
 
 use Manager\Models\Team         as Team,
     Manager\Models\Tasks        as Tasks,
+    Manager\Models\TaskCollaborators        as TaskCollaborators,
     Manager\Models\Clients      as Clients,
     Manager\Models\Departments  as Departments,
     Manager\Models\Assignments  as Assignments,
@@ -72,27 +73,45 @@ class AssignmentsController extends ControllerBase
 
       $members = $this->request->getPost("members");
 
-      $this->assignments->delete();
-      foreach ($members as $m)
+      $assigned = [];
+      foreach($this->assignments as $a)
       {
-        $assign = new Assignments;
-          $assign->project = $this->project->_;
-          $assign->member  = $m;
-        $assign->save();
+        if(!in_array($a->member,$members))
+        {
+          $a->delete();
+        }
+        else
+        {
+          (!in_array($a->member,$assigned)) ? array_push($assigned, $a->member) : null;
+        }
       }
 
-      ($this->enotification) ? $this->NewNotification([
-        "receiver" => $m,
-        "text"     => "You are now assigned to a project!",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
-      ]) : null ;
+      foreach(Tasks::findByProject($this->project->_) as $t)
+      {
+        $collabs  = TaskCollaborators::findByTask($t->_);
 
-      ($this->inotification) ? $this->NewEmailNotification([
-        "receiver" => $m,
-        "title"    => "You Were Assigned To a Project !",
-        "text"     => "You are receiving this e-mail because you were assigned to a project!",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",
-      ]) : null ;
+        foreach($collabs as $c)
+        {
+          if(!in_array($c->member,$members))
+          {
+            $c->delete();
+          }
+          else {
+            (!in_array($c->member,$assigned)) ? array_push($assigned, $c->member) : null;
+          }
+        }
+      }
+
+      foreach($members as $m)
+      {
+        if(!in_array($m,$assigned))
+        {
+          $assign = new Assignments;
+            $assign->project = $this->project->_;
+            $assign->member  = $m;
+          $assign->save();
+        }
+      }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Members successfully assigned to the project!";

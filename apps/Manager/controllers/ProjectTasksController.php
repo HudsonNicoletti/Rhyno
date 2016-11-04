@@ -27,6 +27,10 @@ class ProjectTasksController extends ControllerBase
   private $rmethod;
   private $project;
   private $task;
+  private $task_assigned_email;
+  private $task_assigned_inner;
+  private $task_info_email;
+  private $task_info_inner;
 
   public function onConstruct()
   {
@@ -34,6 +38,11 @@ class ProjectTasksController extends ControllerBase
     $this->uniqueP = $this->dispatcher->getParam("project","string");
     $this->uniqueT = $this->dispatcher->getParam("task","string");
     $this->rmethod = $this->dispatcher->getParam("method","string");
+
+    $this->task_assigned_email = $this->configuration->team_notification->task_assigned_email;
+    $this->task_assigned_inner = $this->configuration->team_notification->task_assigned_inner;
+    $this->task_info_email     = $this->configuration->team_notification->task_info_email;
+    $this->task_info_inner     = $this->configuration->team_notification->task_info_inner;
 
     $this->project = Projects::findFirstByUnique($this->uniqueP);
     $this->task    = Tasks::findFirstByUnique($this->uniqueT);
@@ -183,6 +192,20 @@ class ProjectTasksController extends ControllerBase
             $tc->member = $m;
             $tc->status = 1;
           $tc->save();
+
+          ($this->task_assigned_inner) ? $this->NewNotification([
+            "receiver" => $m,
+            "text"     => "You are now assigned to a task!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}"
+          ]) : null ;
+
+          ($this->task_assigned_email) ? $this->NewEmailNotification([
+            "receiver" => $m,
+            "title"    => "You Were Assigned To a Task !",
+            "text"     => "You are receiving this e-mail because you were assigned to a project's task!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}",
+          ]) : null ;
+
         }
       }
 
@@ -292,6 +315,20 @@ class ProjectTasksController extends ControllerBase
               $tc->status = 1;
             $tc->save();
           }
+
+          ($this->task_info_inner) ? $this->NewNotification([
+            "receiver" => $m,
+            "text"     => "Task information updated!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
+          ]) : null ;
+
+          ($this->task_info_email) ? $this->NewEmailNotification([
+            "receiver" => $m,
+            "title"    => "Task information updated!",
+            "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",
+          ]) : null ;
+
         }
       }
 
@@ -447,16 +484,22 @@ class ProjectTasksController extends ControllerBase
         $modal_header = "Create a new Task!";
         $modal_card = [ "content" => "Notice that only assigned members to the project are able to be selected as the task collaborators. Also it's not necessary to select the task manager in the project collaborators section, It will be done automaticly ;)" ];
 
+        ($this->configuration->team_notification->task_assigned_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null ;
+
       # IF REQUEST IS TO DELETE POPULATE WITH VALJUE TO ELEMENT
       elseif ($this->rmethod == "modify"):
         $modal_form   = true;
         $modal_action = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks/update/{$this->uniqueT}";
         $modal_header = "Update Task Information!";
+        $modal_card   = [];
+
+        ($this->configuration->team_notification->task_info_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null ;
 
         $element['title']       ->setAttribute("active",true)->setAttribute("value",$this->task->title);
         $element['description'] ->setAttribute("active",true)->setAttribute("value",$this->task->description);
         $element['deadline']    ->setAttribute("active",true)->setAttribute("value",(new \DateTime($this->task->deadline))->format($this->rhyno_date));
         $element['manager']     ->setAttribute("active",false)->setAttribute("value", $this->task->assigned);
+
         foreach(TaskCollaborators::findByTask($this->task->_) as $tc)
         {
           $element[$tc->member]->setAttribute("checked",true);
