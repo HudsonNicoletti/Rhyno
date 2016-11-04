@@ -68,7 +68,8 @@
               <?php endif; ?>
               <?php foreach($notifications as $n): ?>
               <li>
-                <div class="valign-wrapper pad-15">
+                <a href="<?php echo $staticUrl.$n->href; ?>">
+                <div class="valign-wrapper">
                   <img src="<?php echo $staticUrl; ?>/assets/manager/images/avatar/<?php echo $n->modifierimage ?: 'placeholder/'.substr($n->modifier,0,1).'.jpg'; ?>" alt="<?php echo $n->modifier;?>" class="circle responsive-img margin-right-10 x45">
                   <div class="text">
                     <strong><?php echo $n->modifier; ?></strong>,
@@ -77,6 +78,7 @@
 
                   <?php if($n->new == 1): ?><a href="#"><span class="new badge"></span></a><?php endif;?>
                 </div>
+                </a>
               </li>
               <?php endforeach; ?>
               <li class="divider"></li>
