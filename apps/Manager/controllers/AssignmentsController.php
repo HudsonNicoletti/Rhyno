@@ -176,6 +176,7 @@ class AssignmentsController extends ControllerBase
         $modal_header = "Manage assigned members to the project!";
         $modal_card = [
           ["content" => 'Hey! You can select multiple members by selecting departments or individual team members to assign to the project!'],
+          ["content" => '<strong>Warning!</strong>, all members assigned to a task will be unassigned if removed from project assignments!'],
         ];
 
         ($this->configuration->team_notification->project_assigned_email) ? array_push($modal_card,["content" => 'E-Mail Notification is enabled , this might take a sec depending on your connection.']) : null;
