@@ -22,6 +22,15 @@ use Phalcon\Forms\Form,
 
 class TasksController extends ControllerBase
 {
+  private $task_assigned_email;
+  private $task_assigned_inner;
+  private $task_response_email;
+  private $task_response_inner;
+  private $task_memberstatus_email;
+  private $task_memberstatus_inner;
+  private $task_status_email;
+  private $task_status_inner;
+
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -243,6 +252,19 @@ class TasksController extends ControllerBase
             $tc->member = $member;
             $tc->status = 1;
           $tc->save();
+
+          ($this->task_assigned_inner) ? $this->NewNotification([
+            "receiver" => $member,
+            "text"     => "You are now assigned to a task!",
+            "href"     => "{$this->rhyno_url}/task/{$unique}/overview"
+          ]) : null ;
+
+          ($this->task_assigned_email) ? $this->NewEmailNotification([
+            "receiver" => $member,
+            "title"    => "You Were Assigned To a Project !",
+            "text"     => "You are receiving this e-mail because you were assigned to a task!",
+            "href"     => "{$this->rhyno_url}/task/{$unique}/overview",
+          ]) : null ;
         }
       }
 
@@ -302,8 +324,8 @@ class TasksController extends ControllerBase
         $task->save();
 
       elseif($method == "job"):
-        $member = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
-        $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member}'"]);
+        $member = Team::findFirstByUid($this->rhyno_user->_);
+        $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member->_}'"]);
         switch ($tskc->status)
         {
           case 1 : $tskc->status = 2; break;
