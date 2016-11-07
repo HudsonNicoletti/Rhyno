@@ -30,6 +30,9 @@
       contentType: false,
       dataType: "json",
       cache: false,
+      beforeSend: function () {
+        Materialize.toast("Processing Your Request. This will take a few seconds ;)", 2200, "info");
+      },
       success: function (response) {
 
         Materialize.toast(response.title, response.time, response.toast, function () {
