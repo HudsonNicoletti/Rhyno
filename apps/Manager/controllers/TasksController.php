@@ -540,7 +540,7 @@ class TasksController extends ControllerBase
         $modal_header = "Manage Task Collaborators!";
         $modal_card = [ "content" => "Remember, only assigned members to this task's project are able to be selected as the task collaborators." ];
 
-        foreach(TaskCollaborators::findByTask($id) as $tc)
+        foreach(TaskCollaborators::findByTask($task->_) as $tc)
         {
           $element[$tc->member]->setAttribute("checked",true);
         }

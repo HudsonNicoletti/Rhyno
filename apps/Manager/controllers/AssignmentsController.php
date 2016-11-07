@@ -28,8 +28,9 @@ class AssignmentsController extends ControllerBase
   private $project;
   private $assignments;
   private $rmethod;
-  private $enotification;
-  private $inotification;
+  private $project_assigned_email;
+  private $project_assigned_inner;
+
 
   public function onConstruct()
   {
@@ -37,8 +38,8 @@ class AssignmentsController extends ControllerBase
     $this->uniqueP = $this->dispatcher->getParam("project","string");
     $this->rmethod = $this->dispatcher->getParam("method","string");
 
-    $this->enotification = $this->configuration->team_notification->project_assigned_email;
-    $this->inotification = $this->configuration->team_notification->project_assigned_inner;
+    $this->project_assigned_email = $this->configuration->team_notification->project_assigned_email;
+    $this->project_assigned_inner = $this->configuration->team_notification->project_assigned_inner;
 
     $this->project  = Projects::findFirstByUnique($this->uniqueP);
     $this->assignments = Assignments::findByProject($this->project->_);
@@ -110,6 +111,20 @@ class AssignmentsController extends ControllerBase
             $assign->project = $this->project->_;
             $assign->member  = $m;
           $assign->save();
+
+          ($this->project_assigned_email) ? $this->NewNotification([
+            "receiver" => $member,
+            "text"     => "You are now assigned to a project! #{$this->uniqueP}",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
+          ]) : null ;
+
+          ($this->project_assigned_inner) ? $this->NewEmailNotification([
+            "receiver" => $member,
+            "title"    => "You Were Assigned To a Project! #{$this->uniqueP}",
+            "text"     => "You are receiving this e-mail because you were assigned to a project #{$this->uniqueP}!",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",
+          ]) : null ;
+
         }
       }
 
