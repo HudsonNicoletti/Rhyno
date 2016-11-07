@@ -195,14 +195,14 @@ class ProjectTasksController extends ControllerBase
 
           ($this->task_assigned_inner) ? $this->NewNotification([
             "receiver" => $m,
-            "text"     => "You are now assigned to a task!",
+            "text"     => "You are now assigned to a task! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}"
           ]) : null ;
 
           ($this->task_assigned_email) ? $this->NewEmailNotification([
             "receiver" => $m,
             "title"    => "You Were Assigned To a Task !",
-            "text"     => "You are receiving this e-mail because you were assigned to a project's task!",
+            "text"     => "You are receiving this e-mail because you were assigned to a project's task! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}",
           ]) : null ;
 
@@ -318,14 +318,14 @@ class ProjectTasksController extends ControllerBase
 
           ($this->task_info_inner) ? $this->NewNotification([
             "receiver" => $m,
-            "text"     => "Task information updated!",
+            "text"     => "Task information updated! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
           ]) : null ;
 
           ($this->task_info_email) ? $this->NewEmailNotification([
             "receiver" => $m,
             "title"    => "Task information updated!",
-            "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information!",
+            "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",
           ]) : null ;
 

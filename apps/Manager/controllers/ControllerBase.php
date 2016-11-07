@@ -172,15 +172,20 @@ class ControllerBase extends Controller
   protected function NewNotification(Array $data)
   {
     $n = new Notifications;
-      $n->modifier = $data["modifier"] || $this->rhyno_user->_;
+      $n->modifier = $this->rhyno_user->_;
       $n->receiver = $data["receiver"];
       $n->text     = $data["text"];
       $n->href     = $data["href"];
       $n->new      = 1;
       $n->date     = (new \DateTime("now"))->format("Y-m-d H:i:s");
-    $n->save();
-
-    return ($n->_ ? true : false);
+    if($n->save())
+    {
+      return true;
+    }
+    else
+    {
+      return false;
+    }
   }
 
   protected function NewEmailNotification(Array $data)

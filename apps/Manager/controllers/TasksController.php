@@ -31,6 +31,18 @@ class TasksController extends ControllerBase
   private $task_status_email;
   private $task_status_inner;
 
+  public function onConstruct()
+  {
+    $this->task_assigned_email     = $this->configuration->team_notification->task_assigned_email;
+    $this->task_assigned_inner     = $this->configuration->team_notification->task_assigned_inner;
+    $this->task_response_email     = $this->configuration->team_notification->task_response_email;
+    $this->task_response_inner     = $this->configuration->team_notification->task_response_inner;
+    $this->task_memberstatus_email = $this->configuration->team_notification->task_memberstatus_email;
+    $this->task_memberstatus_inner = $this->configuration->team_notification->task_memberstatus_inner;
+    $this->task_status_email       = $this->configuration->team_notification->task_status_email;
+    $this->task_status_inner       = $this->configuration->team_notification->task_status_inner;
+  }
+
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -255,15 +267,15 @@ class TasksController extends ControllerBase
 
           ($this->task_assigned_inner) ? $this->NewNotification([
             "receiver" => $member,
-            "text"     => "You are now assigned to a task!",
-            "href"     => "{$this->rhyno_url}/task/{$unique}/overview"
+            "text"     => "You are now assigned to a task! #{$unique}",
+            "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
           ]) : null ;
 
           ($this->task_assigned_email) ? $this->NewEmailNotification([
             "receiver" => $member,
-            "title"    => "You Were Assigned To a Project !",
-            "text"     => "You are receiving this e-mail because you were assigned to a task!",
-            "href"     => "{$this->rhyno_url}/task/{$unique}/overview",
+            "title"    => "You Were Assigned To a Task! #{$unique}",
+            "text"     => "You are receiving this e-mail because you were assigned to the task #{$unique}!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
           ]) : null ;
         }
       }
@@ -309,6 +321,7 @@ class TasksController extends ControllerBase
       $unique = $this->dispatcher->getParam("task","string");
       $method = $this->dispatcher->getParam("method","string");
       $task   = Tasks::findFirstByUnique($unique);
+      $member = Team::findFirstByUid($this->rhyno_user->_);
 
       if($method == "update"):
         switch($task->status)
@@ -324,7 +337,6 @@ class TasksController extends ControllerBase
         $task->save();
 
       elseif($method == "job"):
-        $member = Team::findFirstByUid($this->rhyno_user->_);
         $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member->_}'"]);
         switch ($tskc->status)
         {
@@ -333,6 +345,58 @@ class TasksController extends ControllerBase
         }
         $tskc->save();
       endif;
+
+      if($this->task_status_inner || $this->task_status_email || $this->task_memberstatus_inner || $this->task_memberstatus_email)
+      {
+        foreach(TaskCollaborators::findByTask($task->_) as $tc)
+        {
+          switch ($method)
+          {
+            case 'update':
+              ($this->task_status_inner) ? $this->NewNotification([
+                "receiver" => $tc->member,
+                "text"     => "Updated Task #{$unique} status!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+              ]) : null ;
+
+              ($this->task_status_email) ? $this->NewEmailNotification([
+                "receiver" => $tc->member,
+                "title"    => "{$member->name}, Updated Task #{$unique} status!",
+                "text"     => "{$member->name}, Updated Task #{$unique} status!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+              ]) : null ;
+            break;
+            case 'cancel':
+              ($this->task_status_inner) ? $this->NewNotification([
+                "receiver" => $tc->member,
+                "text"     => "Canceled Task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+              ]) : null ;
+
+              ($this->task_status_email) ? $this->NewEmailNotification([
+                "receiver" => $tc->member,
+                "title"    => "{$member->name}, Canceled Task #{$unique}!",
+                "text"     => "{$member->name}, Canceled Task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+              ]) : null ;
+            break;
+            case 'job':
+              ($this->task_memberstatus_inner) ? $this->NewNotification([
+                "receiver" => $tc->member,
+                "text"     => "Updated personal status for the task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+              ]) : null ;
+
+              ($this->task_memberstatus_email) ? $this->NewEmailNotification([
+                "receiver" => $tc->member,
+                "title"    => "{$member->name}, updated personal status for the task #{$unique}!",
+                "text"     => "{$member->name}, updated personal status for the task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+              ]) : null ;
+            break;
+          }
+        }
+      }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Status updated!";
@@ -373,16 +437,35 @@ class TasksController extends ControllerBase
 
     if($this->flags['status']):
       $unique  = $this->dispatcher->getParam("task","string");
-      $member  = Team::findFirstByUid($this->session->get($this->rhyno_token))->_;
+      $member  = Team::findFirstByUid($this->rhyno_user->_);
       $message = $this->request->getPost("text","string");
       $task    = Tasks::findFirstByUnique($unique);
 
       $response = new TaskResponses;
         $response->task     = $task->_;
-        $response->member   = $member;
+        $response->member   = $member->_;
         $response->text     = $message;
         $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
       $response->save();
+
+      if($this->task_response_inner || $this->task_response_email)
+      {
+        foreach(TaskCollaborators::findByTask($task->_) as $tc)
+        {
+          ($this->task_response_inner) ? $this->NewNotification([
+            "receiver" => $tc->member,
+            "text"     => "Responded in Task #{$unique}!",
+            "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+          ]) : null ;
+
+          ($this->task_response_email) ? $this->NewEmailNotification([
+            "receiver" => $tc->member,
+            "title"    => "{$member->name}, responded in Task #{$unique}!",
+            "text"     => "{$member->name}, responded in Task #{$unique}: {$message}",
+            "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+          ]) : null ;
+        }
+      }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
