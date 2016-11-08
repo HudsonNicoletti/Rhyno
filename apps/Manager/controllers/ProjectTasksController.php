@@ -324,20 +324,18 @@ class ProjectTasksController extends ControllerBase
               $tc->status = 1;
             $tc->save();
           }
-
           ($this->task_info_inner) ? $this->NewNotification([
-            "receiver" => $m,
+            "receiver" => $member,
             "text"     => "Task information updated! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
           ]) : null ;
 
           ($this->task_info_email) ? $this->NewEmailNotification([
-            "receiver" => $m,
+            "receiver" => $member,
             "title"    => "Task information updated!",
             "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",
           ]) : null ;
-
         }
       }
 
