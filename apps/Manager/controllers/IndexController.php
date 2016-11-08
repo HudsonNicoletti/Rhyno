@@ -6,6 +6,7 @@ use Manager\Models\Team               as Team,
     Manager\Models\Tasks              as Tasks,
     Manager\Models\Tickets            as Tickets,
     Manager\Models\Projects           as Projects,
+    Manager\Models\ProjectActivities           as ProjectActivities,
     Manager\Models\Assignments        as Assignments,
     Manager\Models\InvoicePayments    as InvoicePayments,
     Manager\Models\TaskCollaborators  as TaskCollaborators;
@@ -52,12 +53,28 @@ class IndexController extends ControllerBase
           $months[$d] = $months[$d] + ($m->amount / 100);
         }
 
+        $project_activities = ProjectActivities::query()
+        ->columns([
+          "Manager\Models\ProjectActivities.text as activity",
+          "Manager\Models\ProjectActivities.date as date",
+          "Manager\Models\Projects.unique as project",
+          "COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name",
+          "COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image",
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectActivities.project")
+        ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\ProjectActivities.user")
+        ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\ProjectActivities.user")
+        ->orderBy("date ASC")
+        ->limit(25,0)
+        ->execute();
+
         $projects = Projects::find();
         $tasks    = Tasks::find();
         $tickets  = Tickets::find();
 
         $this->view->weekly  = (object) $days;
         $this->view->monthly = (object) $months;
+        $this->view->project_activities = $project_activities;
         $this->view->pick("index/admin/index");
       break;
       case $this->permissions->team:
@@ -140,6 +157,7 @@ class IndexController extends ControllerBase
       foreach ($tickets as $ticket) {
         switch ($ticket->status){
           case 1 : $k['open']    = $k['open'] + 1 ; break;
+          case 2 : $k['open']    = $k['open'] + 1 ; break;
           case 3 : $k['pending'] = $k['pending'] + 1 ; break;
           case 4 : $k['closed']  = $k['closed'] + 1 ; break;
         }
