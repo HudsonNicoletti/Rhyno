@@ -2,7 +2,8 @@
 
 namespace Manager\Controllers;
 
-use Manager\Models\Projects          as Projects,
+use Manager\Models\Clients           as Clients,
+    Manager\Models\Projects          as Projects,
     Manager\Models\ProjectFiles      as ProjectFiles,
     Manager\Models\ProjectTypes      as ProjectTypes,
     Manager\Models\ProjectActivities as ProjectActivities;
@@ -145,6 +146,21 @@ class ProjectFilesController extends ControllerBase
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Uploaded file '{$title}' to the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Uploaded file to project #{$this->uniqueP}!",
+        "text"     => "You are receiving this notification because a file '{$title}' was uploaded to the project #{$this->uniqueP}!",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
+      ]) : null ;
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully uploaded!";
       $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
@@ -198,6 +214,21 @@ class ProjectFilesController extends ControllerBase
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
+
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Removed file '{$this->file->title}' from the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Removed file from project #{$this->uniqueP}!",
+        "text"     => "You are receiving this notification because the file '{$this->file->title}' was removed from the project #{$this->uniqueP}!",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
+      ]) : null ;
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project file successfully removed!";

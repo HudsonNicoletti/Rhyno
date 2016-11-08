@@ -231,26 +231,13 @@
                   </div>
                 </li>
                 <li class="collection-item space-between">
-                  <div>Project Completed:</div>
+                  <div>Project Status:</div>
                   <div class="flex-centered">
-                    <?php echo $form->render("clientproject_complete_email"); ?>
+                    <?php echo $form->render("clientproject_status_email"); ?>
                     <label for="clientproject_complete_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
 
-                    <?php echo $form->render("clientproject_complete_inner"); ?>
+                    <?php echo $form->render("clientproject_status_inner"); ?>
                     <label for="clientproject_complete_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
-                  </div>
-                </li>
-              </ul>
-              <ul class="collection with-header borderless">
-                <li class="collection-header"><h5>Estimates:</h5></li>
-                <li class="collection-item space-between">
-                  <div>Estimate Status:</div>
-                  <div class="flex-centered">
-                    <?php echo $form->render("projectestimate_status_email"); ?>
-                    <label for="projectestimate_status_email"><i class="material-icons blue-grey-text text-darken-3">email</i></label>
-
-                    <?php echo $form->render("projectestimate_status_inner"); ?>
-                    <label for="projectestimate_status_inner"><i class="material-icons blue-grey-text text-darken-3">notifications</i></label>
                   </div>
                 </li>
               </ul>

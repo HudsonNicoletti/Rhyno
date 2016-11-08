@@ -21,6 +21,14 @@ use Phalcon\Forms\Form,
 
 class TeamController extends ControllerBase
 {
+  private $member_info_inner;
+  private $member_info_email;
+
+  public function onConstruct()
+  {
+    $this->member_info_inner = $this->configuration->team_notification->member_info_inner;
+    $this->member_info_email = $this->configuration->team_notification->member_info_email;
+  }
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -227,13 +235,13 @@ class TeamController extends ControllerBase
         $m->image         = $filename;
         $m->save();
 
-        ($this->configuration->team_notification->member_info_inner) ? $this->NewNotification([
+        ($this->member_info_inner) ? $this->NewNotification([
           "receiver" => $m->uid,
           "text"     => "Your account information was updated!",
           "href"     => "{$this->rhyno_url}/account"
         ]) : null ;
 
-        ($this->configuration->team_notification->member_info_email) ? $this->NewEmailNotification([
+        ($this->member_info_email) ? $this->NewEmailNotification([
           "receiver" => $m->uid,
           "title"    => "Your account information was updated!",
           "text"     => "You are receiving this e-mail because your account information was updated by a admin!",

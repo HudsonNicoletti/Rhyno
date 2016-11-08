@@ -156,6 +156,21 @@ class ProjectPaymentsController extends ControllerBase
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
+        "text"     => "You are receiving this notification because a new payment, '{$pay->unique}' was created for the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
+      ]) : null ;
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Payment successfully added!";
       $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";

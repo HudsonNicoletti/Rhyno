@@ -21,6 +21,15 @@ use Phalcon\Forms\Form,
 
 class ClientsController extends ControllerBase
 {
+  private $client_info_email;
+  private $client_info_inner;
+
+  public function onConstruct()
+  {
+    $this->client_info_email = $this->configuration->client_notification->client_info_email;
+    $this->client_info_inner = $this->configuration->client_notification->client_info_inner;
+  }
+
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -249,6 +258,19 @@ class ClientsController extends ControllerBase
           $c->role     = $this->request->getPost("role","string");
           $c->save();
         }
+
+        ($this->client_info_inner) ? $this->NewNotification([
+          "receiver" => $u->_,
+          "text"     => "Your account information was updated!",
+          "href"     => "{$this->rhyno_url}/account"
+        ]) : null ;
+
+        ($this->client_info_email) ? $this->NewEmailNotification([
+          "receiver" => $u->_,
+          "title"    => "Your account information was updated!",
+          "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
+          "href"     => "{$this->rhyno_url}/account",
+        ]) : null ;
 
       $this->flags['toast']     = "success";
       $this->flags['title']     = "Client information successfully updated!";

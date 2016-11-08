@@ -431,6 +431,21 @@ class ProjectEstimatesController extends ControllerBase
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "New estimate #{$this->uniqueE} created for the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/estimates"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "New estimate #{$this->uniqueE} created for the project #{$this->uniqueP}.",
+        "text"     => "You are receiving this notification because a new estimate ( #{$this->uniqueE} ) was created for the project #{$this->uniqueP}!",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/estimates",
+      ]) : null ;
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project estimate successfully sent to client!";
       $this->flags['redirect']   = $this->request->getHTTPReferer();
@@ -545,6 +560,21 @@ class ProjectEstimatesController extends ControllerBase
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
+
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => $activity,
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/estimates"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => $activity,
+        "text"     => "You are receiving this notification because: {$activity}",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/estimates",
+      ]) : null ;
 
       $this->flags['toast']      = "success";
       $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates";

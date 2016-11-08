@@ -229,6 +229,21 @@ class ProjectInvoicesController extends ControllerBase
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Created a new invoice, '{$title}' for the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/invoices"
+      ]) : null ;
+
+      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Created a new invoice, '{$title}' for the project #{$this->uniqueP}.",
+        "text"     => "You are receiving this notification because a new invoice, '{$inv->unique}' was created for the project #{$this->uniqueP}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/invoices"
+      ]) : null ;
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project invoice successfully created!";
       $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/invoices";

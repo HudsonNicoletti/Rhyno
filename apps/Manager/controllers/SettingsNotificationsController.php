@@ -46,10 +46,8 @@ class SettingsNotificationsController extends ControllerBase
     $element['clientproject_create_inner']      = new Check("clientproject_create_inner",     ["checked" => ($this->configuration->client_notification->project_create_inner ?: null)]);
     $element['clientproject_activities_email']  = new Check("clientproject_activities_email", ["checked" => ($this->configuration->client_notification->project_activities_email ?: null)]);
     $element['clientproject_activities_inner']  = new Check("clientproject_activities_inner", ["checked" => ($this->configuration->client_notification->project_activities_inner ?: null)]);
-    $element['clientproject_complete_email']    = new Check("clientproject_complete_email",   ["checked" => ($this->configuration->client_notification->project_complete_email ?: null)]);
-    $element['clientproject_complete_inner']    = new Check("clientproject_complete_inner",   ["checked" => ($this->configuration->client_notification->project_complete_inner ?: null)]);
-    $element['projectestimate_status_email']    = new Check("projectestimate_status_email",   ["checked" => ($this->configuration->client_notification->projectestimate_status_email ?: null)]);
-    $element['projectestimate_status_inner']    = new Check("projectestimate_status_inner",   ["checked" => ($this->configuration->client_notification->projectestimate_status_inner ?: null)]);
+    $element['clientproject_status_email']      = new Check("clientproject_status_email",     ["checked" => ($this->configuration->client_notification->project_status_email ?: null)]);
+    $element['clientproject_status_inner']      = new Check("clientproject_status_inner",     ["checked" => ($this->configuration->client_notification->project_status_inner ?: null)]);
     $element['projectinvoice_status_email']     = new Check("projectinvoice_status_email",    ["checked" => ($this->configuration->client_notification->projectinvoice_status_email ?: null)]);
     $element['projectinvoice_status_inner']     = new Check("projectinvoice_status_inner",    ["checked" => ($this->configuration->client_notification->projectinvoice_status_inner ?: null)]);
     $element['clientticket_response_email']     = new Check("clientticket_response_email",    ["checked" => ($this->configuration->client_notification->ticket_response_email ?: null)]);

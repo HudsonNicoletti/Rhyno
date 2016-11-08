@@ -36,6 +36,11 @@ class ProjectsController extends ControllerBase
   private $rmethod;
   private $project;
 
+  private $project_create_email;
+  private $project_create_inner;
+  private $project_status_email;
+  private $project_status_inner;
+
   public function onConstruct()
   {
     # set all variables before layout
@@ -43,6 +48,11 @@ class ProjectsController extends ControllerBase
     $this->rmethod = $this->dispatcher->getParam("method","string");
 
     $this->project = Projects::findFirstByUnique($this->uniqueP);
+
+    $this->project_create_email = $this->configuration->client_notification->project_create_email;
+    $this->project_create_inner = $this->configuration->client_notification->project_create_inner;
+    $this->project_status_email = $this->configuration->client_notification->project_status_email;
+    $this->project_status_inner = $this->configuration->client_notification->project_status_inner;
   }
 
   public function IndexAction()
@@ -337,6 +347,21 @@ class ProjectsController extends ControllerBase
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
 
+      $client = Clients::findFirst($this->project->client);
+
+      ($this->project_status_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Project #{$this->uniqueP} status updated to {$status}!",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
+      ]) : null ;
+
+      ($this->project_status_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Project #{$this->uniqueP} status updated!",
+        "text"     => "You are receiving this notification because your project status ( #{$this->uniqueP} ) was updated to {$status}.",
+        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
+      ]) : null ;
+
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project status updated!";
       $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
@@ -390,6 +415,21 @@ class ProjectsController extends ControllerBase
         $project->status        = 1;
         $project->description   = $this->request->getPost("description","string");
       $project->save();
+
+      $client = Clients::findFirst($this->request->getPost("client","int"));
+
+      ($this->project_create_inner) ? $this->NewNotification([
+        "receiver" => $client->uid,
+        "text"     => "Project #{$project->unique} was created!",
+        "href"     => "{$this->rhyno_url}/project/{$project->unique}/overview"
+      ]) : null ;
+
+      ($this->project_create_email) ? $this->NewEmailNotification([
+        "receiver" => $client->uid,
+        "title"    => "Project #{$project->unique} was created!",
+        "text"     => "You are receiving this notification because a new project ( #{$project->unique} ) was created.",
+        "href"     => "{$this->rhyno_url}/project/{$project->unique}/overview"
+      ]) : null ;
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Project successfully created!";

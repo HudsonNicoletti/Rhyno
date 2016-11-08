@@ -420,10 +420,8 @@ class ControllerBase extends Controller
       'clientproject_create_inner'      => $line['clientproject_create_inner']      ?: ($this->configuration->client_notification->project_create_inner ? 'true' : 'false'),
       'clientproject_activities_email'  => $line['clientproject_activities_email']  ?: ($this->configuration->client_notification->project_activities_email ? 'true' : 'false'),
       'clientproject_activities_inner'  => $line['clientproject_activities_inner']  ?: ($this->configuration->client_notification->project_activities_inner ? 'true' : 'false'),
-      'clientproject_complete_email'    => $line['clientproject_activities_email']  ?: ($this->configuration->client_notification->project_complete_email ? 'true' : 'false'),
-      'clientproject_complete_inner'    => $line['clientproject_activities_inner']  ?: ($this->configuration->client_notification->project_complete_inner ? 'true' : 'false'),
-      'projectestimate_status_email'    => $line['projectestimate_status_email']    ?: ($this->configuration->client_notification->projectestimate_status_email ? 'true' : 'false'),
-      'projectestimate_status_inner'    => $line['projectestimate_status_inner']    ?: ($this->configuration->client_notification->projectestimate_status_inner ? 'true' : 'false'),
+      'clientproject_status_email'      => $line['clientproject_status_email']      ?: ($this->configuration->client_notification->project_status_email ? 'true' : 'false'),
+      'clientproject_status_inner'      => $line['clientproject_status_inner']      ?: ($this->configuration->client_notification->project_status_inner ? 'true' : 'false'),
       'projectinvoice_status_email'     => $line['projectinvoice_status_email']     ?: ($this->configuration->client_notification->projectinvoice_status_email ? 'true' : 'false'),
       'projectinvoice_status_inner'     => $line['projectinvoice_status_inner']     ?: ($this->configuration->client_notification->projectinvoice_status_inner ? 'true' : 'false'),
       'clientticket_response_email'     => $line['clientticket_response_email']     ?: ($this->configuration->client_notification->ticket_response_email ? 'true' : 'false'),
@@ -500,6 +498,8 @@ class ControllerBase extends Controller
     // 4 Overdue
     // 5 Canceled
     #  SELECT ALL INVOICES AND IGNORE Canceled AND Paid
+
+    $client = Clients::findFirst($project->client);
     $invoices = ProjectInvoices::query()
     ->columns([
       'Manager\Models\ProjectInvoices._',
@@ -530,8 +530,30 @@ class ControllerBase extends Controller
         $inv = ProjectInvoices::findFirst($i->_);
         $inv->status = $status;
         $inv->save();
+
+        switch ($status)
+        {
+          case 1: $st = "Pending"; break;
+          case 2: $st = "Partially Paid"; break;
+          case 3: $st = "Paid"; break;
+          case 4: $st = "Overdue"; break;
+        }
+
+        ($this->configuration->client_notification->projectinvoice_status_inner) ? $this->NewNotification([
+          "receiver" => $client->uid,
+          "text"     => "The Invoice #{$this->unique} status has been updated to {$st}!",
+          "href"     => "{$this->rhyno_url}/project/{$project->unique}/invoices/overview/{$i->unique}"
+        ]) : null ;
+
+        ($this->configuration->client_notification->projectinvoice_status_email) ? $this->NewEmailNotification([
+          "receiver" => $client->uid,
+          "title"    => "The Invoice #{$this->unique} status has been updated!",
+          "text"     => "You are receiving this notification because the invoice #{$i->unique} status has been updated to {$st}!",
+          "href"     => "{$this->rhyno_url}/project/{$project->unique}/invoices/overview/{$i->unique}",
+        ]) : null ;
       }
     endif;
+
   }
 
   protected function calcTax($value,$duedate,$paydate = false)
