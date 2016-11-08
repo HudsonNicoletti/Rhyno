@@ -33,8 +33,6 @@ class SettingsNotificationsController extends ControllerBase
     $element['task_status_inner']         = new Check("task_status_inner",        ["checked" => ($this->configuration->team_notification->task_status_inner ?: null)]);
     $element['task_info_email']           = new Check("task_info_email",          ["checked" => ($this->configuration->team_notification->task_info_email ?: null)]);
     $element['task_info_inner']           = new Check("task_info_inner",          ["checked" => ($this->configuration->team_notification->task_info_inner ?: null)]);
-    $element['task_deadline_email']       = new Check("task_deadline_email",      ["checked" => ($this->configuration->team_notification->task_deadline_email ?: null)]);
-    $element['task_deadline_inner']       = new Check("task_deadline_inner",      ["checked" => ($this->configuration->team_notification->task_deadline_inner ?: null)]);
     $element['ticket_created_email']      = new Check("ticket_created_email",     ["checked" => ($this->configuration->team_notification->ticket_created_email ?: null)]);
     $element['ticket_created_inner']      = new Check("ticket_created_inner",     ["checked" => ($this->configuration->team_notification->ticket_created_inner ?: null)]);
     $element['ticket_response_email']     = new Check("ticket_response_email",    ["checked" => ($this->configuration->team_notification->ticket_response_email ?: null)]);
@@ -52,12 +50,8 @@ class SettingsNotificationsController extends ControllerBase
     $element['clientproject_complete_inner']    = new Check("clientproject_complete_inner",   ["checked" => ($this->configuration->client_notification->project_complete_inner ?: null)]);
     $element['projectestimate_status_email']    = new Check("projectestimate_status_email",   ["checked" => ($this->configuration->client_notification->projectestimate_status_email ?: null)]);
     $element['projectestimate_status_inner']    = new Check("projectestimate_status_inner",   ["checked" => ($this->configuration->client_notification->projectestimate_status_inner ?: null)]);
-    $element['projectestimate_deadline_email']  = new Check("projectestimate_deadline_email", ["checked" => ($this->configuration->client_notification->projectestimate_deadline_email ?: null)]);
-    $element['projectestimate_deadline_inner']  = new Check("projectestimate_deadline_inner", ["checked" => ($this->configuration->client_notification->projectestimate_deadline_inner ?: null)]);
     $element['projectinvoice_status_email']     = new Check("projectinvoice_status_email",    ["checked" => ($this->configuration->client_notification->projectinvoice_status_email ?: null)]);
     $element['projectinvoice_status_inner']     = new Check("projectinvoice_status_inner",    ["checked" => ($this->configuration->client_notification->projectinvoice_status_inner ?: null)]);
-    $element['projectinvoice_deadline_email']   = new Check("projectinvoice_deadline_email",  ["checked" => ($this->configuration->client_notification->projectinvoice_deadline_email ?: null)]);
-    $element['projectinvoice_deadline_inner']   = new Check("projectinvoice_deadline_inner",  ["checked" => ($this->configuration->client_notification->projectinvoice_deadline_inner ?: null)]);
     $element['clientticket_response_email']     = new Check("clientticket_response_email",    ["checked" => ($this->configuration->client_notification->ticket_response_email ?: null)]);
     $element['clientticket_response_inner']     = new Check("clientticket_response_inner",    ["checked" => ($this->configuration->client_notification->ticket_response_inner ?: null)]);
     $element['clientticket_status_email']       = new Check("clientticket_status_email",      ["checked" => ($this->configuration->client_notification->ticket_status_email ?: null)]);
@@ -110,8 +104,6 @@ class SettingsNotificationsController extends ControllerBase
           'task_status_inner'       => ($this->request->getPost("task_status_inner") ? "true" : "false"),
           'task_info_email'         => ($this->request->getPost("task_info_email") ? "true" : "false"),
           'task_info_inner'         => ($this->request->getPost("task_info_inner") ? "true" : "false"),
-          'task_deadline_email'     => ($this->request->getPost("task_deadline_email") ? "true" : "false"),
-          'task_deadline_inner'     => ($this->request->getPost("task_deadline_inner") ? "true" : "false"),
           'ticket_created_email'    => ($this->request->getPost("ticket_created_email") ? "true" : "false"),
           'ticket_created_inner'    => ($this->request->getPost("ticket_created_inner") ? "true" : "false"),
           'ticket_response_email'   => ($this->request->getPost("ticket_response_email") ? "true" : "false"),
@@ -131,12 +123,8 @@ class SettingsNotificationsController extends ControllerBase
           'clientproject_complete_inner'    => ($this->request->getPost("clientproject_complete_inner") ? "true" : "false"),
           'projectestimate_status_email'    => ($this->request->getPost("projectestimate_status_email") ? "true" : "false"),
           'projectestimate_status_inner'    => ($this->request->getPost("projectestimate_status_inner") ? "true" : "false"),
-          'projectestimate_deadline_email'  => ($this->request->getPost("projectestimate_deadline_email") ? "true" : "false"),
-          'projectestimate_deadline_inner'  => ($this->request->getPost("projectestimate_deadline_inner") ? "true" : "false"),
           'projectinvoice_status_email'     => ($this->request->getPost("projectinvoice_status_email") ? "true" : "false"),
           'projectinvoice_status_inner'     => ($this->request->getPost("projectinvoice_status_inner") ? "true" : "false"),
-          'projectinvoice_deadline_email'   => ($this->request->getPost("projectinvoice_deadline_email") ? "true" : "false"),
-          'projectinvoice_deadline_inner'   => ($this->request->getPost("projectinvoice_deadline_inner") ? "true" : "false"),
           'clientticket_response_email'     => ($this->request->getPost("clientticket_response_email") ? "true" : "false"),
           'clientticket_response_inner'     => ($this->request->getPost("clientticket_response_inner") ? "true" : "false"),
           'clientticket_status_email'       => ($this->request->getPost("clientticket_status_email") ? "true" : "false"),

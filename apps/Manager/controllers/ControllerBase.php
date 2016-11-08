@@ -7,6 +7,7 @@ use Mustache_Engine as Mustache;
 use Manager\Models\Team            as Team,
     Manager\Models\Users           as Users,
     Manager\Models\Tasks           as Tasks,
+    Manager\Models\TaskCollaborators           as TaskCollaborators,
     Manager\Models\Clients         as Clients,
     Manager\Models\Currencies      as Currencies,
     Manager\Models\Notifications   as Notifications,
@@ -223,17 +224,6 @@ class ControllerBase extends Controller
     return $response;
   }
 
-  protected function URLGenerator($str)
-  {
-    setlocale(LC_ALL, 'en_US.UTF8');
-    $clean = iconv('UTF-8', 'ASCII//TRANSLIT', $str);
-    $clean = preg_replace("/[^a-zA-Z0-9\/_| -]/", '', $clean);
-    $clean = strtolower(trim($clean, '-'));
-    $clean = preg_replace("/[\/_| -]+/", '-', $clean);
-
-    return $clean;
-  }
-
   protected function isEmail($str)
   {
     return preg_match("/^[_\.0-9a-zA-Z-]+@([0-9a-zA-Z][0-9a-zA-Z-]+\.)+[a-zA-Z]{2,6}$/i", $str );
@@ -417,8 +407,6 @@ class ControllerBase extends Controller
       'task_status_inner'         =>  $line['task_status_inner']        ?: ($this->configuration->team_notification->task_status_inner ? 'true' : 'false'),
       'task_info_email'           =>  $line['task_info_email']          ?: ($this->configuration->team_notification->task_info_email ? 'true' : 'false'),
       'task_info_inner'           =>  $line['task_info_inner']          ?: ($this->configuration->team_notification->task_info_inner ? 'true' : 'false'),
-      'task_deadline_email'       =>  $line['task_deadline_email']      ?: ($this->configuration->team_notification->task_deadline_email ? 'true' : 'false'),
-      'task_deadline_inner'       =>  $line['task_deadline_inner']      ?: ($this->configuration->team_notification->task_deadline_inner ? 'true' : 'false'),
       'ticket_created_email'      =>  $line['ticket_created_email']     ?: ($this->configuration->team_notification->ticket_created_email ? 'true' : 'false'),
       'ticket_created_inner'      =>  $line['ticket_created_inner']     ?: ($this->configuration->team_notification->ticket_created_inner ? 'true' : 'false'),
       'ticket_response_email'     =>  $line['ticket_response_email']    ?: ($this->configuration->team_notification->ticket_response_email ? 'true' : 'false'),
@@ -436,12 +424,8 @@ class ControllerBase extends Controller
       'clientproject_complete_inner'    => $line['clientproject_activities_inner']  ?: ($this->configuration->client_notification->project_complete_inner ? 'true' : 'false'),
       'projectestimate_status_email'    => $line['projectestimate_status_email']    ?: ($this->configuration->client_notification->projectestimate_status_email ? 'true' : 'false'),
       'projectestimate_status_inner'    => $line['projectestimate_status_inner']    ?: ($this->configuration->client_notification->projectestimate_status_inner ? 'true' : 'false'),
-      'projectestimate_deadline_email'  => $line['projectestimate_deadline_email']  ?: ($this->configuration->client_notification->projectestimate_deadline_email ? 'true' : 'false'),
-      'projectestimate_deadline_inner'  => $line['projectestimate_deadline_inner']  ?: ($this->configuration->client_notification->projectestimate_deadline_inner ? 'true' : 'false'),
       'projectinvoice_status_email'     => $line['projectinvoice_status_email']     ?: ($this->configuration->client_notification->projectinvoice_status_email ? 'true' : 'false'),
       'projectinvoice_status_inner'     => $line['projectinvoice_status_inner']     ?: ($this->configuration->client_notification->projectinvoice_status_inner ? 'true' : 'false'),
-      'projectinvoice_deadline_email'   => $line['projectinvoice_deadline_email']   ?: ($this->configuration->client_notification->projectinvoice_deadline_email ? 'true' : 'false'),
-      'projectinvoice_deadline_inner'   => $line['projectinvoice_deadline_inner']   ?: ($this->configuration->client_notification->projectinvoice_deadline_inner ? 'true' : 'false'),
       'clientticket_response_email'     => $line['clientticket_response_email']     ?: ($this->configuration->client_notification->ticket_response_email ? 'true' : 'false'),
       'clientticket_response_inner'     => $line['clientticket_response_inner']     ?: ($this->configuration->client_notification->ticket_response_inner ? 'true' : 'false'),
       'clientticket_status_email'       => $line['clientticket_status_email']       ?: ($this->configuration->client_notification->ticket_status_email ? 'true' : 'false'),
@@ -595,9 +579,16 @@ class ControllerBase extends Controller
     {
       $deadline = new \DateTime($t->deadline);
       #  if not completed or canceled
-      ($today > $deadline && !in_array($t->status,[2,4])) ? $t->status = 3 : null;
-      ($today < $deadline && $t->status == 3) ? $t->status = 1 : null;
+      if($today > $deadline && !in_array($t->status,[2,4]))
+      {
+        $t->status = 3;
+      }
+      if($today < $deadline && $t->status == 3)
+      {
+         $t->status = 1;
+      }
       $t->save();
+
     }
   }
 
