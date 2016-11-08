@@ -3,6 +3,7 @@
 namespace Manager\Controllers;
 
 use Manager\Models\Users            as Users,
+    Manager\Models\Team             as Team,
     Manager\Models\Clients          as Clients,
     Manager\Models\Projects         as Projects,
     Manager\Models\Tickets          as Tickets,
@@ -25,11 +26,33 @@ class TicketsController extends ControllerBase
   private $rmethod;
   private $ticket;
 
+  private $team_ticket_created_email;
+  private $team_ticket_created_inner;
+  private $team_ticket_response_email;
+  private $team_ticket_response_inner;
+  private $team_ticket_status_email;
+  private $team_ticket_status_inner;
+  private $client_ticket_response_email;
+  private $client_ticket_response_inner;
+  private $client_ticket_status_email;
+  private $client_ticket_status_inner;
+
   public function onConstruct()
   {
     $this->unique = $this->dispatcher->getParam("ticket","string");
     $this->rmethod = $this->dispatcher->getParam("method","string");
     $this->ticket = Tickets::findFirstByUnique($this->unique);
+
+    $this->team_ticket_created_email    = $this->configuration->team_notification->ticket_created_email;
+    $this->team_ticket_created_inner    = $this->configuration->team_notification->ticket_created_inner;
+    $this->team_ticket_response_email   = $this->configuration->team_notification->ticket_response_email;
+    $this->team_ticket_response_inner   = $this->configuration->team_notification->ticket_response_inner;
+    $this->team_ticket_status_email     = $this->configuration->team_notification->ticket_status_email;
+    $this->team_ticket_status_inner     = $this->configuration->team_notification->ticket_status_inner;
+    $this->client_ticket_response_email = $this->configuration->client_notification->ticket_response_email;
+    $this->client_ticket_response_inner = $this->configuration->client_notification->ticket_response_inner;
+    $this->client_ticket_status_email   = $this->configuration->client_notification->ticket_status_email;
+    $this->client_ticket_status_inner   = $this->configuration->client_notification->ticket_status_inner;
   }
 
   public function IndexAction()
@@ -210,7 +233,7 @@ class TicketsController extends ControllerBase
     $this->response->setContentType("application/json");
 
     if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
+      $this->flags['status'] = true ;
       $this->flags['toast']  = "error";
       $this->flags['title']  = "Invalid Method.";
 
@@ -238,6 +261,40 @@ class TicketsController extends ControllerBase
 
       $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
       $this->ticket->save();
+
+      if($this->rhyno_user->_ == $this->ticket->uid)
+      {
+        foreach(Team::find() as $m)
+        {
+          ($this->team_ticket_response_inner) ? $this->NewNotification([
+            "receiver" => $m->uid,
+            "text"     => "A response has been made to the ticket #{$this->ticket->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->ticket->unique}"
+          ]) : null ;
+
+          ($this->team_ticket_response_email) ? $this->NewEmailNotification([
+            "receiver" => $m->uid,
+            "title"    => "A response has been made to the ticket #{$this->ticket->unique}!",
+            "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->ticket->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$unique}",
+          ]) : null ;
+        }
+      }
+      else
+      {
+        ($this->client_ticket_response_inner) ? $this->NewNotification([
+          "receiver" => $this->ticket->uid,
+          "text"     => "A response has been made to the ticket #{$this->ticket->unique}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->ticket->unique}"
+        ]) : null ;
+
+        ($this->client_ticket_response_email) ? $this->NewEmailNotification([
+          "receiver" => $this->ticket->uid,
+          "title"    => "A response has been made to the ticket #{$this->ticket->unique}!",
+          "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->ticket->unique}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$unique}",
+        ]) : null ;
+      }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";

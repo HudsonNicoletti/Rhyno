@@ -89,12 +89,12 @@ class SettingsAdministratorsController extends ControllerBase
           $user->save();
 
           ($this->configuration->team_notification->member_permission_inner) ? $this->NewNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "text"     => "Your account permisson level was updated! You have an admin permission!",
           ]) : null ;
 
           ($this->configuration->team_notification->member_permission_email) ? $this->NewEmailNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "title"    => "Your account permission was updated!",
             "text"     => "You are receiving this e-mail because your account permission was updated! You now have admin permissions!"
           ]) : null ;

@@ -203,13 +203,13 @@ class ProjectTasksController extends ControllerBase
           $tc->save();
 
           ($this->task_assigned_inner) ? $this->NewNotification([
-            "receiver" => $m,
+            "receiver" => Team::findFirst($m)->uid,
             "text"     => "You are now assigned to a task! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}"
           ]) : null ;
 
           ($this->task_assigned_email) ? $this->NewEmailNotification([
-            "receiver" => $m,
+            "receiver" => Team::findFirst($m)->uid,
             "title"    => "You Were Assigned To a Task !",
             "text"     => "You are receiving this e-mail because you were assigned to a project's task! #{$task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}",
@@ -325,13 +325,13 @@ class ProjectTasksController extends ControllerBase
             $tc->save();
           }
           ($this->task_info_inner) ? $this->NewNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "text"     => "Task information updated! #{$this->task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
           ]) : null ;
 
           ($this->task_info_email) ? $this->NewEmailNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "title"    => "Task information updated!",
             "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information! #{$this->task->unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",

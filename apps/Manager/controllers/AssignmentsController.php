@@ -113,13 +113,13 @@ class AssignmentsController extends ControllerBase
           $assign->save();
 
           ($this->project_assigned_email) ? $this->NewNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($m)->uid,
             "text"     => "You are now assigned to a project! #{$this->uniqueP}",
             "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
           ]) : null ;
 
           ($this->project_assigned_inner) ? $this->NewEmailNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($m)->uid,
             "title"    => "You Were Assigned To a Project! #{$this->uniqueP}",
             "text"     => "You are receiving this e-mail because you were assigned to a project #{$this->uniqueP}!",
             "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",

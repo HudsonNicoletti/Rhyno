@@ -275,13 +275,13 @@ class TasksController extends ControllerBase
           $tc->save();
 
           ($this->task_assigned_inner) ? $this->NewNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "text"     => "You are now assigned to a task! #{$unique}",
             "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
           ]) : null ;
 
           ($this->task_assigned_email) ? $this->NewEmailNotification([
-            "receiver" => $member,
+            "receiver" => Team::findFirst($member)->uid,
             "title"    => "You Were Assigned To a Task! #{$unique}",
             "text"     => "You are receiving this e-mail because you were assigned to the task #{$unique}!",
             "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
@@ -364,13 +364,13 @@ class TasksController extends ControllerBase
           {
             case 'update':
               ($this->task_status_inner) ? $this->NewNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "text"     => "Updated Task #{$unique} status!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
               ]) : null ;
 
               ($this->task_status_email) ? $this->NewEmailNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "title"    => "{$member->name}, Updated Task #{$unique} status!",
                 "text"     => "{$member->name}, Updated Task #{$unique} status!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
@@ -378,13 +378,13 @@ class TasksController extends ControllerBase
             break;
             case 'cancel':
               ($this->task_status_inner) ? $this->NewNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "text"     => "Canceled Task #{$unique}!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
               ]) : null ;
 
               ($this->task_status_email) ? $this->NewEmailNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "title"    => "{$member->name}, Canceled Task #{$unique}!",
                 "text"     => "{$member->name}, Canceled Task #{$unique}!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
@@ -392,13 +392,13 @@ class TasksController extends ControllerBase
             break;
             case 'job':
               ($this->task_memberstatus_inner) ? $this->NewNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "text"     => "Updated personal status for the task #{$unique}!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
               ]) : null ;
 
               ($this->task_memberstatus_email) ? $this->NewEmailNotification([
-                "receiver" => $tc->member,
+                "receiver" => Team::findFirst($tc->member)->uid,
                 "title"    => "{$member->name}, updated personal status for the task #{$unique}!",
                 "text"     => "{$member->name}, updated personal status for the task #{$unique}!",
                 "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
