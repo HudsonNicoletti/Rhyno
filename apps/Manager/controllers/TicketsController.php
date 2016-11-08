@@ -268,15 +268,15 @@ class TicketsController extends ControllerBase
         {
           ($this->team_ticket_response_inner) ? $this->NewNotification([
             "receiver" => $m->uid,
-            "text"     => "A response has been made to the ticket #{$this->ticket->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->ticket->unique}"
+            "text"     => "A response has been made to the ticket #{$this->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
           ]) : null ;
 
           ($this->team_ticket_response_email) ? $this->NewEmailNotification([
             "receiver" => $m->uid,
-            "title"    => "A response has been made to the ticket #{$this->ticket->unique}!",
-            "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->ticket->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$unique}",
+            "title"    => "A response has been made to the ticket #{$this->unique}!",
+            "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
           ]) : null ;
         }
       }
@@ -284,15 +284,15 @@ class TicketsController extends ControllerBase
       {
         ($this->client_ticket_response_inner) ? $this->NewNotification([
           "receiver" => $this->ticket->uid,
-          "text"     => "A response has been made to the ticket #{$this->ticket->unique}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->ticket->unique}"
+          "text"     => "A response has been made to the ticket #{$this->unique}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
         ]) : null ;
 
         ($this->client_ticket_response_email) ? $this->NewEmailNotification([
           "receiver" => $this->ticket->uid,
-          "title"    => "A response has been made to the ticket #{$this->ticket->unique}!",
-          "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->ticket->unique}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$unique}",
+          "title"    => "A response has been made to the ticket #{$this->unique}!",
+          "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->unique}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
         ]) : null ;
       }
 
