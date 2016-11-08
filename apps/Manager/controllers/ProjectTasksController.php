@@ -46,6 +46,11 @@ class ProjectTasksController extends ControllerBase
 
     $this->project = Projects::findFirstByUnique($this->uniqueP);
     $this->task    = Tasks::findFirstByUnique($this->uniqueT);
+
+    if($this->dispatcher->getActionName() == "index")
+    {
+      $this->updateTasks($this->project->_);
+    }
   }
 
   public function IndexAction()
@@ -88,7 +93,11 @@ class ProjectTasksController extends ControllerBase
     ->bind([
       "project" => $this->project->_
     ])
-    ->orderBy("status ASC ,deadline DESC")
+    ->orderBy("Manager\Models\Tasks.status=3 DESC,
+               Manager\Models\Tasks.status=1 DESC,
+               Manager\Models\Tasks.status=2 DESC,
+               Manager\Models\Tasks.status=4 DESC,
+               Manager\Models\Tasks.deadline ASC")
     ->execute();
 
     $collaborators = [];
@@ -522,7 +531,8 @@ class ProjectTasksController extends ControllerBase
         {
           case 1 : $status = "<i class='material-icons tooltipped pointer indigo-text text-darken-2' data-tooltip='Pending'>update</i> Pending"; break;
           case 2 : $status = "<i class='material-icons tooltipped pointer green-text text-darken-2' data-tooltip='Completed'>check</i> Completed"; break;
-          case 3 : $status = "<i class='material-icons tooltipped pointer red-text text-darken-2' data-tooltip='Canceled'>clear</i> Canceled"; break;
+          case 3 : $status = "<i class='material-icons tooltipped pointer small red-text text-darken-2' data-tooltip='Overdue'>report</i> overdue"; break;
+          case 4 : $status = "<i class='material-icons small tooltipped pointer red-text text-darken-2' data-tooltip='Canceled'>clear</i> Canceled"; break;
         }
         $modal_info = [
           [

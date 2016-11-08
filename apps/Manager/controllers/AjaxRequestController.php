@@ -31,4 +31,23 @@ class AjaxRequestController extends ControllerBase
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
+
+  public function clsnnAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false;
+      return $this->response->redirect("/error/notfound ");
+    endif;
+
+    if($this->flags['status']):
+
+      $this->clearNewNotifications();
+      return true;
+    endif;
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }

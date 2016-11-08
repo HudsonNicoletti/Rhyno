@@ -41,6 +41,11 @@ class TasksController extends ControllerBase
     $this->task_memberstatus_inner = $this->configuration->team_notification->task_memberstatus_inner;
     $this->task_status_email       = $this->configuration->team_notification->task_status_email;
     $this->task_status_inner       = $this->configuration->team_notification->task_status_inner;
+
+    if($this->dispatcher->getActionName() == "index")
+    {
+      $this->updateTasks();
+    }
   }
 
   public function IndexAction()
@@ -84,7 +89,11 @@ class TasksController extends ControllerBase
     ->bind([
       "user" => $team->_
     ])
-    ->orderBy("Manager\Models\Tasks.deadline ASC")
+    ->orderBy("Manager\Models\Tasks.status=3 DESC,
+               Manager\Models\Tasks.status=1 DESC,
+               Manager\Models\Tasks.status=2 DESC,
+               Manager\Models\Tasks.status=4 DESC,
+               Manager\Models\Tasks.deadline ASC")
     ->execute();
 
     $collaborators = [];
@@ -328,12 +337,13 @@ class TasksController extends ControllerBase
         {
           case 1 : $task->status = 2; break;
           case 2 : $task->status = 1; break;
-          case 3 : $task->status = 1; break;
+          case 3 : $task->status = 2; break;
+          case 4 : $task->status = 1; break;
         }
         $task->save();
 
       elseif($method == "cancel"):
-        $task->status = 3;
+        $task->status = 4;
         $task->save();
 
       elseif($method == "job"):
@@ -577,4 +587,5 @@ class TasksController extends ControllerBase
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
+
 }

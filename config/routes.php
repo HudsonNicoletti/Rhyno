@@ -32,6 +32,10 @@ $router->add("/request/stripe/publishable", [
   'controller' => 'ajaxrequest',
   'action'     => 'stripe',
 ]);
+$router->add("/clsnn", [
+  'controller' => 'ajaxrequest',
+  'action'     => 'clsnn',
+]);
 # START - AjaxRequestController
 
 # START - AccountController

@@ -6,6 +6,7 @@ use Mustache_Engine as Mustache;
 
 use Manager\Models\Team            as Team,
     Manager\Models\Users           as Users,
+    Manager\Models\Tasks           as Tasks,
     Manager\Models\Clients         as Clients,
     Manager\Models\Currencies      as Currencies,
     Manager\Models\Notifications   as Notifications,
@@ -583,5 +584,29 @@ class ControllerBase extends Controller
     }
 
     return round($final_tax);
+  }
+
+  protected function updateTasks($project = false)
+  {
+    $tasks = ($project) ? Tasks::findByProject($project) : Tasks::find();
+    $today = new \DateTime("now");
+    $ar = [];
+    foreach($tasks as $t)
+    {
+      $deadline = new \DateTime($t->deadline);
+      #  if not completed or canceled
+      ($today > $deadline && !in_array($t->status,[2,4])) ? $t->status = 3 : null;
+      ($today < $deadline && $t->status == 3) ? $t->status = 1 : null;
+      $t->save();
+    }
+  }
+
+  protected function clearNewNotifications()
+  {
+    foreach(Notifications::find(["new = '1' AND receiver = '{$this->rhyno_user->_}' "]) as $n)
+    {
+      $n->new = 0;
+      $n->save();
+    }
   }
 }

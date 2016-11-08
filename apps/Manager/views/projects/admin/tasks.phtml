@@ -33,7 +33,8 @@
                 <option value="0" selected="selected">All</option>
                 <option value="1">Pending</option>
                 <option value="2">Completed</option>
-                <option value="3">Canceled</option>
+                <option value="3">Overdue</option>
+                <option value="4">Canceled</option>
               </select>
               <label>Status Filter</label>
             </div>
@@ -67,7 +68,8 @@
                         {
                           case 1 : echo "<i class='material-icons tooltipped pointer indigo-text text-darken-2' data-tooltip='Pending'>update</i>"; break;
                           case 2 : echo "<i class='material-icons tooltipped pointer green-text text-darken-2' data-tooltip='Completed'>check</i>"; break;
-                          case 3 : echo "<i class='material-icons tooltipped pointer red-text text-darken-2' data-tooltip='Canceled'>clear</i>"; break;
+                          case 3 : echo "<i class='material-icons tooltipped pointer small red-text text-darken-2' data-tooltip='Overdue'>report</i>"; break;
+                          case 4 : echo "<i class='material-icons small tooltipped pointer red-text text-darken-2' data-tooltip='Canceled'>clear</i>"; break;
                         }
                       ?>
                       </td>
