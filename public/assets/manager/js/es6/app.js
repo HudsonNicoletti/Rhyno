@@ -123,11 +123,8 @@
     $(this).parent("form").submit();
   })
   .delegate("[data-activates='dropdown-notifications']","click",function(){
-    $.post(_baseUri+'/clsnn',function(r){
-      if(r){
-        $("[data-activates='dropdown-notifications']").find("span.new-notifications").text("");
-      }
-    });
+    $.post(_baseUri+'/clsnn',function(){});
+    $("[data-activates='dropdown-notifications']").find("span.new-notifications").text("");
   });
 
   if($("[data-convert]").length)
