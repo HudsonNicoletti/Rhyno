@@ -213,7 +213,7 @@ class ControllerBase extends Controller
         'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
         'TITLE'   => $t,
         'TEXT'    => $x,
-        'LINK'    => $h,
+        'LINK'    => $this->request->getHttpHost().$h,
         'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
       ]);
 

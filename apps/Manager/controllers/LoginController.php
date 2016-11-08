@@ -123,7 +123,7 @@ class LoginController extends ControllerBase
           'SENDER'  => $this->configuration->app->title,
           'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
           'CODE'    => $code,
-          'LINK'    => "{$this->rhyno_url}/login/confirmation/{$hash}",
+          'LINK'    => $this->request->getHttpHost().$this->rhyno_url."/login/confirmation/{$hash}",
           'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
         ]);
 
