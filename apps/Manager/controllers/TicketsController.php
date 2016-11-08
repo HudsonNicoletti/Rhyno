@@ -264,36 +264,42 @@ class TicketsController extends ControllerBase
 
       if($this->rhyno_user->_ == $this->ticket->uid)
       {
-        foreach(Team::find() as $m)
+        if($this->team_ticket_status_inner || $this->team_ticket_status_email)
         {
-          ($this->team_ticket_response_inner) ? $this->NewNotification([
-            "receiver" => $m->uid,
-            "text"     => "A response has been made to the ticket #{$this->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-          ]) : null ;
+          foreach(Team::find() as $m)
+          {
+            ($this->team_ticket_response_inner) ? $this->NewNotification([
+              "receiver" => $m->uid,
+              "text"     => "A response has been made to the ticket #{$this->unique}!",
+              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+            ]) : null ;
 
-          ($this->team_ticket_response_email) ? $this->NewEmailNotification([
-            "receiver" => $m->uid,
-            "title"    => "A response has been made to the ticket #{$this->unique}!",
-            "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-          ]) : null ;
+            ($this->team_ticket_response_email) ? $this->NewEmailNotification([
+              "receiver" => $m->uid,
+              "title"    => "A response has been made to the ticket #{$this->unique}!",
+              "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
+              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+            ]) : null ;
+          }
         }
       }
       else
       {
-        ($this->client_ticket_response_inner) ? $this->NewNotification([
-          "receiver" => $this->ticket->uid,
-          "text"     => "A response has been made to the ticket #{$this->unique}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-        ]) : null ;
+        if($this->client_ticket_response_inner || $this->client_ticket_response_email)
+        {
+          ($this->client_ticket_response_inner) ? $this->NewNotification([
+            "receiver" => $this->ticket->uid,
+            "text"     => "A response has been made to the ticket #{$this->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+          ]) : null ;
 
-        ($this->client_ticket_response_email) ? $this->NewEmailNotification([
-          "receiver" => $this->ticket->uid,
-          "title"    => "A response has been made to the ticket #{$this->unique}!",
-          "text"     => "You are receiving this notification because you a response has been made to the ticket #{$this->unique}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-        ]) : null ;
+          ($this->client_ticket_response_email) ? $this->NewEmailNotification([
+            "receiver" => $this->ticket->uid,
+            "title"    => "A response has been made to the ticket #{$this->unique}!",
+            "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+          ]) : null ;
+        }
       }
 
       $this->flags['toast']      = "success";
@@ -342,12 +348,46 @@ class TicketsController extends ControllerBase
 
       switch ($this->rmethod)
       {
-        case 'reopen':   $this->ticket->status = 2; break;
-        case 'progress': $this->ticket->status = 3; break;
-        case 'close':    $this->ticket->status = 4; break;
+        case 'reopen':   $this->ticket->status = 2; $status = "reopened"; break;
+        case 'progress': $this->ticket->status = 3; $status = "in progress"; break;
+        case 'close':    $this->ticket->status = 4; $status = "closed"; break;
       }
       $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
       $this->ticket->save();
+
+      if($this->team_ticket_status_inner || $this->team_ticket_status_email)
+      {
+        foreach(Team::find() as $m)
+        {
+          ($this->team_ticket_status_inner) ? $this->NewNotification([
+            "receiver" => $m->uid,
+            "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+          ]) : null ;
+
+          ($this->team_ticket_status_email) ? $this->NewEmailNotification([
+            "receiver" => $m->uid,
+            "title"    => "Status of the ticket #{$this->unique} has been updated!",
+            "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+          ]) : null ;
+        }
+      }
+      if($this->client_ticket_status_inner || $this->client_ticket_status_email)
+      {
+        ($this->client_ticket_status_inner) ? $this->NewNotification([
+          "receiver" => $this->ticket->uid,
+          "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+        ]) : null ;
+
+        ($this->client_ticket_status_email) ? $this->NewEmailNotification([
+          "receiver" => $this->ticket->uid,
+          "title"    => "Status of the ticket #{$this->unique} has been updated!",
+          "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
+          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+        ]) : null ;
+      }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Ticket Status Updated!";
@@ -409,6 +449,25 @@ class TicketsController extends ControllerBase
           $response->text     = $this->request->getPost("text","string");
           $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
         $response->save();
+      }
+
+      if($this->team_ticket_status_inner || $this->team_ticket_status_email)
+      {
+        foreach(Team::find() as $m)
+        {
+          ($this->team_ticket_status_inner) ? $this->NewNotification([
+            "receiver" => $m->uid,
+            "text"     => "New ticket created! #{$ticket->unique}",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}"
+          ]) : null ;
+
+          ($this->team_ticket_status_email) ? $this->NewEmailNotification([
+            "receiver" => $m->uid,
+            "title"    => "New ticket created! #{$ticket->unique}",
+            "text"     => "You are receiving this notification because a new ticket was created #{$ticket->unique}!",
+            "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}",
+          ]) : null ;
+        }
       }
 
       $this->flags['toast']      = "success";
