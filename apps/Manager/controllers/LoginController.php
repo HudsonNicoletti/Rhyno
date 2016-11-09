@@ -40,7 +40,19 @@ class LoginController extends ControllerBase
         $form->add($e);
       }
 
+      $title    = explode(" ",$this->configuration->app->title);
+      $title_2 = "";
+      foreach($title as $i => $t)
+      {
+        if($i != 0)
+        {
+          $title_2 .= $t." ";
+        }
+      }
+
       $this->view->form = $form;
+      $this->view->title_1 = $title[0];
+      $this->view->title_2 = $title_2;
     }
 
     public function ResetAction()

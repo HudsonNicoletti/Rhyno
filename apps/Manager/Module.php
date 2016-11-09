@@ -2,39 +2,46 @@
 
 namespace Manager;
 
-use Phalcon\Loader;
-use Phalcon\Mvc\View;
-use Phalcon\Db\Adapter\Pdo\Mysql as DbAdapter;
-use Phalcon\Mvc\ModuleDefinitionInterface;
-use Phalcon\Config\Adapter\Ini;
+use Phalcon\Loader,
+    Phalcon\Mvc\View,
+    Phalcon\Config\Adapter\Ini,
+    Phalcon\Db\Adapter\Pdo\Mysql as DbAdapter,
+    Phalcon\Mvc\ModuleDefinitionInterface;
 
 class Module
 {
+  public function registerAutoloaders()
+  {
+    $loader = new Loader();
 
-    public function registerAutoloaders()
-    {
-        $loader = new Loader();
+    $loader->registerNamespaces([
+      'Manager\Controllers'  => __DIR__ . '/controllers/',
+      'Manager\Models'       => __DIR__ . '/models/'
+    ]);
 
-        $loader->registerNamespaces([
-            'Manager\Controllers'  => __DIR__ . '/controllers/',
-            'Manager\Models'       => __DIR__ . '/models/'
-        ]);
+    $loader->register();
+  }
 
-        $loader->register();
-    }
+  public function registerServices($di)
+  {
+    $config = new Ini( __DIR__. "/../../config/config.ini");
 
-    public function registerServices($di)
-    {
+    $di['view'] = function() {
+      $view = new View();
+      $view->setViewsDir(__DIR__ . '/views/');
 
-        $config = new Ini("../config/config.ini");
+      return $view;
+    };
 
-        $di['view'] = function() {
-            $view = new View();
-            $view->setViewsDir(__DIR__ . '/views/');
-
-            return $view;
-        };
-
-    }
-
+    #   Database connection
+    $di['db'] = function() use ($config) {
+      return new DbAdapter([
+        "host"      => $config->database->host,
+        "username"  => $config->database->username,
+        "password"  => $config->database->password,
+        "dbname"    => $config->database->dbname,
+        "charset"   => $config->database->charset
+      ]);
+    };
+  }
 }
