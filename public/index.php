@@ -21,12 +21,13 @@ try {
 }
 catch (Exception $e) {
 
-  if( $cf->debug->active )
+  if( $cf->debug->active && $cf->debug->installer)
+  {
+    header("Location: /installer");
+  }
+  elseif( $cf->debug->active && !$cf->debug->installer)
   {
     echo $e->getMessage();
-
-    Rollbar::init(['access_token' => 'bb79274247d0433999c1c0234c06007e','environment'=>'local']);
-    Rollbar::report_exception($e);
   }
   else
   {
