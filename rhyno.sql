@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-11-09 17:19:26
+Date: 2016-11-09 17:23:41
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -559,12 +559,11 @@ CREATE TABLE `tickets` (
   `updated` datetime DEFAULT NULL,
   `created` datetime DEFAULT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 -- ----------------------------
 -- Records of tickets
 -- ----------------------------
-INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Acum teger eleifend oin aptent element esent felisq', '2', '1', '2016-11-08 17:41:32', '2016-10-04 21:45:47');
 
 -- ----------------------------
 -- Table structure for ticket_categories
