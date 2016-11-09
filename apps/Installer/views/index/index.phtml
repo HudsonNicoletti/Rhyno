@@ -1,0 +1,177 @@
+<div class="main-content no-gutter">
+  <section id="dashboard">
+
+    <div class="row centered-text">
+      <img src="<?php echo $staticUrl;?>/assets/manager/images/<?php echo $logo; ?>" alt="<?php echo "{$title_1} {$title_2}"; ?>" height="160"/>
+      <h5>
+        <b class="main-text"><?php echo $title_1; ?></b> <?php echo $title_2; ?>
+        <br><span>Installer</span>
+      </h5>
+    </div>
+
+    <div class="row">
+
+      <div class="col m6 s12 offset-m3">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Dependencies
+            </div>
+            <div class="subtitle">
+              First things first
+            </div>
+          </div>
+          <div class="panel-body">
+            <blockquote>
+              <code>
+                <ul>
+                  <li>$ cd libraries</li>
+                  <li>$ composer install</li>
+                </ul>
+              </code>
+            </blockquote>
+            <blockquote>
+              <code>
+                <ul>
+                  <li>Install <strong>rhyno.sql</strong> in your database.</li>
+                </ul>
+              </code>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row">
+
+      <div class="col m6 s12 offset-m3">
+        <div class="panel panel-bordered z-depth-1">
+          <div class="panel-header">
+            <div class="title">
+              Installation Options
+            </div>
+            <div class="subtitle">
+              Just in case ;)
+            </div>
+          </div>
+          <div class="panel-body" style="padding: 20px 0">
+            <div class="row">
+            	<div class="col s12">
+              	<ul class="tabs">
+              		<li class="tab col s6 "><a class="active" href="#application-setup">1 - Application Setup</a></li>
+              		<li class="tab col s6 "><a href="#account-setup">2 - Account Setup</a></li>
+              	</ul>
+            	</div>
+
+            	<div id="application-setup" class="col s12">
+                <div class="row">
+                  <h5 class="title">Database</h5>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("db_host"); ?>
+                    <label>Host</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("db_user"); ?>
+                    <label>Username</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("db_pass"); ?>
+                    <label>Password</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("db_database"); ?>
+                    <label>Database</label>
+                  </div>
+                </div>
+                <div class="row">
+                  <h5 class="title">E-Mail</h5>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("mail_host"); ?>
+                    <label>SMTP Host</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("mail_user"); ?>
+                    <label>Username</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("mail_pass"); ?>
+                    <label>Password</label>
+                  </div>
+
+                  <div class="input-field col m3 s12">
+                    <?php echo $form->render("mail_port"); ?>
+                    <label>Port</label>
+                  </div>
+
+                  <div class="input-field col m3 s12">
+                    <?php echo $form->render("mail_type"); ?>
+                    <label>SMTP Security</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("mail_email"); ?>
+                    <label>Sender E-Mail</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("mail_name"); ?>
+                    <label>Sender Name</label>
+                  </div>
+
+                </div>
+                <div class="row">
+                  <h5 class="title">Application</h5>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_base"); ?>
+                    <label class="active">Base URI</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_title"); ?>
+                    <label class="active">Title</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_token"); ?>
+                    <label class="active">Token</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_currency"); ?>
+                    <label>Currency</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_date"); ?>
+                    <label>Date Format</label>
+                  </div>
+
+                  <div class="input-field col m6 s12">
+                    <?php echo $form->render("app_datetime"); ?>
+                    <label>DateTime Format</label>
+                  </div>
+
+                </div>
+              </div>
+            	<div id="account-setup" class="col s12">
+
+            	</div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>

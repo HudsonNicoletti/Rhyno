@@ -21,11 +21,7 @@ try {
 }
 catch (Exception $e) {
 
-  if( $cf->debug->active && $cf->debug->installer)
-  {
-    header("Location: /installer");
-  }
-  elseif( $cf->debug->active && !$cf->debug->installer)
+  if($cf->debug->active)
   {
     echo $e->getMessage();
   }

@@ -10,7 +10,7 @@ Target Server Type    : MYSQL
 Target Server Version : 50617
 File Encoding         : 65001
 
-Date: 2016-11-08 17:28:02
+Date: 2016-11-09 15:52:51
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -34,7 +34,6 @@ INSERT INTO `assignments` VALUES ('52', '3', '30');
 INSERT INTO `assignments` VALUES ('54', '3', '24');
 INSERT INTO `assignments` VALUES ('92', '3', '22');
 INSERT INTO `assignments` VALUES ('93', '3', '20');
-INSERT INTO `assignments` VALUES ('94', '3', '21');
 INSERT INTO `assignments` VALUES ('95', '3', '27');
 INSERT INTO `assignments` VALUES ('96', '3', '26');
 INSERT INTO `assignments` VALUES ('97', '3', '28');
@@ -221,14 +220,17 @@ CREATE TABLE `estimate_requests` (
   `date` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   `status` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of estimate_requests
 -- ----------------------------
-INSERT INTO `estimate_requests` VALUES ('1', 'sadas', '3', 'dasdasdad', null, '100000', '', '2016-10-21 16:37:53', '1');
 INSERT INTO `estimate_requests` VALUES ('2', 'asdasd', '3', 'Faucibus temporin', 'Faucibus temporin aliquama massan sodalesm aesent nunc. Ante rutrumnu lum quispr enean massama isque quam semper enean. Egetal egestas lus laoreet facilis eratphas ras himena lectuss liquam pretiu lacusaen ulum sodales sapienma tur lacinia.', '150000', '', '2016-10-21 16:37:53', '2');
 INSERT INTO `estimate_requests` VALUES ('3', 'sdaasdddd', '3', 'senectus', 'Nas pellente aliquet tfusce ac ris naeos faucibus. Primis nunc snam nulla seminteg nunc ris turpiset feugiat. Aliquama diampr nislae molest nislsed nean imperdie turpis magnap senectus uisque justo nec viverr egestas turpisn aliquam.', '76800', '', '2016-10-21 16:37:55', '1');
+INSERT INTO `estimate_requests` VALUES ('4', 'REQd101ac5', '3', 'asdad', 'ada', '24213', '', '2016-11-09 16:06:40', '1');
+INSERT INTO `estimate_requests` VALUES ('5', 'REQ62d4b8c', '3', 'Esque ipsumves', 'Esque ipsumves congue lla hendre tiam mnulla nec. Odioin enimdon mauris volutpa ntum mattisae semnunc. Euismod teger ellus natoque mollis teger litora odio dolorve facili platea lus quamal nislin feugiatn volutpat ad malesu eget.', '24213', '', '2016-11-09 16:06:45', '1');
+INSERT INTO `estimate_requests` VALUES ('6', 'REQ9a593c0', '3', 'dsffdfsf', 'asfd', '24213', '', '2016-11-09 16:07:00', '1');
+INSERT INTO `estimate_requests` VALUES ('7', 'REQ8580c48', '3', 'Quamsusp ger natis ullamcor', 'Metiam scras ullam arcualiq ligulam eu isse necsed teger laoreet. Velitsed daut que amet sed molest gravida. Odioin bibendu aliquet maurisma placerat liberos lacinia usce diam nas nislnam massacra nec sodalesm malesu arcucura faucib.', '24213', '', '2016-11-09 16:09:27', '2');
 
 -- ----------------------------
 -- Table structure for estimate_reviews
@@ -432,7 +434,7 @@ INSERT INTO `notifications` VALUES ('53', '1', '30', 'Task information updated! 
 INSERT INTO `notifications` VALUES ('54', '1', '21', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 16:58:51', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('55', '21', '1', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('56', '21', '3', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('57', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('57', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('58', '21', '6', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('59', '21', '8', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:25', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('60', '21', '10', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:26', '/ticket/overview/SUP00083ff', '1');
@@ -442,7 +444,7 @@ INSERT INTO `notifications` VALUES ('63', '21', '17', 'A response has been made 
 INSERT INTO `notifications` VALUES ('64', '21', '23', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:09:26', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('65', '21', '1', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:02', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('66', '21', '3', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:08', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('67', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:08', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('67', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:08', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('68', '21', '6', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:14', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('69', '21', '8', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:20', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('70', '21', '10', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:26', '/ticket/overview/SUP00083ff', '1');
@@ -452,7 +454,7 @@ INSERT INTO `notifications` VALUES ('73', '21', '17', 'A response has been made 
 INSERT INTO `notifications` VALUES ('74', '21', '23', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:11:48', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('75', '21', '1', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:28:20', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('76', '21', '3', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:28:34', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('77', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:28:34', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('77', '21', '5', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:28:34', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('78', '21', '6', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:28:50', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('79', '21', '8', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:29:04', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('80', '21', '10', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:29:16', '/ticket/overview/SUP00083ff', '1');
@@ -462,7 +464,7 @@ INSERT INTO `notifications` VALUES ('83', '21', '17', 'A response has been made 
 INSERT INTO `notifications` VALUES ('84', '21', '23', 'A response has been made to the ticket #SUP00083ff!', '2016-11-08 17:29:59', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('85', '1', '1', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('86', '1', '3', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('87', '1', '5', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('87', '1', '5', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('88', '1', '6', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('89', '1', '8', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('90', '1', '10', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
@@ -470,10 +472,10 @@ INSERT INTO `notifications` VALUES ('91', '1', '11', 'Status of the ticket #SUP0
 INSERT INTO `notifications` VALUES ('92', '1', '12', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('93', '1', '17', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('94', '1', '23', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('95', '1', '21', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('95', '1', '21', 'Status of the ticket #SUP00083ff has been set to closed!', '2016-11-08 17:41:15', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('96', '1', '1', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('97', '1', '3', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('98', '1', '5', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('98', '1', '5', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('99', '1', '6', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('100', '1', '8', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('101', '1', '10', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
@@ -481,7 +483,7 @@ INSERT INTO `notifications` VALUES ('102', '1', '11', 'Status of the ticket #SUP
 INSERT INTO `notifications` VALUES ('103', '1', '12', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:32', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('104', '1', '17', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:33', '/ticket/overview/SUP00083ff', '1');
 INSERT INTO `notifications` VALUES ('105', '1', '23', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:33', '/ticket/overview/SUP00083ff', '1');
-INSERT INTO `notifications` VALUES ('106', '1', '21', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:33', '/ticket/overview/SUP00083ff', '1');
+INSERT INTO `notifications` VALUES ('106', '1', '21', 'Status of the ticket #SUP00083ff has been set to reopened!', '2016-11-08 17:41:33', '/ticket/overview/SUP00083ff', '0');
 INSERT INTO `notifications` VALUES ('107', '1', '24', 'Your account information was updated!', '2016-11-08 18:50:25', '/account', '1');
 INSERT INTO `notifications` VALUES ('108', '1', '24', 'Your account information was updated!', '2016-11-08 18:50:46', '/account', '1');
 INSERT INTO `notifications` VALUES ('109', '1', '24', 'Your account information was updated!', '2016-11-08 18:52:02', '/account', '1');
@@ -546,7 +548,7 @@ CREATE TABLE `project_activities` (
   `user` int(11) NOT NULL COMMENT 'user because client can be here',
   `date` datetime NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of project_activities
@@ -592,6 +594,7 @@ INSERT INTO `project_activities` VALUES ('45', '3', 'Estimate \'#ESTc1f7501\' se
 INSERT INTO `project_activities` VALUES ('46', '3', 'Created a new invoice, \'NEW!\' to the project.', '1', '2016-10-26 14:37:21');
 INSERT INTO `project_activities` VALUES ('47', '3', 'Created a new invoice item, \'item\' to the project invoce \'#INV33ec650\'.', '1', '2016-10-26 14:37:48');
 INSERT INTO `project_activities` VALUES ('48', '3', 'Added a new Payment \'#PAYe5b87c1\'.', '1', '2016-10-26 14:40:21');
+INSERT INTO `project_activities` VALUES ('49', '3', 'Requested an estimate \'#REQ8580c48\'.', '21', '2016-11-09 16:09:27');
 
 -- ----------------------------
 -- Table structure for project_estimates
@@ -777,7 +780,7 @@ CREATE TABLE `tasks` (
 -- ----------------------------
 INSERT INTO `tasks` VALUES ('2', 'TSKcfcea86', '3', 'Orcivest ris ris nulla', 'Massacra ultric onec metusdo nulla ulum vulput. Orcivest ris ris nulla ligulain cursus uam. Maecenas nislae mus convall egetlor mauris quam varius sapien eroscu cursusve llam sodale massa orem ris llam nislnam convall magnis.', '2016-10-05 00:00:00', '2', '2016-09-30 22:07:50', '1', null);
 INSERT INTO `tasks` VALUES ('3', 'TSK825cd49', '3', 'Lectusn curabitu ', 'Lectusn curabitu esque liquam llam oin mauris nibhnul rutrumnu erat. Vel lus lacusnam felisq sapienna pulvinar. Odio loremn onec justov enas lum. Venenat elemen que tristi tortor liberos volutp cras loremin nec sedlorem nas.', '2016-11-07 00:00:00', '3', '2016-10-26 13:50:30', '1', null);
-INSERT INTO `tasks` VALUES ('4', 'TSKcd31d7a', '3', 'Lacini enas cursusve ', 'Teger condim isse inproin tempor oin. Lacini enas cursusve nunc bibend rhoncus. Platea iumsed vulput orciut lisis oin aptent faucibus nam. Pharetr laciniai ullamcor lum potenti ipsump uscras leopelle tortor orci elit vitaef itor.', '2016-11-09 00:00:00', '1', '2016-11-04 12:51:24', '27', null);
+INSERT INTO `tasks` VALUES ('4', 'TSKcd31d7a', '3', 'Lacini enas cursusve ', 'Teger condim isse inproin tempor oin. Lacini enas cursusve nunc bibend rhoncus. Platea iumsed vulput orciut lisis oin aptent faucibus nam. Pharetr laciniai ullamcor lum potenti ipsump uscras leopelle tortor orci elit vitaef itor.', '2016-11-09 00:00:00', '3', '2016-11-04 12:51:24', '27', null);
 INSERT INTO `tasks` VALUES ('5', 'TSKf1848f3', '3', 'Aeger estsusp duis.', 'Leo nullam turpisn velitsed quam cras. Ut facilis blandit nibhnull ultrices que lus mattisae ultricie. Quam rhoncus aesent cursusve eger neque laciniai ger sedinteg ras leocur vestib semper amus rutrum scras porttit tesque id', '2016-11-06 00:00:00', '3', '2016-11-04 19:20:00', '1', null);
 
 -- ----------------------------
