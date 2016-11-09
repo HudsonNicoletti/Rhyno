@@ -62,8 +62,8 @@
                             }
                           ?>
                         </td>
-                        <td><a class="tooltipped"  data-tooltip="<?php echo $request->title; ?>" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $request->uniqueP;?>/requests/overview/<?php echo $request->unique;?>">#<?php echo $request->unique; ?></a></td>
-                        <td><a class="tooltipped pointer"  data-tooltip="<?php echo $request->project; ?>" href="./project/<?php echo $request->uniqueP; ?>/overview">#<?php echo $request->uniqueP; ?></a></td>
+                        <td><a class="tooltipped pointer"  data-tooltip="<?php echo $request->title; ?>" data-ajax="<?php echo $staticUrl; ?>/project/<?php echo $request->uniqueP;?>/requests/overview/<?php echo $request->unique;?>">#<?php echo $request->unique; ?></a></td>
+                        <td><a class="tooltipped"  data-tooltip="<?php echo $request->project; ?>" href="./project/<?php echo $request->uniqueP; ?>/overview">#<?php echo $request->uniqueP; ?></a></td>
                         <td>$<?php echo number_format(($request->budget / 100),2,',','.'); ?></td>
                         <td><?php echo (new DateTime($request->date))->format($date_format); ?></td>
                         <td>
