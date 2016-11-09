@@ -1,5 +1,23 @@
+/*
+Navicat MySQL Data Transfer
+
+Source Server         : 127.0.0.1
+Source Server Version : 50617
+Source Host           : 127.0.0.1:3306
+Source Database       : rhyno
+
+Target Server Type    : MYSQL
+Target Server Version : 50617
+File Encoding         : 65001
+
+Date: 2016-11-09 17:19:26
+*/
+
 SET FOREIGN_KEY_CHECKS=0;
 
+-- ----------------------------
+-- Table structure for assignments
+-- ----------------------------
 DROP TABLE IF EXISTS `assignments`;
 CREATE TABLE `assignments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -8,6 +26,13 @@ CREATE TABLE `assignments` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of assignments
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for clients
+-- ----------------------------
 DROP TABLE IF EXISTS `clients`;
 CREATE TABLE `clients` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -28,6 +53,13 @@ CREATE TABLE `clients` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of clients
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for currencies
+-- ----------------------------
 DROP TABLE IF EXISTS `currencies`;
 CREATE TABLE `currencies` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -36,7 +68,9 @@ CREATE TABLE `currencies` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8;
 
-
+-- ----------------------------
+-- Records of currencies
+-- ----------------------------
 INSERT INTO `currencies` VALUES ('1', 'AUD', 'Australia Dollar');
 INSERT INTO `currencies` VALUES ('2', 'BGN', 'Bulgaria Lev');
 INSERT INTO `currencies` VALUES ('3', 'BRL', 'Brazil Real');
@@ -67,6 +101,9 @@ INSERT INTO `currencies` VALUES ('27', 'SEK', 'Sweden Krona');
 INSERT INTO `currencies` VALUES ('28', 'SGD', 'Singapore Dollar');
 INSERT INTO `currencies` VALUES ('29', 'USD', 'American Dollar');
 
+-- ----------------------------
+-- Table structure for departments
+-- ----------------------------
 DROP TABLE IF EXISTS `departments`;
 CREATE TABLE `departments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -74,8 +111,14 @@ CREATE TABLE `departments` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of departments
+-- ----------------------------
 INSERT INTO `departments` VALUES ('1', 'All Members');
 
+-- ----------------------------
+-- Table structure for department_members
+-- ----------------------------
 DROP TABLE IF EXISTS `department_members`;
 CREATE TABLE `department_members` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -84,6 +127,13 @@ CREATE TABLE `department_members` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of department_members
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for estimate_items
+-- ----------------------------
 DROP TABLE IF EXISTS `estimate_items`;
 CREATE TABLE `estimate_items` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -96,6 +146,13 @@ CREATE TABLE `estimate_items` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
+-- ----------------------------
+-- Records of estimate_items
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for estimate_requests
+-- ----------------------------
 DROP TABLE IF EXISTS `estimate_requests`;
 CREATE TABLE `estimate_requests` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -110,6 +167,13 @@ CREATE TABLE `estimate_requests` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of estimate_requests
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for estimate_reviews
+-- ----------------------------
 DROP TABLE IF EXISTS `estimate_reviews`;
 CREATE TABLE `estimate_reviews` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -119,6 +183,13 @@ CREATE TABLE `estimate_reviews` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of estimate_reviews
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for expenses
+-- ----------------------------
 DROP TABLE IF EXISTS `expenses`;
 CREATE TABLE `expenses` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -132,6 +203,13 @@ CREATE TABLE `expenses` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
+-- ----------------------------
+-- Records of expenses
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for expense_categories
+-- ----------------------------
 DROP TABLE IF EXISTS `expense_categories`;
 CREATE TABLE `expense_categories` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -139,10 +217,16 @@ CREATE TABLE `expense_categories` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of expense_categories
+-- ----------------------------
 INSERT INTO `expense_categories` VALUES ('1', 'Miscellaneous');
 INSERT INTO `expense_categories` VALUES ('2', 'Salary');
 INSERT INTO `expense_categories` VALUES ('3', 'Software');
 
+-- ----------------------------
+-- Table structure for invoice_items
+-- ----------------------------
 DROP TABLE IF EXISTS `invoice_items`;
 CREATE TABLE `invoice_items` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -156,6 +240,13 @@ CREATE TABLE `invoice_items` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of invoice_items
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for invoice_payments
+-- ----------------------------
 DROP TABLE IF EXISTS `invoice_payments`;
 CREATE TABLE `invoice_payments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -169,6 +260,13 @@ CREATE TABLE `invoice_payments` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of invoice_payments
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for notifications
+-- ----------------------------
 DROP TABLE IF EXISTS `notifications`;
 CREATE TABLE `notifications` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -181,6 +279,13 @@ CREATE TABLE `notifications` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of notifications
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for paypal_payments
+-- ----------------------------
 DROP TABLE IF EXISTS `paypal_payments`;
 CREATE TABLE `paypal_payments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -192,6 +297,13 @@ CREATE TABLE `paypal_payments` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of paypal_payments
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for projects
+-- ----------------------------
 DROP TABLE IF EXISTS `projects`;
 CREATE TABLE `projects` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -207,6 +319,13 @@ CREATE TABLE `projects` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of projects
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_activities
+-- ----------------------------
 DROP TABLE IF EXISTS `project_activities`;
 CREATE TABLE `project_activities` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -217,6 +336,13 @@ CREATE TABLE `project_activities` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of project_activities
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_estimates
+-- ----------------------------
 DROP TABLE IF EXISTS `project_estimates`;
 CREATE TABLE `project_estimates` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -230,6 +356,13 @@ CREATE TABLE `project_estimates` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
+-- ----------------------------
+-- Records of project_estimates
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_files
+-- ----------------------------
 DROP TABLE IF EXISTS `project_files`;
 CREATE TABLE `project_files` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -242,6 +375,13 @@ CREATE TABLE `project_files` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of project_files
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_invoices
+-- ----------------------------
 DROP TABLE IF EXISTS `project_invoices`;
 CREATE TABLE `project_invoices` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -256,6 +396,13 @@ CREATE TABLE `project_invoices` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of project_invoices
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_recursions
+-- ----------------------------
 DROP TABLE IF EXISTS `project_recursions`;
 CREATE TABLE `project_recursions` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -267,6 +414,13 @@ CREATE TABLE `project_recursions` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of project_recursions
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for project_types
+-- ----------------------------
 DROP TABLE IF EXISTS `project_types`;
 CREATE TABLE `project_types` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -274,6 +428,9 @@ CREATE TABLE `project_types` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of project_types
+-- ----------------------------
 INSERT INTO `project_types` VALUES ('1', 'Web Development');
 INSERT INTO `project_types` VALUES ('2', 'Graphic Design');
 INSERT INTO `project_types` VALUES ('3', 'Marketing');
@@ -281,6 +438,9 @@ INSERT INTO `project_types` VALUES ('4', 'Social Media');
 INSERT INTO `project_types` VALUES ('5', 'Others');
 INSERT INTO `project_types` VALUES ('6', 'Mobile Development');
 
+-- ----------------------------
+-- Table structure for request_codes
+-- ----------------------------
 DROP TABLE IF EXISTS `request_codes`;
 CREATE TABLE `request_codes` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -291,6 +451,13 @@ CREATE TABLE `request_codes` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- ----------------------------
+-- Records of request_codes
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for stripe_payments
+-- ----------------------------
 DROP TABLE IF EXISTS `stripe_payments`;
 CREATE TABLE `stripe_payments` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -302,6 +469,13 @@ CREATE TABLE `stripe_payments` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 
+-- ----------------------------
+-- Records of stripe_payments
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for tasks
+-- ----------------------------
 DROP TABLE IF EXISTS `tasks`;
 CREATE TABLE `tasks` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -317,6 +491,13 @@ CREATE TABLE `tasks` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of tasks
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for task_collaborators
+-- ----------------------------
 DROP TABLE IF EXISTS `task_collaborators`;
 CREATE TABLE `task_collaborators` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -326,6 +507,13 @@ CREATE TABLE `task_collaborators` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of task_collaborators
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for task_responses
+-- ----------------------------
 DROP TABLE IF EXISTS `task_responses`;
 CREATE TABLE `task_responses` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -336,6 +524,13 @@ CREATE TABLE `task_responses` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of task_responses
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for team
+-- ----------------------------
 DROP TABLE IF EXISTS `team`;
 CREATE TABLE `team` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -346,6 +541,13 @@ CREATE TABLE `team` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of team
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for tickets
+-- ----------------------------
 DROP TABLE IF EXISTS `tickets`;
 CREATE TABLE `tickets` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -359,6 +561,14 @@ CREATE TABLE `tickets` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of tickets
+-- ----------------------------
+INSERT INTO `tickets` VALUES ('1', '21', 'SUP00083ff', 'Acum teger eleifend oin aptent element esent felisq', '2', '1', '2016-11-08 17:41:32', '2016-10-04 21:45:47');
+
+-- ----------------------------
+-- Table structure for ticket_categories
+-- ----------------------------
 DROP TABLE IF EXISTS `ticket_categories`;
 CREATE TABLE `ticket_categories` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -366,10 +576,16 @@ CREATE TABLE `ticket_categories` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of ticket_categories
+-- ----------------------------
 INSERT INTO `ticket_categories` VALUES ('1', 'General');
 INSERT INTO `ticket_categories` VALUES ('2', 'Bug Report');
 INSERT INTO `ticket_categories` VALUES ('3', 'Invoice');
 
+-- ----------------------------
+-- Table structure for ticket_responses
+-- ----------------------------
 DROP TABLE IF EXISTS `ticket_responses`;
 CREATE TABLE `ticket_responses` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -380,6 +596,13 @@ CREATE TABLE `ticket_responses` (
   PRIMARY KEY (`_`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of ticket_responses
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for users
+-- ----------------------------
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `_` int(10) NOT NULL AUTO_INCREMENT,
@@ -388,14 +611,28 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `permission` int(10) NOT NULL,
   PRIMARY KEY (`_`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
+-- ----------------------------
+-- Records of users
+-- ----------------------------
+INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$BTduhbIPxbEphfByj67AV.PvzoXolVryApxoR.rl.iOMD8PnLOaHe', 'admin@example.com', '3');
+
+-- ----------------------------
+-- Event structure for Check Project Recursions
+-- ----------------------------
 DROP EVENT IF EXISTS `Check Project Recursions`;
-DELIMITER ;
-CREATE EVENT `Check Project Recursions` ON SCHEDULE EVERY 1 DAY STARTS '2016-09-29 14:26:41' ON COMPLETION NOT PRESERVE ENABLE DO INSERT INTO project_recursions (invoice,project,status,due,last_recursion) SELECT _,project,status,due,last_recursion from project_invoices where recurring = 1 and  NOW() >= last_recursion + INTERVAL 1 MONTH;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` EVENT `Check Project Recursions` ON SCHEDULE EVERY 1 DAY STARTS '2016-09-29 14:26:41' ON COMPLETION NOT PRESERVE ENABLE DO INSERT INTO project_recursions (invoice,project,status,due,last_recursion) SELECT _,project,status,due,last_recursion from project_invoices where recurring = 1 and  NOW() >= last_recursion + INTERVAL 1 MONTH
+;
+;;
 DELIMITER ;
 
+-- ----------------------------
+-- Event structure for Request Codes Reset
+-- ----------------------------
 DROP EVENT IF EXISTS `Request Codes Reset`;
-DELIMITER;
-CREATE EVENT `Request Codes Reset` ON SCHEDULE EVERY 1 MINUTE STARTS '2016-09-26 16:28:15' ON COMPLETION NOT PRESERVE ENABLE DO DELETE FROM request_codes WHERE NOW() <= expires;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` EVENT `Request Codes Reset` ON SCHEDULE EVERY 1 MINUTE STARTS '2016-09-26 16:28:15' ON COMPLETION NOT PRESERVE ENABLE DO DELETE FROM request_codes WHERE NOW() <= expires
+;;
 DELIMITER ;
