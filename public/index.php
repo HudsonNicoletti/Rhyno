@@ -2,10 +2,13 @@
 
 use Phalcon\Mvc\Application;
 
+function throwException() {
+  throw new \Exception("Couldn't require file.");
+}
+
 try {
 
-  #   Include Composer
-  require __DIR__ . '/../libraries/autoload.php';
+  (file_exists(__DIR__ . '/../libraries/autoload.php')) ? require __DIR__ . '/../libraries/autoload.php' : $error = true;
 
   #   Include services
   require __DIR__ . '/../config/services.php';
@@ -18,12 +21,18 @@ try {
 
   echo $application->handle()->getContent();
 
-}
-catch (Exception $e) {
+  ($error) ? throwException() : null;
 
-  if($cf->debug->active)
+}
+catch (\Exception $e) {
+
+  if($cf->debug->active && !$cf->debug->installer)
   {
     echo $e->getMessage();
+  }
+  elseif($cf->debug->active && $cf->debug->installer)
+  {
+    header("Location: /installer");
   }
   else
   {
