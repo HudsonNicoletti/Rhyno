@@ -4,7 +4,6 @@
   },
 
   "require": {
-    "rollbar/rollbar":        "~0.18.2",
     "mustache/mustache"       : "*",
     "phpmailer/phpmailer"     : "*",
     "gregwar/image"           : "*",
