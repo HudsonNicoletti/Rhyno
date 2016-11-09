@@ -77,15 +77,28 @@ $router->add("/finance/estimates/create", [
   'target'     => 'estimate',
 ]);
 
+$router->add("/finance/estimates/request", [
+  'controller' => 'finance',
+  'action'     => 'modal',
+  'method'     => 'request',
+  'target'     => 'estimate',
+]);
+
 $router->add("/finance/invoices/new", [
   'controller' => 'finance',
   'action'     => 'new',
   'target'     => 'invoice',
 ])->via(["POST"]);
+
 $router->add("/finance/estimates/new", [
   'controller' => 'finance',
   'action'     => 'new',
   'target'     => 'estimate',
+])->via(["POST"]);
+
+$router->add("/finance/estimates/send", [
+  'controller' => 'finance',
+  'action'     => 'send',
 ])->via(["POST"]);
 
 $router->add("/finance/expenses", [

@@ -64,7 +64,7 @@ class IndexController extends ControllerBase
         ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectActivities.project")
         ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\ProjectActivities.user")
         ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\ProjectActivities.user")
-        ->orderBy("date ASC")
+        ->orderBy("date DESC")
         ->limit(15,0)
         ->execute();
 
@@ -117,7 +117,7 @@ class IndexController extends ControllerBase
         ->bind([
           "member" => $this->rhyno_user_info->_
         ])
-        ->orderBy("date ASC")
+        ->orderBy("date DESC")
         ->limit(15,0)
         ->execute();
 
@@ -163,7 +163,7 @@ class IndexController extends ControllerBase
         ->bind([
           "client" => $this->rhyno_user_info->_
         ])
-        ->orderBy("date ASC")
+        ->orderBy("date DESC")
         ->limit(15,0)
         ->execute();
 

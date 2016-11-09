@@ -8,6 +8,7 @@ use Manager\Models\Currencies       as Currencies,
     Manager\Models\Clients          as Clients,
     Manager\Models\InvoicePayments  as InvoicePayments,
     Manager\Models\ProjectEstimates as ProjectEstimates,
+    Manager\Models\EstimateRequests as EstimateRequests,
     Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices  as ProjectInvoices;
 
@@ -15,6 +16,7 @@ use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,
     Phalcon\Forms\Element\Text,
+    Phalcon\Forms\Element\Textarea,
     Phalcon\Forms\Element\Password,
     Phalcon\Forms\Element\Select,
     Phalcon\Forms\Element\File,
@@ -334,6 +336,83 @@ class FinanceController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
+  public function SendAction()
+  {
+    $this->response->setContentType("application/json");
+
+    if(!$this->request->isPost() || !$this->request->isAjax()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid Method.";
+
+    elseif(!$this->request->getPost("project","int")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Project undefined.";
+
+    elseif(!$this->request->getPost("title")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a title for this request.";
+
+    elseif(!$this->request->getPost("text")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please describe what you need.";
+
+    elseif(!$this->request->getPost("budget")):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Please input a budget for this request.";
+
+    elseif(!$this->security->checkToken()):
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = "Invalid CSRF Token.";
+    endif;
+
+    if($this->flags['status']):
+
+      $currency = Currencies::findFirst($this->rhyno_user_info->currency);
+      $convert  = $this->CurrencyConverter($this->request->getPost("budget","int"), $currency->code);
+      $budget   = $convert->values->converted;
+
+      $req = new EstimateRequests;
+        $req->unique    = $this->uniqueCode("REQ");
+        $req->project   = $this->request->getPost("project","int");
+        $req->title     = $this->request->getPost("title","string");
+        $req->text      = $this->request->getPost("text","string");
+        $req->budget    = $budget;
+        $req->reference = $this->request->getPost("reference","string");
+        $req->date      = (new \DateTime())->format("Y-m-d H:i:s");
+        $req->status    = 1;
+      $req->save();
+
+      $act = new ProjectActivities;
+        $act->project = $this->request->getPost("project","int");
+        $act->text    = "Requested an estimate '#{$req->unique}'.";
+        $act->user    = $this->rhyno_user->_;
+        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+      $act->save();
+
+      $this->flags['toast']      = "success";
+      $this->flags['title']      = "Estimate request sent!";
+      $this->flags['redirect']   = $this->request->getHTTPReferer();
+
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+
+  }
+
   public function ModalAction()
   {
     $this->response->setContentType("application/json");
@@ -413,7 +492,39 @@ class FinanceController extends ControllerBase
         ]);
 
       }
+      if($this->rtarget == "estimate" && $this->rmethod == "request")
+      {
+        $modal_form   = true;
+        $modal_action = "{$this->rhyno_url}/finance/estimates/send";
+        $modal_header = "Request an Estimate!";
 
+        $currency = Currencies::findFirst($this->rhyno_user_info->currency);
+
+        $element['project'] = new Select( "project" , Projects::findByClient($this->rhyno_user_info->_) ,[
+          'using' => ['_','title'],
+          'label' => "Select a Project"
+        ]);
+
+        # CREATING ELEMENTS
+        $element['title'] = new Text( "title" ,[
+          'label' => "Estimate Title",
+        ]);
+
+        $element['text'] = new Textarea( "text" ,[
+          'class' => "materialize-textarea",
+          'label' => "What you want done?",
+        ]);
+
+        $element['budget'] = new Text( "budget" ,[
+          'label'             => "What budget do you have in mind? ({$currency->code})",
+          'data-mask'         => "000.000.000.000.000,00",
+          'data-mask-reverse' => true,
+        ]);
+
+        $element['reference'] = new Text( "reference" ,[
+          'label' => "Do you have any reference link?",
+        ]);
+      }
       $element['security'] = new Hidden( "security" ,[
         'name'  => $this->security->getTokenKey(),
         'value' => $this->security->getToken(),

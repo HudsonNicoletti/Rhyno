@@ -651,7 +651,7 @@ class ProjectEstimatesController extends ControllerBase
 
       $act = new ProjectActivities;
         $act->project = $this->project->_;
-        $act->text    = "Requested an estimate.";
+        $act->text    = "Requested an estimate. '#{$req->unique}'";
         $act->user    = $this->rhyno_user->_;
         $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
       $act->save();
