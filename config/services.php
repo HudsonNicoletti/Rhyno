@@ -13,18 +13,7 @@ use Phalcon\Mvc\Dispatcher\Exception  as DispatchException,
     Phalcon\Dispatcher;
 
 $di = new FactoryDefault();
-$cf = new Ini("../config/config.ini");
-
-#   Database connection
-$di['db'] = function() use ($cf) {
-    return new DbAdapter([
-        "host"      => $cf->database->host,
-        "username"  => $cf->database->username,
-        "password"  => $cf->database->password,
-        "dbname"    => $cf->database->dbname,
-        "charset"   => $cf->database->charset
-    ]);
-};
+$cf = new Ini("config.ini");
 
 #    The URL component is used to generate all kinds of URLs in the application
 $di['url'] = function() use ($cf){

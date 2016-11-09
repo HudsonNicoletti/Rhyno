@@ -1,4 +1,14 @@
 <?php
+# START - Installer
+$router->add("/installer", [
+  'module'     => 'Installer',
+  'namespace'  => 'Installer\Controllers',
+  'controller' => 'index',
+  'action'     => 'index'
+]);
+
+# END   - Installer
+
 # START - LoginController
 $router->add("/login/request/confirmation", [
   'controller' => 'login',
