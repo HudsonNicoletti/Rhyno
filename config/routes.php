@@ -62,6 +62,10 @@ $router->add("/finance/estimates", [
   'controller' => 'finance',
   'action'     => 'estimates',
 ]);
+$router->add("/finance/requests", [
+  'controller' => 'finance',
+  'action'     => 'requests',
+]);
 
 $router->add("/finance/invoices/create", [
   'controller' => 'finance',

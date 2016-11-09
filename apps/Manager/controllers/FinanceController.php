@@ -158,6 +158,7 @@ class FinanceController extends ControllerBase
 
         $this->view->invoices = $invoices;
         $this->view->currency = Currencies::findFirst($this->rhyno_user_info->currency);
+        $this->view->crud = $this->configuration->client_crud;
         $this->view->pick("finance/client/invoices");
       break;
     }
@@ -228,9 +229,81 @@ class FinanceController extends ControllerBase
         ->execute();
 
         $this->view->estimates = $estimates;
+        $this->view->crud = $this->configuration->client_crud;
         $this->view->pick("finance/client/estimates");
       break;
     }
+  }
+
+  public function RequestsAction()
+  {
+    switch ($this->rhyno_user->permission)
+    {
+      case $this->permissions->team: $this->permissionHandler("admin"); break;
+      case $this->permissions->admin:
+
+        $requests = EstimateRequests::query()
+        ->columns([
+          'Manager\Models\EstimateRequests.unique',
+          'Manager\Models\EstimateRequests.title',
+          'Manager\Models\EstimateRequests.status',
+          'Manager\Models\EstimateRequests.budget',
+          'Manager\Models\EstimateRequests.date',
+          'Manager\Models\Projects.unique as uniqueP',
+          'Manager\Models\Projects.title  as project',
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\EstimateRequests.project")
+        ->orderBy("Manager\Models\EstimateRequests.status=1 DESC,
+                   Manager\Models\EstimateRequests.status=2 DESC,
+                   Manager\Models\EstimateRequests.date     ASC")
+        ->execute();
+
+        $this->view->requests = $requests;
+        $this->view->pick("finance/admin/requests");
+      break;
+
+      case $this->permissions->client:
+        if($this->configuration->client_crud->projectrequests_page)
+        {
+          $requests = EstimateRequests::query()
+          ->columns([
+            'Manager\Models\EstimateRequests.unique',
+            'Manager\Models\EstimateRequests.title',
+            'Manager\Models\EstimateRequests.status',
+            'Manager\Models\EstimateRequests.budget',
+            'Manager\Models\EstimateRequests.date',
+            'Manager\Models\Projects.unique as uniqueP',
+            'Manager\Models\Projects.title  as project',
+          ])
+          ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\EstimateRequests.project")
+          ->where("Manager\Models\Projects.client = :client:")
+          ->orderBy("Manager\Models\EstimateRequests.status=1 DESC,
+                     Manager\Models\EstimateRequests.status=2 DESC,
+                     Manager\Models\EstimateRequests.date     ASC")
+          ->bind([
+            "client" => $this->rhyno_user_info->_
+          ])
+          ->execute();
+
+          $this->view->requests = $requests;
+          $this->view->crud = $this->configuration->client_crud;
+          $this->view->pick("finance/client/requests");
+        }
+        else { $this->permissionHandler("team"); }
+      break;
+    }
+
+    $form = new Form;
+    $element['security'] = new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken(),
+    ]);
+    foreach($element as $e)
+    {
+      $form->add($e);
+    }
+    $this->view->form = $form;
+
   }
 
   public function newAction()

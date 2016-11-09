@@ -7,6 +7,9 @@
             <ul class="right">
               <li class="active"><a href="<?php echo $staticUrl;?>/finance">Invoices</a></li>
               <li><a href="<?php echo $staticUrl;?>/finance/estimates">Estimates</a></li>
+              <?php if($crud->projectrequests_page): ?>
+              <li><a href="<?php echo $staticUrl;?>/finance/requests">Requests</a></li>
+              <?php endif; ?>
             </ul>
           </div>
         </nav>

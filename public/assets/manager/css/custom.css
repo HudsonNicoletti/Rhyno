@@ -117,3 +117,7 @@ button.add-user
 {
   display: none
 }
+
+.pointer{
+  cursor: pointer !important;
+}
