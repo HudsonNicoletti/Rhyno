@@ -65,7 +65,7 @@ class IndexController extends ControllerBase
         ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\ProjectActivities.user")
         ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\ProjectActivities.user")
         ->orderBy("date ASC")
-        ->limit(25,0)
+        ->limit(15,0)
         ->execute();
 
         $projects = Projects::find();
@@ -101,9 +101,31 @@ class IndexController extends ControllerBase
         ])
         ->execute();
 
+        $project_activities = Assignments::query()
+        ->columns([
+          "Manager\Models\ProjectActivities.text as activity",
+          "Manager\Models\ProjectActivities.date as date",
+          "Manager\Models\Projects.unique as project",
+          "COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name",
+          "COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image",
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\Assignments.project")
+        ->innerJoin("Manager\Models\ProjectActivities","Manager\Models\Projects._ = Manager\Models\ProjectActivities.project")
+        ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\ProjectActivities.user")
+        ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\ProjectActivities.user")
+        ->where("Manager\Models\Assignments.member = :member:")
+        ->bind([
+          "member" => $this->rhyno_user_info->_
+        ])
+        ->orderBy("date ASC")
+        ->limit(15,0)
+        ->execute();
+
+
         $tickets  = Tickets::find();
 
         $this->view->pick("index/team/index");
+        $this->view->project_activities = $project_activities;
         $this->view->crud = $this->configuration->team_crud;
       break;
       case $this->permissions->client:
@@ -126,8 +148,28 @@ class IndexController extends ControllerBase
           $months[$d] = $months[$d] + ($m->amount / 100);
         }
 
+        $project_activities = ProjectActivities::query()
+        ->columns([
+          "Manager\Models\ProjectActivities.text as activity",
+          "Manager\Models\ProjectActivities.date as date",
+          "Manager\Models\Projects.unique as project",
+          "COALESCE(Manager\Models\Team.name,Manager\Models\Clients.name) as name",
+          "COALESCE(Manager\Models\Team.image,Manager\Models\Clients.image) as image",
+        ])
+        ->innerJoin("Manager\Models\Projects","Manager\Models\Projects._ = Manager\Models\ProjectActivities.project")
+        ->leftJoin("Manager\Models\Team","Manager\Models\Team.uid = Manager\Models\ProjectActivities.user")
+        ->leftJoin("Manager\Models\Clients","Manager\Models\Clients.uid = Manager\Models\ProjectActivities.user")
+        ->where("Manager\Models\Projects.client = :client:")
+        ->bind([
+          "client" => $this->rhyno_user_info->_
+        ])
+        ->orderBy("date ASC")
+        ->limit(15,0)
+        ->execute();
+
         $this->view->monthly = (object) $months;
         $this->view->pick("index/client/index");
+        $this->view->project_activities = $project_activities;
         $this->view->crud = $this->configuration->client_crud;
       break;
     }

@@ -4,8 +4,7 @@
     <div class="row">
       <div class="col s12 m5">
         <div class="row">
-
-          <div class="col s12">
+          <div class="col s6">
             <div class="panel panel-bordered z-depth-1">
               <div class="panel-header">
                 <div class="title">
@@ -24,9 +23,7 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="row">
-          <div class="col s12">
+          <div class="col s6">
             <div class="panel panel-bordered z-depth-1">
               <div class="panel-header">
                 <div class="title">
@@ -42,6 +39,40 @@
                 data-labels="Open, Pending ,Closed"
                 data-values="<?php echo "{$tickets['open']},{$tickets['pending']},{$tickets['closed']}"; ?>"
                 </canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col s12">
+            <div class="panel panel-bordered panel-table z-depth-1">
+              <div class="panel-header">
+                <div class="title">
+                  Recent Project Activities
+                </div>
+                <div class="subtitle">
+                  Last 15 activities from your projects
+                </div>
+              </div>
+              <div class="panel-body">
+                <table class="table highlight">
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Activity</th>
+                      <th>User</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php foreach($project_activities as $pa): ?>
+                    <tr>
+                      <td><a href="<?php echo $staticUrl; ?>/project/<?php echo $pa->project; ?>/overview"><?php echo $pa->project; ?></a></td>
+                      <td><?php echo $pa->activity; ?></td>
+                      <td><img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $pa->image ?: 'placeholder/'.substr($pa->name,0,1).'.jpg'; ?>" class="circle tooltipped x45" data-position="bottom" data-delay="50" data-tooltip="<?php echo $pa->name; ?> "></td>
+                    </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
