@@ -2,9 +2,11 @@
 
 namespace Installer;
 
-use Phalcon\Loader;
-use Phalcon\Mvc\View;
-use Phalcon\Config\Adapter\Ini;
+use Phalcon\Loader,
+    Phalcon\Mvc\View,
+    Phalcon\Config\Adapter\Ini,
+    Phalcon\Db\Adapter\Pdo\Mysql as DbAdapter,
+    Phalcon\Mvc\ModuleDefinitionInterface;
 
 class Module
 {
@@ -31,6 +33,20 @@ class Module
 
       return $view;
     };
+
+    if($config->database->host && $config->database->username && $config->database->dbname)
+    {
+      #   Database connection
+      $di['db'] = function() use ($config) {
+        return new DbAdapter([
+          "host"      => $config->database->host,
+          "username"  => $config->database->username,
+          "password"  => $config->database->password,
+          "dbname"    => $config->database->dbname,
+          "charset"   => $config->database->charset
+        ]);
+      };
+    }
   }
 
 }

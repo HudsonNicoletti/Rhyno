@@ -49,7 +49,10 @@
         <div class="panel panel-bordered z-depth-1">
           <div class="panel-header">
             <div class="title">
-              Settings
+              Configurations
+            </div>
+            <div class="subtitle">
+              Basic setup
             </div>
           </div>
           <div class="panel-body" style="padding: 20px 0">
@@ -57,11 +60,14 @@
             	<div class="col s12">
               	<ul class="tabs">
               		<li class="tab col s6 "><a class="active" href="#application-setup">1 - Application</a></li>
-              		<li class="tab col s6 "><a href="#account-setup">2 - Account</a></li>
+              		<li class="tab col s6 <?php ?>"><a href="#account-setup">2 - Account</a></li>
               	</ul>
             	</div>
 
             	<div id="application-setup" class="col s12">
+                <div class="card-panel teal lighten-1">
+                  Account setup will be enabled after this step is compleated.
+                </div>
                 <form action="<?php echo $staticUrl;?>/installer/save" method="post" accept-charset="utf8" role="AjaxForm">
                   <div class="row">
                     <h5 class="title">Database</h5>
