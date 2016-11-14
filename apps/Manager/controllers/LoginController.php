@@ -50,9 +50,9 @@ class LoginController extends ControllerBase
         }
       }
 
-      $this->view->form = $form;
-      $this->view->title_1 = $title[0];
-      $this->view->title_2 = $title_2;
+      $this->view->form    = $form;
+      $this->view->installer    = $this->configuration->debug->installer;
+      $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
     }
 
     public function ResetAction()
