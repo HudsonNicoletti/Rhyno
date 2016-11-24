@@ -17,7 +17,37 @@ class IndexController extends ControllerBase
   {
     $form = new Form();
 
-    $currencies = ["code"=>"AUD","code"=>"BGN","code"=>"BRL","code"=>"CAD","code"=>"CHF","code"=>"CNY","code"=>"CZK","code"=>"DKK","code"=>"EUR","code"=>"GBP","code"=>"HKD","code"=>"HRK","code"=>"HUF","code"=>"IDR","code"=>"ILS","code"=>"INR","code"=>"JPY","code"=>"KRW","code"=>"MXN","code"=>"MYR","code"=>"NOK","code"=>"NZD","code"=>"PHP","code"=>"PLN","code"=>"RON","code"=>"RUB","code"=>"SEK","code"=>"SGD","code"=>"USD"];
+    $currencies = [
+      "AUD" => "AUD",
+      "BGN" => "BGN",
+      "BRL" => "BRL",
+      "CAD" => "CAD",
+      "CHF" => "CHF",
+      "CNY" => "CNY",
+      "CZK" => "CZK",
+      "DKK" => "DKK",
+      "EUR" => "EUR",
+      "GBP" => "GBP",
+      "HKD" => "HKD",
+      "HRK" => "HRK",
+      "HUF" => "HUF",
+      "IDR" => "IDR",
+      "ILS" => "ILS",
+      "INR" => "INR",
+      "JPY" => "JPY",
+      "KRW" => "KRW",
+      "MXN" => "MXN",
+      "MYR" => "MYR",
+      "NOK" => "NOK",
+      "NZD" => "NZD",
+      "PHP" => "PHP",
+      "PLN" => "PLN",
+      "RON" => "RON",
+      "RUB" => "RUB",
+      "SEK" => "SEK",
+      "SGD" => "SGD",
+      "USD" => "USD"
+    ];
 
     $element['security'] = new Hidden( "security" ,[
       'name'  => $this->security->getTokenKey(),
@@ -105,7 +135,6 @@ class IndexController extends ControllerBase
     ]);
 
     $element['app_currency'] = new Select( "app_currency" , $currencies ,[
-      'using' => ['code','code'],
       'class' => "validate",
       'value' => $this->configuration->app->currency
     ]);
@@ -143,5 +172,17 @@ class IndexController extends ControllerBase
     $this->view->form = $form;
     $this->view->title_1 = $title[0];
     $this->view->title_2 = $title_2;
+
+    $step = false;
+    ($this->configuration->database->host) ? $step = true : $step = $step;
+    ($this->configuration->database->username) ? $step = true : $step = $step;
+    ($this->configuration->database->dbname) ? $step = true : $step = $step;
+    $this->view->step = $step;
   }
+
+  public function SaveAction()
+  {
+
+  }
+
 }

@@ -7,6 +7,20 @@ $router->add("/installer", [
   'action'     => 'index'
 ]);
 
+$router->add("/installer/save", [
+  'module'     => 'Installer',
+  'namespace'  => 'Installer\Controllers',
+  'controller' => 'index',
+  'action'     => 'save'
+])->via(["POST");
+
+$router->add("/installer/createAccount", [
+  'module'     => 'Installer',
+  'namespace'  => 'Installer\Controllers',
+  'controller' => 'account',
+  'action'     => 'create'
+])->via(["POST");
+
 # END   - Installer
 
 # START - LoginController

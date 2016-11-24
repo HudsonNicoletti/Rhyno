@@ -60,13 +60,13 @@
             	<div class="col s12">
               	<ul class="tabs">
               		<li class="tab col s6 "><a class="active" href="#application-setup">1 - Application</a></li>
-              		<li class="tab col s6 <?php ?>"><a href="#account-setup">2 - Account</a></li>
+              		<li class="tab col s6 <?php echo (!$step) ? 'disabled' : '';?>"><a href="#account-setup">2 - Account</a></li>
               	</ul>
             	</div>
 
             	<div id="application-setup" class="col s12">
                 <div class="card-panel teal lighten-1">
-                  Account setup will be enabled after this step is compleated.
+                  Account tab will be enabled after database step is compleated.
                 </div>
                 <form action="<?php echo $staticUrl;?>/installer/save" method="post" accept-charset="utf8" role="AjaxForm">
                   <div class="row">
@@ -168,8 +168,8 @@
                   <div class="row">
                     <div class="input-field col s12">
                       <button type="submit" class="btn teal lighten-1 waves-effect waves-light right">
-                        <i class="material-icons">done_all</i>
-                        Save
+                        <i class="material-icons">done</i>
+                        Next Step
                       </button>
                     </div>
                   </div>
@@ -178,14 +178,40 @@
               <div id="account-setup" class="col s12">
                 <div class="row">
                   <h5 class="title">Account</h5>
-                  <p> By Default when you execute the <strong>rhyno.sql</strong>, an admin account was created! In the future this will be removed and you will be able to create users on demand. </p>
-                  <blockquote>
-                    <ul>
-                      <li><strong>Username:</strong> admin</li>
-                      <li><strong>E-Mail:</strong> admin@example.com</li>
-                      <li><strong>Password:</strong> 145A6ACA</li>
-                    </ul>
-                  </blockquote>
+                  <p>Hey! Here you can create your first account ( with administrator permissions ), and after you're done , this page will no longer be accessable. In order to re-enable this installer you must open the config file ( in the config folder ) and under the [debug] set installer to <strong>true</strong>! </p>
+                  <form action="<?php echo $staticUrl;?>/installer/createAccount" method="post" accept-charset="utf8" role="AjaxForm">
+                    <div class="row">
+
+                      <div class="input-field col m6 s12">
+                        <input type="text" name="name">
+                        <label>Name</label>
+                      </div>
+
+                      <div class="input-field col m6 s12">
+                        <input type="text" name="email">
+                        <label>E-Mail</label>
+                      </div>
+
+                      <div class="input-field col m6 s12">
+                        <input type="text" name="username">
+                        <label>Username</label>
+                      </div>
+
+                      <div class="input-field col m6 s12">
+                        <input type="password" name="password">
+                        <label>Password</label>
+                      </div>
+
+                    </div>
+                    <div class="row">
+                      <div class="input-field col s12">
+                        <button type="submit" class="btn teal lighten-1 waves-effect waves-light right">
+                          <i class="material-icons">done_all</i>
+                          Save &amp; Login
+                        </button>
+                      </div>
+                    </div>
+                  </form>
                 </div>
               </div>
 
