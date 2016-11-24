@@ -169,14 +169,14 @@ class IndexController extends ControllerBase
         $title_2 .= $t." ";
       }
     }
-    $this->view->form = $form;
-    $this->view->title_1 = $title[0];
-    $this->view->title_2 = $title_2;
 
     $step = false;
     ($this->configuration->database->host) ? $step = true : $step = $step;
     ($this->configuration->database->username) ? $step = true : $step = $step;
     ($this->configuration->database->dbname) ? $step = true : $step = $step;
+
+    $this->view->form = $form;
+    $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
     $this->view->step = $step;
   }
 

@@ -12,14 +12,14 @@ $router->add("/installer/save", [
   'namespace'  => 'Installer\Controllers',
   'controller' => 'index',
   'action'     => 'save'
-])->via(["POST");
+])->via(["POST"]);
 
 $router->add("/installer/createAccount", [
   'module'     => 'Installer',
   'namespace'  => 'Installer\Controllers',
   'controller' => 'account',
   'action'     => 'create'
-])->via(["POST");
+])->via(["POST"]);
 
 # END   - Installer
 
