@@ -38,7 +38,18 @@ class RhynoException extends \Phalcon\Exception
 
   public static function EmptyInput($field)
   {
-    throw new Exception("The {$field} field can't be left empty, please fill out the field to continue.", 1);
+    if(is_array($field))
+    {
+      $fl = "";
+      foreach ($field as $f){ $fl .= " {$f},"; }
+      $fl = rtrim($fl,",");
+      $message = "The {$fl} fields can't be left empty. Please fill out the fields to continue.";
+    }
+    else
+    {
+      $message = "The {$field} field can't be left empty. Please fill out the field to continue.";
+    }
+    throw new Exception($message, 1);
   }
 
   public static function Unreachable()

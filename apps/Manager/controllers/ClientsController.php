@@ -91,10 +91,10 @@ class ClientsController extends ControllerBase
         return RhynoException::EmptyInput("Name");
 
       elseif(!$this->request->getPost("email")):
-        return RhynoException::EmptyInput("email");
+        return RhynoException::EmptyInput("e-mail");
 
       elseif(!$username || !$password):
-        return RhynoException::EmptyInput("Username | Password");
+        return RhynoException::EmptyInput(["Username","Password"]);
 
       elseif(!$this->isEmail($email)):
         return RhynoException::InvalidEmailAddress();
@@ -181,46 +181,40 @@ class ClientsController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    # catch any erros
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("name","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients name.";
+      elseif(!$this->request->getPost("name")):
+        return RhynoException::EmptyInput("Name");
 
-    elseif(!$email):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients e-mail address.";
+      elseif(!$this->request->getPost("email")):
+        return RhynoException::EmptyInput("e-mail");
 
-    elseif(!$username):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients login information.";
+      elseif(!$username):
+        return RhynoException::EmptyInput("Username");
 
-    elseif(!$this->isEmail($email)):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid E-Mail Address.";
+      elseif(!$this->isEmail($email)):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif( $email != $u->email && Users::findFirstByEmail($email)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "E-Mail already in use, please use a different e-mail.";
+      elseif($email != $u->email && Users::findFirstByEmail($email)->_ != NULL):
+        return RhynoException::RegisteredEmailAddress();
 
-    elseif( $username != $u->username && Users::findFirstByUsername($username)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Username already in use, please use a different username.";
+      elseif($username != $u->username && Users::findFirstByUsername($username)->_ != NULL):
+        return RhynoException::RegisteredUsername();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
@@ -292,6 +286,26 @@ class ClientsController extends ControllerBase
     $this->response->setContentType("application/json");
 
     $client = $this->dispatcher->getParam("client","int");
+
+    # catch any erros
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$client):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if(!$this->request->isPost()):
       $this->flags['status'] = false ;
