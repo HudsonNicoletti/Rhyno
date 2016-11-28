@@ -31,7 +31,7 @@ class RhynoException extends \Phalcon\Exception
     throw new Exception("E-Mail already in use, please use a different e-mail address.", 1);
   }
 
-  public static function RegisteredUsernameAddress()
+  public static function RegisteredUsername()
   {
     throw new Exception("Username already in use, please use a different username.", 1);
   }
@@ -39,6 +39,11 @@ class RhynoException extends \Phalcon\Exception
   public static function EmptyInput($field)
   {
     throw new Exception("The {$field} field can't be left empty, please fill out the field to continue.", 1);
+  }
+
+  public static function Unreachable()
+  {
+    throw new Exception("Server was unable to reach the resquest in the database.", 1);
   }
 
 }

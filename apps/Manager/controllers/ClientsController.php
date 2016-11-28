@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users            as Users,
     Manager\Models\Clients          as Clients,
     Manager\Models\Currencies       as Currencies,
@@ -79,46 +81,40 @@ class ClientsController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    # catch any erros
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("name","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients name.";
+      elseif(!$this->request->getPost("name")):
+        return RhynoException::EmptyInput("Name");
 
-    elseif(!$email):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients e-mail address.";
+      elseif(!$this->request->getPost("email")):
+        return RhynoException::EmptyInput("email");
 
-    elseif(!$username || !$password):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the clients login information.";
+      elseif(!$username || !$password):
+        return RhynoException::EmptyInput("Username | Password");
 
-    elseif(!$this->isEmail($email)):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid E-Mail Address.";
+      elseif(!$this->isEmail($email)):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif( Users::findFirstByEmail($email)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "E-Mail already in use, please use a different e-mail.";
+      elseif( Users::findFirstByEmail($email)->_ != NULL ):
+        return RhynoException::RegisteredEmailAddress();
 
-    elseif( Users::findFirstByUsername($username)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Username already in use, please use a different username.";
+      elseif( Users::findFirstByUsername($username)->_ != NULL ):
+        return RhynoException::RegisteredUsername();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 

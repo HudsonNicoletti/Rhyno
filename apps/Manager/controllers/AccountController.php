@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users       as Users,
     Manager\Models\Clients     as Clients,
     Manager\Models\Currencies  as Currencies,
@@ -102,31 +104,34 @@ class AccountController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    # catch any erros
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->isEmail($email)):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid E-Mail Address.";
+      elseif(!$email):
+        return RhynoException::EmptyInput("E-Mail");
 
-    elseif( $email != $u->email && Users::findFirstByEmail($email)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "E-Mail already in use, please use a different e-mail address.";
+      elseif(!$this->isEmail($email)):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif( $username != $u->username && Users::findFirstByUsername($username)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Username already in use, please use a different username.";
+      elseif($email != $u->email && Users::findFirstByEmail($email)->_ != NULL):
+        return RhynoException::RegisteredEmailAddress();
 
-    elseif(!$this->security->checkToken()):
+      elseif($username != $u->username && Users::findFirstByUsername($username)->_ != NULL):
+        return RhynoException::RegisteredUsername();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
