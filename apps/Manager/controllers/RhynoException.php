@@ -1,0 +1,44 @@
+<?php
+
+namespace Manager\Controllers;
+
+use Phalcon\Exception;
+
+class RhynoException extends \Phalcon\Exception
+{
+  public static function InvalidCsrfToken()
+  {
+    throw new Exception("Invalid CSRF Token", 6);
+  }
+
+  public static function InvalidEmailAddress()
+  {
+    throw new Exception("Invalid E-Mail Address", 1);
+  }
+
+  public static function WrongNumberOfParams()
+  {
+    throw new Exception("Wrong numbe of parameters", 1);
+  }
+
+  public static function InvalidRequestMethod()
+  {
+    throw new Exception("Invalid Request Method", 1);
+  }
+
+  public static function RegisteredEmailAddress()
+  {
+    throw new Exception("E-Mail already in use, please use a different e-mail address.", 1);
+  }
+
+  public static function RegisteredUsernameAddress()
+  {
+    throw new Exception("Username already in use, please use a different username.", 1);
+  }
+
+  public static function EmptyInput($field)
+  {
+    throw new Exception("The {$field} field can't be left empty, please fill out the field to continue.", 1);
+  }
+
+}
