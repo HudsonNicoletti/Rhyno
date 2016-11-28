@@ -57,4 +57,20 @@ class RhynoException extends \Phalcon\Exception
     throw new Exception("Server was unable to reach the resquest in the database.", 1);
   }
 
+  public static function UploadError($level)
+  {
+    switch ($level)
+    {
+      case 1 : $e = "The file exceeded the max file size accepted!"; break;
+      case 2 : $e = "The file exceeded the max file size accepted!"; break;
+      case 3 : $e = "The file was only partially uploaded!"; break;
+      case 4 : $e = "Unable to upload file!"; break;
+      case 6 : $e = "Missing temporary folder!"; break;
+      case 7 : $e = "Failed to write file to disk!"; break;
+      case 8 : $e = "A PHP extension conflicted and stopped the file upload."; break;
+      default : $e = "Unable to upload file!"; break;
+    }
+    throw new Exception($e, 1);
+  }
+
 }
