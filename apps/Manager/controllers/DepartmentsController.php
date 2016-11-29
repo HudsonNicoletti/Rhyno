@@ -79,21 +79,40 @@ class DepartmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $d = new Departments();
-        $d->department = $this->request->getPost("title","string");
-      if($d->save())
+      try
       {
-        foreach ($this->request->getPost("members") as $m) {
-          $dm = new DepartmentMembers;
-            $dm->department = $d->_;
-            $dm->member = $m;
-          $dm->save();
+        $exception = ['dm'=>[]];
+        $d = new Departments();
+          $d->department = $this->request->getPost("title","string");
+        if($d->save())
+        {
+          foreach ($this->request->getPost("members") as $m) {
+            $dm = new DepartmentMembers;
+              $dm->department = $d->_;
+              $dm->member = $m;
+            if(!$dm->save()){ array_push($exception['dm'],Team::findFirst($m)->name); }
+          }
         }
-      }
+        else
+        {
+          return RhynoException::DBError();
+        }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Department successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+        if(count($exception['dm']) > 0)
+        {
+          return RhynoException::NotIncluded($exception['dm']);
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Department successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -134,28 +153,46 @@ class DepartmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $department = $this->dispatcher->getParam("department","int");
-
-      $d = Departments::findFirst($department);
-        $d->department = $this->request->getPost("title","string");
-      if($d->save())
+      try
       {
-        $members = DepartmentMembers::findByDepartment($department);
-        foreach ($members as $member)
-        {
-          $member->delete();
-        }
-        foreach ($this->request->getPost("members") as $m) {
-          $dm = new DepartmentMembers;
-            $dm->department = $d->_;
-            $dm->member = $m;
-          $dm->save();
-        }
-      }
+        $exception = ['dm'=>[]];
+        $department = $this->dispatcher->getParam("department","int");
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Department successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+        $d = Departments::findFirst($department);
+          $d->department = $this->request->getPost("title","string");
+        if($d->save())
+        {
+          $members = DepartmentMembers::findByDepartment($department);
+          foreach ($members as $member)
+          {
+            $member->delete();
+          }
+          foreach ($this->request->getPost("members") as $m) {
+            $dm = new DepartmentMembers;
+              $dm->department = $d->_;
+              $dm->member = $m;
+            if(!$dm->save()){ array_push($exception['dm'],Team::findFirst($m)->name); }
+          }
+        }
+        else
+        {
+          return RhynoException::DBError();
+        }
+
+        if(count($exception['dm']) > 0)
+        {
+          return RhynoException::NotIncluded($exception['dm']);
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Department successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']      = "warning";
+        $this->flags['title']      = $e->getMessage();
+      }
 
     endif;
 
@@ -196,30 +233,42 @@ class DepartmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $department = $this->dispatcher->getParam("department","int");
-      $new = $this->request->getPost("department");
-
-      $d = Departments::findFirst($department);
-      if($d->delete())
+      try
       {
-        foreach (DepartmentMembers::findByDepartment($department) as $dm)
+        $department = $this->dispatcher->getParam("department","int");
+        $new = $this->request->getPost("department");
+
+        $d = Departments::findFirst($department);
+        if($d->delete())
         {
-          $verify_user = DepartmentMembers::findFirst(["department = '{$new}' AND member ='{$dm->member}' "]);
-          if($verify_user == NULL)
+          foreach (DepartmentMembers::findByDepartment($department) as $dm)
           {
-            $dm->department = $new;
-            $dm->save();
-          }
-          else
-          {
-            $dm->delete();
+            $verify_user = DepartmentMembers::findFirst(["department = '{$new}' AND member ='{$dm->member}' "]);
+            if($verify_user == NULL)
+            {
+              $dm->department = $new;
+              $dm->save();
+            }
+            else
+            {
+              $dm->delete();
+            }
           }
         }
-      }
+        else
+        {
+          return RhynoException::Unreachable();
+        }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Department successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Department successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/departments";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']      = "warning";
+        $this->flags['title']      = $e->getMessage();
+      }
 
     endif;
 

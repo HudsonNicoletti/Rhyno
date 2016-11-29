@@ -62,6 +62,23 @@ class RhynoException extends \Phalcon\Exception
     throw new Exception("Unable to save information to database.", 1);
   }
 
+  public static function NotIncluded($a)
+  {
+    if(is_array($a))
+    {
+      $as = "";
+      foreach ($a as $s){ $as .= " {$s},"; }
+      $as = rtrim($as,",");
+
+      $msg = "Unable to include: <u><i>{$as}</i></u>";
+    }
+    else
+    {
+      $msg = "Unable to include: <u><i>{$a}</i></u>";
+    }
+    throw new Exception($msg, 1);
+  }
+
   public static function NotificationError($user)
   {
     if(is_array($user))
