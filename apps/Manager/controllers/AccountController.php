@@ -135,48 +135,55 @@ class AccountController extends ControllerBase
 
     if($this->flags['status']):
 
-      if($this->request->hasFiles()):
-        unlink("assets/manager/images/avatar/{$m->image}");
-        foreach($this->request->getUploadedFiles() as $file):
-          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-          $file->moveTo("assets/manager/images/avatar/{$filename}");
-        endforeach;
-      endif;
+      try
+      {
+        if($this->request->hasFiles()):
+          unlink("assets/manager/images/avatar/{$m->image}");
+          foreach($this->request->getUploadedFiles() as $file):
+            $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+            $file->moveTo("assets/manager/images/avatar/{$filename}");
+          endforeach;
+        endif;
 
         $u->username   = $username;
         $u->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $u->password;
         $u->email      = $email;
-        $u->save();
+        if(!$u->save()) { return RhynoException::DBError(); }
 
-      if($m)
-      {
-        $m->name    = $this->request->getPost("name","string");
-        $m->phone   = $this->request->getPost("phone","string");
-        $m->image   = ($filename ?: $m->image);
-        $m->save();
+        if($m)
+        {
+          $m->name    = $this->request->getPost("name","string");
+          $m->phone   = $this->request->getPost("phone","string");
+          $m->image   = ($filename ?: $m->image);
+          $if(!$m->save()) { return RhynoException::DBError(); }
+        }
+        elseif($c)
+        {
+          $c->name      = $this->request->getPost("name","string");
+          $c->phone     = $this->request->getPost("phone","string");
+          $c->domain    = $this->request->getPost("domain","string");
+          $c->address   = $this->request->getPost("address","string");
+          $c->zip       = $this->request->getPost("zip","string");
+          $c->country   = $this->request->getPost("country","string");
+          $c->city      = $this->request->getPost("city","string");
+          $c->state     = $this->request->getPost("state","string");
+          $c->vat       = $this->request->getPost("vat","string");
+          $c->currency  = $this->request->getPost("currency","int");
+          $c->company   = $this->request->getPost("company","string");
+          $c->role      = $this->request->getPost("role","string");
+          $c->image     = ($filename ?: $c->image);
+          if(!$c->save()) { return RhynoException::DBError(); }
+        }
+
+        $this->flags['toast']     = "success";
+        $this->flags['title']     = "Account information successfully updated!";
+        $this->flags['redirect']  = "{$this->rhyno_url}/account";
       }
-      elseif($c)
+      catch (\Exception $e)
       {
-        $c->name      = $this->request->getPost("name","string");
-        $c->phone     = $this->request->getPost("phone","string");
-        $c->domain    = $this->request->getPost("domain","string");
-        $c->address   = $this->request->getPost("address","string");
-        $c->zip       = $this->request->getPost("zip","string");
-        $c->country   = $this->request->getPost("country","string");
-        $c->city      = $this->request->getPost("city","string");
-        $c->state     = $this->request->getPost("state","string");
-        $c->vat       = $this->request->getPost("vat","string");
-        $c->currency  = $this->request->getPost("currency","int");
-        $c->company   = $this->request->getPost("company","string");
-        $c->role      = $this->request->getPost("role","string");
-        $c->image     = ($filename ?: $c->image);
-        $c->save();
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
-
-
-      $this->flags['toast']     = "success";
-      $this->flags['title']     = "Account information successfully updated!";
-      $this->flags['redirect']  = "{$this->rhyno_url}/account";
 
     endif;
 
