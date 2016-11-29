@@ -1205,6 +1205,14 @@ nav .nav-wrapper .input-field {
     background: #00bfa5
 }
 
+.info {
+    background: #0d47a1
+}
+
+.warning {
+    background: #ff6f00 
+}
+
 .error-text {
     color: #26a69a
 }
