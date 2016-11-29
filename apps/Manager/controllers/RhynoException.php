@@ -43,11 +43,11 @@ class RhynoException extends \Phalcon\Exception
       $fl = "";
       foreach ($field as $f){ $fl .= " {$f},"; }
       $fl = rtrim($fl,",");
-      $message = "The {$fl} fields can't be left empty. Please fill out the fields to continue.";
+      $message = "The <u><i>{$fl}</u></i> fields can't be left empty. Please fill out the fields to continue.";
     }
     else
     {
-      $message = "The {$field} field can't be left empty. Please fill out the field to continue.";
+      $message = "The <u><i>{$field}</u></i> field can't be left empty. Please fill out the field to continue.";
     }
     throw new Exception($message, 1);
   }
@@ -111,6 +111,11 @@ class RhynoException extends \Phalcon\Exception
       $msg = "Unable to send e-mail notification to <b><i>{$email}</i></b>";
     }
     throw new Exception($msg, 1);
+  }
+
+  public static function CustomError($message)
+  {
+    throw new Exception($message, 1);
   }
 
 }
