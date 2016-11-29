@@ -688,7 +688,7 @@ class ProjectEstimatesController extends ControllerBase
       $form     = new Form;
       $inputs   = [];
 
-      if($uniqueP)
+      if($this->uniqueP)
       {
         $client = Clients::query()
         ->columns([
