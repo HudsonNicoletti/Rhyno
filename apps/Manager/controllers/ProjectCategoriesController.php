@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Logs         as Logs,
     Manager\Models\ProjectTypes as ProjectTypes,
     Manager\Models\Projects     as Projects;
@@ -40,28 +42,46 @@ class ProjectCategoriesController extends ControllerBase
   public function NewAction()
   {
     $this->response->setContentType("application/json");
+    $title = $this->request->getPost("title","string");
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$title):
+        return RhynoException::EmptyInput("title");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $category = new ProjectTypes;
+          $category->title = $title;
+        if(!$category->save())
+        {
+          return RhynoException::DBError()
+        }
 
-      $category = new ProjectTypes;
-        $category->title = $this->request->getPost("title","string");
-      $category->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project Category successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project Category successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -78,29 +98,50 @@ class ProjectCategoriesController extends ControllerBase
   public function UpdateAction()
   {
     $this->response->setContentType("application/json");
+    $id = $this->dispatcher->getParam("category","int");
+    $title = $this->request->getPost("title","string");
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$id):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$title):
+        return RhynoException::EmptyInput("title");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $category = ProjectTypes::findFirst($id);
+          $category->title = $title;
+        if(!$category->save())
+        {          
+          return RhynoException::DBError()
+        }
 
-      $id = $this->dispatcher->getParam("category","int");
-
-      $category = ProjectTypes::findFirst($id);
-        $category->title = $this->request->getPost("title","string");
-      $category->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project Category successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project Category successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -118,34 +159,52 @@ class ProjectCategoriesController extends ControllerBase
   public function DeleteAction()
   {
     $this->response->setContentType("application/json");
+    $id = $this->dispatcher->getParam("category","int");
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$id):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $id = $this->dispatcher->getParam("category","int");
-
-      $category = ProjectTypes::findFirst($id);
-      $category->delete();
-
-      foreach (Projects::findByType($id) as $project)
+      try
       {
-        $project->type = $this->request->getPost("category","int");
-        $project->save();
-      }
+        $category = ProjectTypes::findFirst($id);
+        if(!$category->delete())
+        {
+          return RhynoException::Unreachable();
+        }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project Category successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
+        foreach (Projects::findByType($id) as $project)
+        {
+          $project->type = $this->request->getPost("category","int");
+          $project->save();
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project Category successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/categories";
+
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
