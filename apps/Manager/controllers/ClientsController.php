@@ -81,10 +81,13 @@ class ClientsController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    # catch any erros
+    # catch any form errors
     try
     {
-      if(!$this->request->isPost() || !$this->request->isAjax()):
+      $check_email    = Users::findFirstByEmail($email);
+      $check_username = Users::findFirstByUsername($username);
+
+      if(!$this->request->isPost()):
         return RhynoException::InvalidRequestMethod();
 
       elseif(!$this->request->getPost("name")):
@@ -99,10 +102,10 @@ class ClientsController extends ControllerBase
       elseif(!$this->isEmail($email)):
         return RhynoException::InvalidEmailAddress();
 
-      elseif( Users::findFirstByEmail($email)->_ != NULL ):
+      elseif($check_email):
         return RhynoException::RegisteredEmailAddress();
 
-      elseif( Users::findFirstByUsername($username)->_ != NULL ):
+      elseif($check_username):
         return RhynoException::RegisteredUsername();
 
       elseif(!$this->security->checkToken()):
@@ -118,22 +121,25 @@ class ClientsController extends ControllerBase
 
     if($this->flags['status']):
 
-      if($this->request->hasFiles()):
-        foreach($this->request->getUploadedFiles() as $file):
-          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-          $file->moveTo("assets/manager/images/avatar/{$filename}");
-        endforeach;
-      else:
-        $filename = null;
-      endif;
-
-      $user = new Users;
-        $user->username   = $username;
-        $user->password   = password_hash($password, PASSWORD_BCRYPT );
-        $user->email      = $email;
-        $user->permission = $this->permissions->client;
-      if($user->save())
+      # try to save
+      try
       {
+        if($this->request->hasFiles()):
+          foreach($this->request->getUploadedFiles() as $file):
+            $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+            $file->moveTo("assets/manager/images/avatar/{$filename}");
+          endforeach;
+        else:
+          $filename = null;
+        endif;
+
+        $user = new Users;
+          $user->username   = $username;
+          $user->password   = password_hash($password, PASSWORD_BCRYPT );
+          $user->email      = $email;
+          $user->permission = $this->permissions->client;
+        if(!$user->save()){ return RhynoException::DBError(); }
+
         $client = new Clients;
           $client->uid      = $user->_;
           $client->name     = $this->request->getPost("name","string");
@@ -149,12 +155,18 @@ class ClientsController extends ControllerBase
           $client->currency = $this->request->getPost("currency","int");
           $client->company  = $this->request->getPost("company","string");
           $client->role     = $this->request->getPost("role","string");
-        $client->save();
-      }
+        if(!$client->save()){ return RhynoException::DBError(); }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Client successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/clients";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Client successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/clients";
+
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -181,7 +193,7 @@ class ClientsController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    # catch any erros
+    # catch any form errors
     try
     {
       if(!$this->request->isPost() || !$this->request->isAjax()):
@@ -216,55 +228,77 @@ class ClientsController extends ControllerBase
       $this->flags['title']  = $e->getMessage();
     }
 
+    # if form is ok
     if($this->flags['status']):
 
-      if($this->request->hasFiles()):
-        unlink("assets/manager/images/avatar/{$m->image}");
-        foreach($this->request->getUploadedFiles() as $file):
-          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-          $file->moveTo("assets/manager/images/avatar/{$filename}");
-        endforeach;
-      else:
-        $filename = $c->image;
-      endif;
+      # try to save
+      try
+      {
+        if($this->request->hasFiles()):
+          unlink("assets/manager/images/avatar/{$m->image}");
+          foreach($this->request->getUploadedFiles() as $file):
+            $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+            $file->moveTo("assets/manager/images/avatar/{$filename}");
+          endforeach;
+        else:
+          $filename = $c->image;
+        endif;
 
         $u->username   = $username;
         $u->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $u->password;
         $u->email      = $email;
-        if($u->save())
+
+        $c->name     = $this->request->getPost("name","string");
+        $c->phone    = $this->request->getPost("phone","string");
+        $c->domain   = $this->request->getPost("domain","string");
+        $c->address  = $this->request->getPost("address","string");
+        $c->zip      = $this->request->getPost("zip","string");
+        $c->country  = $this->request->getPost("country","string");
+        $c->city     = $this->request->getPost("city","string");
+        $c->state    = $this->request->getPost("state","string");
+        $c->image    = $filename;
+        $c->vat      = $this->request->getPost("vat","string");
+        $c->currency = $this->request->getPost("currency","int");
+        $c->company  = $this->request->getPost("company","string");
+        $c->role     = $this->request->getPost("role","string");
+
+        # error if can't save
+        if(!$u->save()){ return RhynoException::DBError(); }
+        if(!$c->save()){ return RhynoException::DBError(); }
+
+        # system notification
+        if($this->client_info_inner)
         {
-          $c->name     = $this->request->getPost("name","string");
-          $c->phone    = $this->request->getPost("phone","string");
-          $c->domain   = $this->request->getPost("domain","string");
-          $c->address  = $this->request->getPost("address","string");
-          $c->zip      = $this->request->getPost("zip","string");
-          $c->country  = $this->request->getPost("country","string");
-          $c->city     = $this->request->getPost("city","string");
-          $c->state    = $this->request->getPost("state","string");
-          $c->image    = $filename;
-          $c->vat      = $this->request->getPost("vat","string");
-          $c->currency = $this->request->getPost("currency","int");
-          $c->company  = $this->request->getPost("company","string");
-          $c->role     = $this->request->getPost("role","string");
-          $c->save();
+          $inner = $this->NewNotification([
+            "receiver" => $u->_,
+            "text"     => "Your account information was updated!",
+            "href"     => "{$this->rhyno_url}/account"
+          ]);
+
+          if(!$inner){ return RhynoException::NotificationError(); }
         }
 
-        ($this->client_info_inner) ? $this->NewNotification([
-          "receiver" => $u->_,
-          "text"     => "Your account information was updated!",
-          "href"     => "{$this->rhyno_url}/account"
-        ]) : null ;
+        if($this->client_info_email)
+        {
+          $email = $this->NewEmailNotification([
+            "receiver" => $u->_,
+            "title"    => "Your account information was updated!",
+            "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
+            "href"     => "{$this->rhyno_url}/account",
+          ]);
 
-        ($this->client_info_email) ? $this->NewEmailNotification([
-          "receiver" => $u->_,
-          "title"    => "Your account information was updated!",
-          "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
-          "href"     => "{$this->rhyno_url}/account",
-        ]) : null ;
+          if(!$email){ return RhynoException::EmailSendError($u->email); }
+        }
 
-      $this->flags['toast']     = "success";
-      $this->flags['title']     = "Client information successfully updated!";
-      $this->flags['redirect']  = "{$this->rhyno_url}/clients";
+        $this->flags['toast']     = "success";
+        $this->flags['title']     = "Client information successfully updated!";
+        $this->flags['redirect']  = "{$this->rhyno_url}/clients";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -309,36 +343,46 @@ class ClientsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $c = Clients::findFirst($client);
-      $u = Users::findFirst($c->uid);
-
-      # remove image from server
-      unlink("assets/manager/images/avatar/{$c->image}");
-
-      # update projects assignments table
-      foreach (Projects::findByClient($client) as $project)
+      try
       {
-        $project->delete();
-        foreach (Tasks::findByProject($project->project) as $task)
+        $c = Clients::findFirst($client);
+        $u = Users::findFirst($c->uid);
+
+        if(!$c || !$u) { return RhynoException::Unreachable(); }
+
+        # remove image from server
+        unlink("assets/manager/images/avatar/{$c->image}");
+
+        # update projects assignments table
+        foreach (Projects::findByClient($client) as $project)
         {
-          $task->delete();
+          $project->delete();
+          foreach (Tasks::findByProject($project->project) as $task)
+          {
+            $task->delete();
+          }
         }
+        foreach(Tickets::findByUid($client) as $ticket)
+        {
+          $ticket->delete();
+          foreach (TicketResponses::findByTicket($ticket->_) as $response)
+          {
+            $response->delete();
+          }
+        }
+
+        $c->delete();
+        $u->delete();
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Client deleted!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/clients";
       }
-      foreach(Tickets::findByUid($client) as $ticket)
+      catch (\Exception $e)
       {
-        $ticket->delete();
-        foreach (TicketResponses::findByTicket($ticket->_) as $response)
-        {
-          $response->delete();
-        }
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
-
-      $c->delete();
-      $u->delete();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Client deleted!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/clients";
 
     endif;
 
