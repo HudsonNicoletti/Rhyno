@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users as Users;
 
 use Mustache_Engine as Mustache;
@@ -19,10 +21,17 @@ class AjaxRequestController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isGet() || !$this->request->isAjax()):
+    try
+    {
+      if(!$this->request->isGet() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false;
-      return $this->response->redirect("/error/notfound ");
-    endif;
+      return $this->response->redirect("/error/notfound");
+    }
 
     if($this->flags['status']):
       return $this->response->setJsonContent($this->CurrencyRateCheck());
@@ -36,15 +45,23 @@ class AjaxRequestController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false;
-      return $this->response->redirect("/error/notfound ");
-    endif;
+      return $this->response->redirect("/error/notfound");
+    }
 
     if($this->flags['status']):
 
       $this->clearNewNotifications();
       return true;
+      
     endif;
 
     $this->response->send();

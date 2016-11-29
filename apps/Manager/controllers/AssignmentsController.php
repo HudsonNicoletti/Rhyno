@@ -51,7 +51,7 @@ class AssignmentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    # catch any erros
+    # catch any form errors
     try
     {
       if(!$this->request->isPost() || !$this->request->isAjax()):
@@ -76,65 +76,107 @@ class AssignmentsController extends ControllerBase
 
     if($this->flags['status']):
 
-      $members = $this->request->getPost("members");
-
-      $assigned = [];
-      foreach($this->assignments as $a)
+      try
       {
-        if(!in_array($a->member,$members))
-        {
-          $a->delete();
-        }
-        else
-        {
-          (!in_array($a->member,$assigned)) ? array_push($assigned, $a->member) : null;
-        }
-      }
+        $members = $this->request->getPost("members");
 
-      foreach(Tasks::findByProject($this->project->_) as $t)
-      {
-        $collabs  = TaskCollaborators::findByTask($t->_);
+        $assigned = [];
+        $exceptions = ["inner"=>[],"email"=>[]];
 
-        foreach($collabs as $c)
+        # any member that is not in the post will be removed, else push to assigned array if not already pushed
+        foreach($this->assignments as $a)
         {
-          if(!in_array($c->member,$members))
+          if(!in_array($a->member,$members))
           {
-            $c->delete();
+            $a->delete();
           }
-          else {
-            (!in_array($c->member,$assigned)) ? array_push($assigned, $c->member) : null;
+          else
+          {
+            (!in_array($a->member,$assigned)) ? array_push($assigned, $a->member) : null;
           }
         }
-      }
 
-      foreach($members as $m)
-      {
-        if(!in_array($m,$assigned))
+        # any collaborator that is not in the post will be removed, else push to assigned array if not already pushed
+        foreach(Tasks::findByProject($this->project->_) as $t)
         {
-          $assign = new Assignments;
-            $assign->project = $this->project->_;
-            $assign->member  = $m;
-          $assign->save();
+          $collabs  = TaskCollaborators::findByTask($t->_);
 
-          ($this->project_assigned_email) ? $this->NewNotification([
-            "receiver" => Team::findFirst($m)->uid,
-            "text"     => "You are now assigned to a project! #{$this->uniqueP}",
-            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
-          ]) : null ;
-
-          ($this->project_assigned_inner) ? $this->NewEmailNotification([
-            "receiver" => Team::findFirst($m)->uid,
-            "title"    => "You Were Assigned To a Project! #{$this->uniqueP}",
-            "text"     => "You are receiving this e-mail because you were assigned to a project #{$this->uniqueP}!",
-            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",
-          ]) : null ;
-
+          foreach($collabs as $c)
+          {
+            if(!in_array($c->member,$members))
+            {
+              $c->delete();
+            }
+            else {
+              (!in_array($c->member,$assigned)) ? array_push($assigned, $c->member) : null;
+            }
+          }
         }
-      }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Members successfully assigned to the project!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
+        # assign all members in post to project or error if cant save
+        foreach($members as $m)
+        {
+          if(!in_array($m,$assigned))
+          {
+            $assign = new Assignments;
+              $assign->project = $this->project->_;
+              $assign->member  = $m;
+            if(!$assign->save()) { return RhynoException::DBError(); }
+          }
+        }
+
+        # send notification & email if enabled , in case of error push to exception array and display after execution
+        foreach($members as $m)
+        {
+          if(!in_array($m,$assigned))
+          {
+            # system notification
+            $receiver = Team::findFirst($m);
+            $user_inf = Users::findFirst($receiver->uid);
+            if($this->project_assigned_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "You are now assigned to a project! #{$this->uniqueP}",
+                "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview"
+              ]);
+
+              if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+            }
+
+            if($this->project_assigned_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "You Were Assigned To a Project! #{$this->uniqueP}",
+                "text"     => "You are receiving this e-mail because you were assigned to a project #{$this->uniqueP}!",
+                "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/overview",
+              ]);
+
+              if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+            }
+          }
+        }
+
+        if(count($exceptions["inner"]) > 0)
+        {
+          return RhynoException::NotificationError($exceptions["inner"]);
+        }
+        if(count($exceptions["email"]) > 0)
+        {
+          return RhynoException::EmailSendError($exceptions["email"]);
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Members successfully assigned to the project!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/overview";
+
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast'] = "warning";
+        $this->flags['title'] = $e->getMessage();
+      }
 
     endif;
 
