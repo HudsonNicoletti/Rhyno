@@ -18,7 +18,7 @@ class RhynoException extends \Phalcon\Exception
 
   public static function WrongNumberOfParams()
   {
-    throw new Exception("Wrong numbe of parameters", 1);
+    throw new Exception("Wrong number of parameters", 1);
   }
 
   public static function InvalidRequestMethod()

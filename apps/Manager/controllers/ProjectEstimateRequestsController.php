@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Projects          as Projects,
     Manager\Models\ProjectEstimates  as ProjectEstimates,
     Manager\Models\EstimateRequests  as EstimateRequests,
@@ -96,30 +98,51 @@ class ProjectEstimateRequestsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->uniqueP || !$this->uniqueR):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->project || !$this->requess):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
-      switch ($this->requess->status)
+      try
       {
-        case 1: $this->requess->status = 2; break;
-        case 2: $this->requess->status = 1; break;
+        switch ($this->requess->status)
+        {
+          case 1: $this->requess->status = 2; break;
+          case 2: $this->requess->status = 1; break;
+        }
+        if(!$this->requess->save())
+        {
+          return RhynoException::DBError();
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Request status updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
       }
-      $this->requess->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Request status updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
-
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -137,24 +160,46 @@ class ProjectEstimateRequestsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->uniqueP || !$this->uniqueR):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->project || !$this->requess):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
-      $this->requess->delete();
+      try
+      {
+        if(!$this->requess->delete())
+        {
+          return RhynoException::Unreachable();
+        }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Request successfuly removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Request successfuly removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/requests";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
