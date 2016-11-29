@@ -155,7 +155,7 @@ class AccountController extends ControllerBase
           $m->name    = $this->request->getPost("name","string");
           $m->phone   = $this->request->getPost("phone","string");
           $m->image   = ($filename ?: $m->image);
-          $if(!$m->save()) { return RhynoException::DBError(); }
+          if(!$m->save()) { return RhynoException::DBError(); }
         }
         elseif($c)
         {
