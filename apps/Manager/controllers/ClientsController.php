@@ -324,7 +324,7 @@ class ClientsController extends ControllerBase
           $task->delete();
         }
       }
-      foreach(Tickets::findByUser($client) as $ticket)
+      foreach(Tickets::findByUid($client) as $ticket)
       {
         $ticket->delete();
         foreach (TicketResponses::findByTicket($ticket->_) as $response)
