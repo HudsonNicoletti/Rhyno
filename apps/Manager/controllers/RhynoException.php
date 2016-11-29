@@ -62,14 +62,38 @@ class RhynoException extends \Phalcon\Exception
     throw new Exception("Unable to save information to database.", 1);
   }
 
-  public static function NotificationError()
+  public static function NotificationError($user)
   {
-    throw new Exception("Unable to save information to database.", 1);
+    if(is_array($user))
+    {
+      $users = "";
+      foreach ($user as $u){ $users .= " {$u},"; }
+      $users = rtrim($users,",");
+
+      $msg = "Unable to create notifications for the users: <u><i>{$users}</i></u>";
+    }
+    else
+    {
+      $msg = "Unable to create notification for the <u><i>{$user}</i></u>";
+    }
+    throw new Exception($msg, 1);
   }
 
   public static function EmailSendError($email)
   {
-    throw new Exception("Unable to send e-mail to {$email}.", 1);
+    if(is_array($email))
+    {
+      $emails = "";
+      foreach ($email as $e){ $emails .= " {$e},"; }
+      $emails = rtrim($emails,",");
+
+      $msg = "Unable to send e-mail notifications to: <b><i>{$emails}</i></b>";
+    }
+    else
+    {
+      $msg = "Unable to send e-mail notification to <b><i>{$email}</i></b>";
+    }
+    throw new Exception($msg, 1);
   }
 
 }
