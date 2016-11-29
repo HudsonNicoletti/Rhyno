@@ -54,7 +54,7 @@ class RhynoException extends \Phalcon\Exception
 
   public static function Unreachable()
   {
-    throw new Exception("Server was unable to reach the resquest in the database.", 1);
+    throw new Exception("Server was unable to reach the request in the database.", 1);
   }
 
   public static function DBError()
@@ -116,6 +116,21 @@ class RhynoException extends \Phalcon\Exception
   public static function CustomError($message)
   {
     throw new Exception($message, 1);
+  }
+
+  public static function AccessDenied()
+  {
+    throw new Exception("Sorry, you don't have access to the dashbord!", 1);
+  }
+
+  public static function PermissionDenied()
+  {
+    throw new Exception("Sorry, you don't have permission to access this area!", 1);
+  }
+
+  public static function Unknown()
+  {
+    throw new Exception("Somthing went wrong!", 1);
   }
 
 }
