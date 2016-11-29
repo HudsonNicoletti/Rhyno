@@ -70,7 +70,7 @@ class ProjectCategoriesController extends ControllerBase
           $category->title = $title;
         if(!$category->save())
         {
-          return RhynoException::DBError()
+          return RhynoException::DBError();
         }
 
         $this->flags['toast']      = "success";
@@ -129,8 +129,8 @@ class ProjectCategoriesController extends ControllerBase
         $category = ProjectTypes::findFirst($id);
           $category->title = $title;
         if(!$category->save())
-        {          
-          return RhynoException::DBError()
+        {
+          return RhynoException::DBError();
         }
 
         $this->flags['toast']      = "success";
