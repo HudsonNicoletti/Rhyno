@@ -31,7 +31,9 @@
       dataType: "json",
       cache: false,
       beforeSend: function () {
-        Materialize.toast("Processing Your Request. This will take a few seconds ;)", 2200, "info");
+        if ($this.data("before") != false || $this.data("before") == undefined) {
+          Materialize.toast("Processing Your Request. This will take a few seconds ;)", 2200, "info");
+        }
       },
       success: function (response) {
 

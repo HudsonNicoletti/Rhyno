@@ -121,3 +121,19 @@ button.add-user
 .pointer{
   cursor: pointer !important;
 }
+
+.error {
+    background: #b71c1c !important;
+}
+
+.success {
+    background: #00bfa5 !important;
+}
+
+.info {
+    background: #0d47a1 !important;
+}
+
+.warning {
+    background: #ff6f00 !important;
+}
