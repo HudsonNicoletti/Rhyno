@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users              as Users,
     Manager\Models\Projects           as Projects,
     Manager\Models\ProjectActivities  as ProjectActivities,
@@ -47,70 +49,72 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueE):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueE):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->estimate):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project || !$this->estimate):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->estimate->project == $this->project->_):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Whoah, this estimate is not part of this project!";
+      elseif(!$this->estimate->project == $this->project->_):
+        return RhynoException::CustomError("Whoah, this estimate is not part of this project!");
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a title.";
+      elseif(!$this->request->getPost("title","string")):
+        return RhynoException::EmptyInput("Item Title");
 
-    elseif(!$this->request->getPost("amount","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input an amount.";
+      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("amount","int")):
+        return RhynoException::EmptyInput(["Amount / Hours","Unit Price"]);
 
-    elseif(!$this->request->getPost("price","int")):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a unit price.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
-      $title    = $this->request->getPost("title","string");
+      $title = $this->request->getPost("title","string");
+      try
+      {
+        $itm = new EstimateItems;
+          $itm->unique   = $this->uniqueCode("ITM");
+          $itm->estimate = $this->estimate->_;
+          $itm->title    = $title;
+          $itm->text     = $this->request->getPost("text","string");
+          $itm->amount   = $this->request->getPost("amount","int");
+          $itm->price    = $this->request->getPost("price","int");
+        if(!$itm->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $itm = new EstimateItems;
-        $itm->unique   = $this->uniqueCode("ITM");
-        $itm->estimate = $this->estimate->_;
-        $itm->title    = $title;
-        $itm->text     = $this->request->getPost("text","string");
-        $itm->amount   = $this->request->getPost("amount","int");
-        $itm->price    = $this->request->getPost("price","int");
-      $itm->save();
-
-      $act = new ProjectActivities;
-        $act->project = $project->_;
-        $act->text    = "Added a new estimate item, '{$title}' to the project estimate '#{$this->uniqueE}'.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Estimate item successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Estimate item successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
+      finally
+      {
+        $act = new ProjectActivities;
+          $act->project = $project->_;
+          $act->text    = "Added a new estimate item, '{$title}' to the project estimate '#{$this->uniqueE}'.";
+          $act->user    = $this->rhyno_user->_;
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
+      }
 
     endif;
 
@@ -129,67 +133,68 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueE || !$this->uniqueT):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueE || !$this->uniqueT):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->estimate || !$this->item):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project || !$this->estimate || !$this->item):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->item->estimate == $this->estimate->_):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Whoah, this item is not part of this project's estimate!";
+      elseif(!$this->item->estimate == $this->estimate->_):
+        return RhynoException::CustomError("Whoah, this estimate is not part of this project!");
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a title.";
+      elseif(!$this->request->getPost("title","string")):
+        return RhynoException::EmptyInput("Item Title");
 
-    elseif(!$this->request->getPost("amount","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input an amount.";
+      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("amount","int")):
+        return RhynoException::EmptyInput(["Amount / Hours","Unit Price"]);
 
-    elseif(!$this->request->getPost("price","int")):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a unit price.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
       $title    = $this->request->getPost("title","string");
 
-      $this->item->title   = $title;
-      $this->item->text    = $this->request->getPost("text","string");
-      $this->item->amount  = $this->request->getPost("amount","int");
-      $this->item->price   = $this->request->getPost("price","int");
-      $this->item->save();
+      try
+      {
+        $this->item->title   = $title;
+        $this->item->text    = $this->request->getPost("text","string");
+        $this->item->amount  = $this->request->getPost("amount","int");
+        $this->item->price   = $this->request->getPost("price","int");
+        if(!$this->item->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $act = new ProjectActivities;
-        $act->project = $this->project->_;
-        $act->text    = "Updated a estimate item, '{$title}' to the project estimate '#{$this->uniqueE}'.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
+        $act = new ProjectActivities;
+          $act->project = $this->project->_;
+          $act->text    = "Updated a estimate item, '{$title}' to the project estimate '#{$this->uniqueE}'.";
+          $act->user    = $this->rhyno_user->_;
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project estimate successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project estimate successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -208,39 +213,49 @@ class ProjectEstimateItemsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueE || !$this->uniqueT):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueE || !$this->uniqueT):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->estimate || !$this->item):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project || !$this->estimate || !$this->item):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->item->estimate == $this->estimate->_):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Whoah, this item is not part of this project's estimate!";
+      elseif(!$this->item->estimate == $this->estimate->_):
+        return RhynoException::CustomError("Whoah, this estimate is not part of this project!");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
-      $this->item->delete();
+      try
+      {
+        if(!$this->item->delete())
+        {
+          return RhynoException::Unreachable();
+        }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Estimate item successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Estimate item successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/estimates/overview/{$this->uniqueE}";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
