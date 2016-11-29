@@ -1,7 +1,7 @@
 <div id="dynamic-modal" class="modal modal-fixed-footer {{#bottom}}bottom-sheet{{/bottom}}">
 
   {{#form}}
-    <form action="{{action}}" method="post" accept-charset="utf8" role="AjaxForm">
+    <form action="{{action}}" method="post" accept-charset="utf8" role="AjaxForm" enctype="multipart/form-data">
   {{/form}}
 
 	<div class="modal-content">
