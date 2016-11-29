@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users as Users,
     Manager\Models\Team as Team,
     Manager\Models\Clients as Clients,
@@ -82,69 +84,80 @@ class LoginController extends ControllerBase
     {
       $this->response->setContentType("application/json");
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+      # catch any erros
+      try
+      {
+        if(!$this->request->isPost() || !$this->request->isAjax()):
+          return RhynoException::InvalidRequestMethod();
 
-      elseif(!$this->request->getPost("username")):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Please submit a Username or E-Mail Address.";
+        elseif(!$this->request->getPost("username")):
+          return RhynoException::EmptyInput("Username | E-Mail");
 
-      elseif(!$this->isEmail($this->request->getPost("username")) && Users::findFirstByUsername($this->request->getPost("username"))->_ == null):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Username does not exists.";
+        elseif(!$this->isEmail($this->request->getPost("username")) && Users::findFirstByUsername($this->request->getPost("username"))->_ == null):
+          return RhynoException::CustomError("Username does not exists.");
 
-      elseif($this->isEmail($this->request->getPost("username")) && Users::findFirstByEmail($this->request->getPost("username"))->_ == null):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "E-Mail does not exists.";
+        elseif($this->isEmail($this->request->getPost("username")) && Users::findFirstByEmail($this->request->getPost("username"))->_ == null):
+          return RhynoException::CustomError("E-Mail does not exists.");
 
-      elseif(!$this->security->checkToken()):
+        elseif(!$this->security->checkToken()):
+          return RhynoException::InvalidCsrfToken();
+        endif;
+      }
+      catch (\Exception $e)
+      {
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+        $this->flags['title']  = $e->getMessage();
+      }
 
       if( $this->flags['status'] )
       {
-        $username = preg_replace('/\s+/', '', $this->request->getPost("username"));
-        $user = ( $this->isEmail( $username ) ) ? Users::findFirstByEmail($username) : Users::findFirstByUsername($username);
+        try
+        {
+          $username = preg_replace('/\s+/', '', $this->request->getPost("username"));
+          $user = ( $this->isEmail( $username ) ) ? Users::findFirstByEmail($username) : Users::findFirstByUsername($username);
 
-        $code = sha1(time());
-        $hash = sha1($code);
-        # Set Request Code
-        $request_code = new RequestCodes;
-          $request_code->user    = $user->_;
-          $request_code->code    = password_hash($code, PASSWORD_BCRYPT );
-          $request_code->hash    = $hash;
-          $request_code->expires = (new \DateTime("+25 minutes"))->format("Y-m-d H:i:s");
-        $request_code->save();
+          $code = sha1(time());
+          $hash = sha1($code);
+          # Set Request Code
+          $request_code = new RequestCodes;
+            $request_code->user    = $user->_;
+            $request_code->code    = password_hash($code, PASSWORD_BCRYPT );
+            $request_code->hash    = $hash;
+            $request_code->expires = (new \DateTime("+25 minutes"))->format("Y-m-d H:i:s");
+          $request_code->save();
 
-        # send email
-        $this->mail->functions->From       = $this->configuration->mail->email;
-        $this->mail->functions->FromName   = $this->configuration->mail->name;
+          # send email
+          $this->mail->functions->From       = $this->configuration->mail->email;
+          $this->mail->functions->FromName   = $this->configuration->mail->name;
 
-        $this->mail->functions->addAddress($user->email,  $user->name);
-        $this->mail->functions->Subject = "Reset Password confirmation";
+          $this->mail->functions->addAddress($user->email,  $user->name);
+          $this->mail->functions->Subject = "Reset Password confirmation";
 
-        $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
-          'PASSWORD_RESET' => true,
-          'SENDER'  => $this->configuration->app->title,
-          'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
-          'CODE'    => $code,
-          'LINK'    => $this->request->getHttpHost().$this->rhyno_url."/login/confirmation/{$hash}",
-          'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
-        ]);
+          $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
+            'PASSWORD_RESET' => true,
+            'SENDER'  => $this->configuration->app->title,
+            'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
+            'CODE'    => $code,
+            'LINK'    => $this->request->getHttpHost().$this->rhyno_url."/login/confirmation/{$hash}",
+            'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
+          ]);
 
-        $this->mail->functions->send();
-        $this->mail->functions->ClearAddresses();
+          if(!$this->mail->functions->send())
+          {
+            return RhynoException::EmailSendError($user->email);
+          }
+          $this->mail->functions->ClearAddresses();
 
-        $this->flags['toast']  = "success";
-        $this->flags['title']  = "An E-Mail was sent to you! Please follow the instructions to create a new password.";
-        $this->flags['redirect'] = "{$this->rhyno_url}/login/confirmation/{$hash}";
+          $this->flags['toast']  = "success";
+          $this->flags['title']  = "An E-Mail was sent to you! Please follow the instructions to create a new password.";
+          $this->flags['redirect'] = "{$this->rhyno_url}/login/confirmation/{$hash}";
+        }
+        catch (\Exception $e)
+        {
+          $this->flags['toast']  = "success";
+          $this->flags['title']  = $e->getMessage();
+        }
       }
 
       return $this->response->setJsonContent([
@@ -204,45 +217,55 @@ class LoginController extends ControllerBase
 
       $data = RequestCodes::findFirstByHash($hash);
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+      try
+      {
+        if(!$this->request->isPost() || !$this->request->isAjax()):
+          return RhynoException::InvalidRequestMethod();
 
-      elseif(!$this->request->getPost("code")):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "No Security Code given.";
+        elseif(!$this->request->getPost("code")):
+          return RhynoException::EmptyInput("code");
 
-      elseif(!$data):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "This link is no longer available , please request a new tassword reset.";
+        elseif(!$data):
+          return RhynoException::CustomError("This link is no longer available , please request a new tassword reset.");
 
-      elseif(!password_verify($code, $data->code)):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "The code given is incorrect, please verify your security code.";
+        elseif(!password_verify($code, $data->code)):
+          return RhynoException::CustomError("The code given is incorrect, please verify your security code.");
 
-      elseif(!$this->security->checkToken()):
+        elseif(!$this->security->checkToken()):
+          return RhynoException::InvalidCsrfToken();
+        endif;
+      }
+      catch(\Exception $e)
+      {
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+        $this->flags['title']  = $e->getMessage();
+      }
 
       if( $this->flags['status'] )
       {
-        # UPDATE Password
-        $user = Users::findFirst($data->user);
-          $user->password = password_hash($pass , PASSWORD_BCRYPT );
-        $user->save();
+        try
+        {
+          # REMOVE THE REQUEST CODE
+          $data->delete();
 
-        # REMOVE THE REQUEST CODE
-        $data->delete();
+          # UPDATE Password
+          $user = Users::findFirst($data->user);
+            $user->password = password_hash($pass , PASSWORD_BCRYPT );
+          if(!$user->save())
+          {
+            return RhynoException::DBError();
+          }
 
-        $this->flags['toast']  = "success";
-        $this->flags['title']  = "Your password has been reset! You will be redirected to the login screen.";
-        $this->flags['redirect'] = "{$this->rhyno_url}/login";
+          $this->flags['toast']  = "success";
+          $this->flags['title']  = "Your password has been reset! You will be redirected to the login screen.";
+          $this->flags['redirect'] = "{$this->rhyno_url}/login";
+        }
+        catch(\Exception $e)
+        {
+          $this->flags['toast']  = "warning";
+          $this->flags['title']  = $e->getMessage();
+        }
       }
 
       return $this->response->setJsonContent([
@@ -264,44 +287,57 @@ class LoginController extends ControllerBase
       $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
       $user = ( $this->isEmail( $username ) == false ) ? Users::findFirstByUsername($username) : Users::findFirstByEmail($username);
 
-      if(!$this->request->isPost()):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid Method.";
+      try
+      {
+        if(!$this->request->isPost() || !$this->request->isAjax()):
+          return RhynoException::InvalidRequestMethod();
 
-      elseif($user->_ == NULL):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Sorry, you don't have access to the dashbord.";
+        elseif(!$user->_):
+          return RhynoException::AccessDenied();
 
-      elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->admin ))):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "You don't have permission to access this area!";
+        elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->admin ))):
+          return RhynoException::PermissionDenied();
 
-      elseif(!password_verify( $password , $user->password )):
-        $this->flags['status'] = false ;
-        $this->flags['toast']  = "error";
-        $this->flags['title']  = "Sorry, the password is invalid. Please try again.";
+        elseif(!password_verify( $password , $user->password )):
+          return RhynoException::CustomError("Sorry, the password is invalid. Please try again.");
 
-      elseif(!$this->security->checkToken()):
+        elseif(!$this->security->checkToken()):
+          return RhynoException::InvalidCsrfToken();
+        endif;
+      }
+      catch(\Exception $e)
+      {
         $this->flags['status'] = false ;
         $this->flags['toast']  = "error";
-        $this->flags['title']  = "Invalid CSRF Token.";
-      endif;
+        $this->flags['title']  = $e->getMessage();
+      }
 
       if($this->flags['status']):
-        $this->session->set($this->rhyno_token, $user->_);
+        try
+        {
+          $this->session->set($this->rhyno_token, $user->_);
 
-        $team   = Team::findFirstByUid($user->_);
-        $client = Clients::findFirstByUid($user->_);
+          $team   = Team::findFirstByUid($user->_);
+          $client = Clients::findFirstByUid($user->_);
 
-        $name = ( $team->_ != null ? $team->name : $client->name );
+          $name = ( $team->name ?: $client->name );
 
-        $this->flags['toast']     = "success";
-        $this->flags['title']     = "Wellcome, {$name} !";
-        $this->flags['redirect']  = "{$this->rhyno_url}/";
+          if(!$team && !$client)
+          {
+            return RhynoException::Unknown();
+          }
+
+          $this->flags['toast']     = "success";
+          $this->flags['title']     = "Wellcome, {$name} !";
+          $this->flags['redirect']  = "{$this->rhyno_url}/";
+        }
+        catch(\Exception $e)
+        {
+          $this->flags['toast']  = "warning";
+          $this->flags['title']  = $e->getMessage();
+        }
       endif;
+
       return $this->response->setJsonContent([
         "toast"     =>  $this->flags['toast'],
         "title"     =>  $this->flags['title'],
