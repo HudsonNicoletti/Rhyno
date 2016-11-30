@@ -272,110 +272,133 @@ class ProjectTasksController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueT):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueT):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->task):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in the database.";
+      elseif(!$this->project || !$this->task):
+        return RhynoException::Unreachable();
 
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to complete this action.";
+      elseif($this->rhyno_user->permission <= $this->permissions->client):
+        return RhynoException::PermissionDenied();
 
-    elseif(!$this->task->project == $this->project->_):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Woah, thats not valid! This task is not part of this project!";
+      elseif(!$this->task->project == $this->project->_):
+        return RhynoException::CustomError("Woah, thats not valid! This task is not part of this project!");
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a title.";
+      elseif(!$this->request->getPost("title","string")):
+        return RhynoException::EmptyInput("Title");
 
-    elseif(!$this->request->getPost("deadline","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please select a deadline.";
+      elseif(!$this->request->getPost("deadline","string")):
+        return RhynoException::EmptyInput("Deadline date");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $manager = $this->request->getPost("manager","int");
-      $members = $this->request->getPost("members");
-
-      $this->task->title        = $this->request->getPost("title","string");
-      $this->task->description  = $this->request->getPost("description","string");
-      $this->task->assigned     = $this->request->getPost("manager","int");
-      $this->task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
-      if($this->task->save())
+      try
       {
-        # GET ALL Collaborators
-        $collabs = TaskCollaborators::findByTask($this->task->_);
-        # Set array to push assigned collaborators
-        $assignedCollabs = [];
-        # Loop throgh already assigned collaborators
-        foreach($collabs as $c)
+        $manager = $this->request->getPost("manager","int");
+        $members = $this->request->getPost("members");
+        $exceptions = ["inner"=>[],"email"=>[]];
+
+        $this->task->title        = $this->request->getPost("title","string");
+        $this->task->description  = $this->request->getPost("description","string");
+        $this->task->assigned     = $this->request->getPost("manager","int");
+        $this->task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        if($this->task->save())
         {
-          # Verify if collaborator is not in the post array
-          if(!in_array($c->member,$members))
+          # GET ALL Collaborators
+          $collabs = TaskCollaborators::findByTask($this->task->_);
+          # Set array to push assigned collaborators
+          $assignedCollabs = [];
+          # Loop throgh already assigned collaborators
+          foreach($collabs as $c)
           {
-            # if this collaborator is not the manager remove him
-            if($c->member != $manager)
+            # Verify if collaborator is not in the post array
+            if(!in_array($c->member,$members))
             {
-              $c->delete();
+              # if this collaborator is not the manager remove him
+              if($c->member != $manager)
+              {
+                $c->delete();
+              }
+            }
+            # else push this user to array for comparision
+            else {
+              array_push($assignedCollabs, $c->member);
             }
           }
-          # else push this user to array for comparision
-          else {
-            array_push($assignedCollabs, $c->member);
-          }
-        }
-        # loop throgh post
-        foreach($members as $member)
-        {
-          # if current member is not already collaborating , insert into database
-          if(!in_array($member,$assignedCollabs))
+          # loop throgh post
+          foreach($members as $member)
           {
-            $tc = new TaskCollaborators;
-              $tc->task   = $this->task->_;
-              $tc->member = $member;
-              $tc->status = 1;
-            $tc->save();
+            # if current member is not already collaborating , insert into database
+            if(!in_array($member,$assignedCollabs))
+            {
+              $tc = new TaskCollaborators;
+                $tc->task   = $this->task->_;
+                $tc->member = $member;
+                $tc->status = 1;
+              $tc->save();
+            }
           }
-          ($this->task_info_inner) ? $this->NewNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "text"     => "Task information updated! #{$this->task->unique}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
-          ]) : null ;
+          foreach($members as $member)
+          {
+            $receiver = Team::findFirst($member);
+            $user_inf = Users::findFirst($receiver->uid);
 
-          ($this->task_info_email) ? $this->NewEmailNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "title"    => "Task information updated!",
-            "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information! #{$this->task->unique}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",
-          ]) : null ;
+            if($this->task_info_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "Task information updated! #{$this->task->unique}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions['inner'],$receiver->name); }
+            }
+
+            if($this->task_info_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "Task information updated!",
+                "text"     => "You are receiving this e-mail because a task that you are assigned to has updated it's information! #{$this->task->unique}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$this->task->unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+            }
+          }
+
+          if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
         }
+        else
+        {
+          return RhynoException::DBError();
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project task successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -393,46 +416,54 @@ class ProjectTasksController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueT):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueT):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->task):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in the database.";
+      elseif(!$this->project || !$this->task):
+        return RhynoException::Unreachable();
 
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to complete this action.";
+      elseif($this->rhyno_user->permission <= $this->permissions->client):
+        return RhynoException::PermissionDenied();
 
-    elseif(!$this->task->project == $this->project->_):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Woah, thats not valid! This task is not part of this project!";
+      elseif(!$this->task->project == $this->project->_):
+        return RhynoException::CustomError("Woah, thats not valid! This task is not part of this project!");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        if(!$tc->delete()):
+          return RhynoException::CustomError("Unable to remove collaborators from task.");
+        elseif(!$tr->delete()):
+          return RhynoException::CustomError("Unable to remove responses from task.");
+        elseif(!$this->task->delete()):
+          return RhynoException::CustomError("Unable to remove task.");
+        endif;
 
-      $this->task->delete();
-      TaskCollaborators::findByTask($this->task->_)->delete();
-      TaskResponses::findByTask($this->task->_)->delete();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project task successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project task successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
