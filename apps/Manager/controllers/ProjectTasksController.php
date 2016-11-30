@@ -136,97 +136,125 @@ class ProjectTasksController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No project was assigned.";
+      elseif(!$this->uniqueP):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in the database.";
+      elseif(!$this->project):
+        return RhynoException::Unreachable();
 
-    elseif($this->rhyno_user->permission <= $this->permissions->client):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "You don't have permission to complete this action.";
+      elseif($this->rhyno_user->permission <= $this->permissions->client):
+        return RhynoException::PermissionDenied();
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a title.";
+      elseif(!$this->request->getPost("title","string")):
+        return RhynoException::EmptyInput("Title");
 
-    elseif(!$this->request->getPost("deadline","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please select a deadline.";
+      elseif(!$this->request->getPost("deadline","string")):
+        return RhynoException::EmptyInput("Deadline date");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $manager = $this->request->getPost("manager","int");
-      $members = $this->request->getPost("members");
-
-      $task = new Tasks;
-        $task->unique       = $this->uniqueCode("TSK");
-        $task->project      = $this->project->_;
-        $task->title        = $this->request->getPost("title","string");
-        $task->description  = $this->request->getPost("description","string");
-        $task->status       = 1;
-        $task->assigned     = $this->request->getPost("manager","int");
-        $task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
-        $task->created      = (new \DateTime())->format("Y-m-d H:i:s");
-      if($task->save())
+      try
       {
-        if(!in_array($manager,$members))
+        $manager = $this->request->getPost("manager","int");
+        $members = $this->request->getPost("members");
+        $exceptions = ["inner"=>[],"email"=>[]];
+
+        $task = new Tasks;
+          $task->unique       = $this->uniqueCode("TSK");
+          $task->project      = $this->project->_;
+          $task->title        = $this->request->getPost("title","string");
+          $task->description  = $this->request->getPost("description","string");
+          $task->status       = 1;
+          $task->assigned     = $this->request->getPost("manager","int");
+          $task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+          $task->created      = (new \DateTime())->format("Y-m-d H:i:s");
+        if($task->save())
         {
-          $tc = new TaskCollaborators;
-            $tc->task   = $task->_;
-            $tc->member = $manager;
-            $tc->status = 1;
-          if(!$tc->save())
+          if(!in_array($manager,$members))
           {
-            return RhynoException::DBError();
+            $tc = new TaskCollaborators;
+              $tc->task   = $task->_;
+              $tc->member = $manager;
+              $tc->status = 1;
+            if(!$tc->save())
+            {
+              return RhynoException::DBError();
+            }
           }
+          foreach($this->request->getPost("members") as $m)
+          {
+            $tc = new TaskCollaborators;
+              $tc->task   = $task->_;
+              $tc->member = $m;
+              $tc->status = 1;
+            if(!$tc->save())
+            {
+              return RhynoException::DBError();
+            }
+          }
+          foreach($this->request->getPost("members") as $m)
+          {
+            $receiver = Team::findFirst($m);
+            $user_inf = Users::findFirst($receiver->uid);
+
+            if($this->task_assigned_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "You are now assigned to a task! #{$task->unique}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions['inner'],$receiver->name); }
+            }
+
+            if($this->task_assigned_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "You Were Assigned To a Task !",
+                "text"     => "You are receiving this e-mail because you were assigned to a project's task! #{$task->unique}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+            }
+          }
+
+          if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+
         }
-        foreach($this->request->getPost("members") as $m)
+        else
         {
-          $tc = new TaskCollaborators;
-            $tc->task   = $task->_;
-            $tc->member = $m;
-            $tc->status = 1;
-          $tc->save();
-
-          ($this->task_assigned_inner) ? $this->NewNotification([
-            "receiver" => Team::findFirst($m)->uid,
-            "text"     => "You are now assigned to a task! #{$task->unique}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}"
-          ]) : null ;
-
-          ($this->task_assigned_email) ? $this->NewEmailNotification([
-            "receiver" => Team::findFirst($m)->uid,
-            "title"    => "You Were Assigned To a Task !",
-            "text"     => "You are receiving this e-mail because you were assigned to a project's task! #{$task->unique}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$task->unique}",
-          ]) : null ;
-
+          return RhynoException::DBError();
         }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project task successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
+
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project task successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/tasks";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
