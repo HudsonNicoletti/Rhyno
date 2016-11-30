@@ -61,7 +61,6 @@ class DepartmentsController extends ControllerBase
   public function NewAction()
   {
     $this->response->setContentType("application/json");
-
     # catch any erros
     try
     {
@@ -80,7 +79,6 @@ class DepartmentsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $exception = ['dm'=>[]];
@@ -132,7 +130,6 @@ class DepartmentsController extends ControllerBase
   public function UpdateAction()
   {
     $this->response->setContentType("application/json");
-
     # catch any erros
     try
     {
@@ -154,7 +151,6 @@ class DepartmentsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $exception = ['dm'=>[]];
@@ -212,7 +208,6 @@ class DepartmentsController extends ControllerBase
   public function DeleteAction()
   {
     $this->response->setContentType("application/json");
-
     # catch any erros
     try
     {
@@ -234,7 +229,6 @@ class DepartmentsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $department = $this->dispatcher->getParam("department","int");
