@@ -70,71 +70,91 @@ class SettingsNotificationsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->dispatcher->getParam("method","string")):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      if($this->dispatcher->getParam("method","string") == "members"):
-        $parameters = [
-          'member_info_email'       => ($this->request->getPost("member_info_email") ? "true" : "false"),
-          'member_info_inner'       => ($this->request->getPost("member_info_inner") ? "true" : "false"),
-          'member_permission_email' => ($this->request->getPost("member_permission_email") ? "true" : "false"),
-          'member_permission_inner' => ($this->request->getPost("member_permission_inner") ? "true" : "false"),
-          'project_assigned_email'  => ($this->request->getPost("project_assigned_email") ? "true" : "false"),
-          'project_assigned_inner'  => ($this->request->getPost("project_assigned_inner") ? "true" : "false"),
-          'project_activities_email'=> ($this->request->getPost("project_activities_email") ? "true" : "false"),
-          'project_activities_inner'=> ($this->request->getPost("project_activities_inner") ? "true" : "false"),
-          'task_assigned_email'     => ($this->request->getPost("task_assigned_email") ? "true" : "false"),
-          'task_assigned_inner'     => ($this->request->getPost("task_assigned_inner") ? "true" : "false"),
-          'task_response_email'     => ($this->request->getPost("task_response_email") ? "true" : "false"),
-          'task_response_inner'     => ($this->request->getPost("task_response_inner") ? "true" : "false"),
-          'task_memberstatus_email' => ($this->request->getPost("task_memberstatus_email") ? "true" : "false"),
-          'task_memberstatus_inner' => ($this->request->getPost("task_memberstatus_inner") ? "true" : "false"),
-          'task_status_email'       => ($this->request->getPost("task_status_email") ? "true" : "false"),
-          'task_status_inner'       => ($this->request->getPost("task_status_inner") ? "true" : "false"),
-          'task_info_email'         => ($this->request->getPost("task_info_email") ? "true" : "false"),
-          'task_info_inner'         => ($this->request->getPost("task_info_inner") ? "true" : "false"),
-          'ticket_created_email'    => ($this->request->getPost("ticket_created_email") ? "true" : "false"),
-          'ticket_created_inner'    => ($this->request->getPost("ticket_created_inner") ? "true" : "false"),
-          'ticket_response_email'   => ($this->request->getPost("ticket_response_email") ? "true" : "false"),
-          'ticket_response_inner'   => ($this->request->getPost("ticket_response_inner") ? "true" : "false"),
-          'ticket_status_email'     => ($this->request->getPost("ticket_status_email") ? "true" : "false"),
-          'ticket_status_inner'     => ($this->request->getPost("ticket_status_inner") ? "true" : "false"),
-        ];
-      elseif($this->dispatcher->getParam("method","string") == "clients"):
-        $parameters = [
-          'client_info_email'               => ($this->request->getPost("client_info_email") ? "true" : "false"),
-          'client_info_inner'               => ($this->request->getPost("client_info_inner") ? "true" : "false"),
-          'clientproject_create_email'      => ($this->request->getPost("clientproject_create_email") ? "true" : "false"),
-          'clientproject_create_inner'      => ($this->request->getPost("clientproject_create_inner") ? "true" : "false"),
-          'clientproject_activities_email'  => ($this->request->getPost("clientproject_activities_email") ? "true" : "false"),
-          'clientproject_activities_inner'  => ($this->request->getPost("clientproject_activities_inner") ? "true" : "false"),
-          'clientproject_complete_email'    => ($this->request->getPost("clientproject_complete_email") ? "true" : "false"),
-          'clientproject_complete_inner'    => ($this->request->getPost("clientproject_complete_inner") ? "true" : "false"),
-          'projectestimate_status_email'    => ($this->request->getPost("projectestimate_status_email") ? "true" : "false"),
-          'projectestimate_status_inner'    => ($this->request->getPost("projectestimate_status_inner") ? "true" : "false"),
-          'projectinvoice_status_email'     => ($this->request->getPost("projectinvoice_status_email") ? "true" : "false"),
-          'projectinvoice_status_inner'     => ($this->request->getPost("projectinvoice_status_inner") ? "true" : "false"),
-          'clientticket_response_email'     => ($this->request->getPost("clientticket_response_email") ? "true" : "false"),
-          'clientticket_response_inner'     => ($this->request->getPost("clientticket_response_inner") ? "true" : "false"),
-          'clientticket_status_email'       => ($this->request->getPost("clientticket_status_email") ? "true" : "false"),
-          'clientticket_status_inner'       => ($this->request->getPost("clientticket_status_inner") ? "true" : "false"),
-        ];
-      endif;
+      try
+      {
+        if($this->dispatcher->getParam("method","string") == "members"):
+          $parameters = [
+            'member_info_email'       => ($this->request->getPost("member_info_email") ? "true" : "false"),
+            'member_info_inner'       => ($this->request->getPost("member_info_inner") ? "true" : "false"),
+            'member_permission_email' => ($this->request->getPost("member_permission_email") ? "true" : "false"),
+            'member_permission_inner' => ($this->request->getPost("member_permission_inner") ? "true" : "false"),
+            'project_assigned_email'  => ($this->request->getPost("project_assigned_email") ? "true" : "false"),
+            'project_assigned_inner'  => ($this->request->getPost("project_assigned_inner") ? "true" : "false"),
+            'project_activities_email'=> ($this->request->getPost("project_activities_email") ? "true" : "false"),
+            'project_activities_inner'=> ($this->request->getPost("project_activities_inner") ? "true" : "false"),
+            'task_assigned_email'     => ($this->request->getPost("task_assigned_email") ? "true" : "false"),
+            'task_assigned_inner'     => ($this->request->getPost("task_assigned_inner") ? "true" : "false"),
+            'task_response_email'     => ($this->request->getPost("task_response_email") ? "true" : "false"),
+            'task_response_inner'     => ($this->request->getPost("task_response_inner") ? "true" : "false"),
+            'task_memberstatus_email' => ($this->request->getPost("task_memberstatus_email") ? "true" : "false"),
+            'task_memberstatus_inner' => ($this->request->getPost("task_memberstatus_inner") ? "true" : "false"),
+            'task_status_email'       => ($this->request->getPost("task_status_email") ? "true" : "false"),
+            'task_status_inner'       => ($this->request->getPost("task_status_inner") ? "true" : "false"),
+            'task_info_email'         => ($this->request->getPost("task_info_email") ? "true" : "false"),
+            'task_info_inner'         => ($this->request->getPost("task_info_inner") ? "true" : "false"),
+            'ticket_created_email'    => ($this->request->getPost("ticket_created_email") ? "true" : "false"),
+            'ticket_created_inner'    => ($this->request->getPost("ticket_created_inner") ? "true" : "false"),
+            'ticket_response_email'   => ($this->request->getPost("ticket_response_email") ? "true" : "false"),
+            'ticket_response_inner'   => ($this->request->getPost("ticket_response_inner") ? "true" : "false"),
+            'ticket_status_email'     => ($this->request->getPost("ticket_status_email") ? "true" : "false"),
+            'ticket_status_inner'     => ($this->request->getPost("ticket_status_inner") ? "true" : "false"),
+          ];
+        elseif($this->dispatcher->getParam("method","string") == "clients"):
+          $parameters = [
+            'client_info_email'               => ($this->request->getPost("client_info_email") ? "true" : "false"),
+            'client_info_inner'               => ($this->request->getPost("client_info_inner") ? "true" : "false"),
+            'clientproject_create_email'      => ($this->request->getPost("clientproject_create_email") ? "true" : "false"),
+            'clientproject_create_inner'      => ($this->request->getPost("clientproject_create_inner") ? "true" : "false"),
+            'clientproject_activities_email'  => ($this->request->getPost("clientproject_activities_email") ? "true" : "false"),
+            'clientproject_activities_inner'  => ($this->request->getPost("clientproject_activities_inner") ? "true" : "false"),
+            'clientproject_complete_email'    => ($this->request->getPost("clientproject_complete_email") ? "true" : "false"),
+            'clientproject_complete_inner'    => ($this->request->getPost("clientproject_complete_inner") ? "true" : "false"),
+            'projectestimate_status_email'    => ($this->request->getPost("projectestimate_status_email") ? "true" : "false"),
+            'projectestimate_status_inner'    => ($this->request->getPost("projectestimate_status_inner") ? "true" : "false"),
+            'projectinvoice_status_email'     => ($this->request->getPost("projectinvoice_status_email") ? "true" : "false"),
+            'projectinvoice_status_inner'     => ($this->request->getPost("projectinvoice_status_inner") ? "true" : "false"),
+            'clientticket_response_email'     => ($this->request->getPost("clientticket_response_email") ? "true" : "false"),
+            'clientticket_response_inner'     => ($this->request->getPost("clientticket_response_inner") ? "true" : "false"),
+            'clientticket_status_email'       => ($this->request->getPost("clientticket_status_email") ? "true" : "false"),
+            'clientticket_status_inner'       => ($this->request->getPost("clientticket_status_inner") ? "true" : "false"),
+          ];
+        endif;
 
-      $this->UpdateConfigFile($parameters);
+        $update = $this->UpdateConfigFile($parameters);
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Notifications Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/notifications";
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Notifications Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/notifications";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
