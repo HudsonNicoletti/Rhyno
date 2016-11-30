@@ -59,44 +59,48 @@ class SettingsServerController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("host")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a Host!";
+      elseif(!$this->request->getPost("host") || !$this->request->getPost("username") || !$this->request->getPost("database")):
+        return RhynoException::EmptyInput(["Databse Host","Username","Database Name"]);
 
-    elseif(!$this->request->getPost("username")):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a Username!";
-
-    elseif(!$this->request->getPost("database")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a Database!";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $update = $this->UpdateConfigFile([
+          "db_host" => $this->request->getPost("host","string"),
+          "db_user" => $this->request->getPost("username","string"),
+          "db_pass" => $this->request->getPost("password","string"),
+          "db_name" => $this->request->getPost("database","string"),
+        ]);
 
-      $this->UpdateConfigFile([
-        "db_host" => $this->request->getPost("host","string"),
-        "db_user" => $this->request->getPost("username","string"),
-        "db_pass" => $this->request->getPost("password","string"),
-        "db_name" => $this->request->getPost("database","string"),
-      ]);
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Server Configuration Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/server";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Server Configuration Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/server";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([

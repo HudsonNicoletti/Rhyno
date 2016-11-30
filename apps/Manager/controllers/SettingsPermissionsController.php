@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,
@@ -220,77 +222,98 @@ class SettingsPermissionsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->dispatcher->getParam("method")):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      if($this->dispatcher->getParam("method","string") == "members"):
-        $parameters = [
-          "members_page"             => ($this->request->getPost("members_page")            ? "true" : "false" ),
-          "members_create"           => ($this->request->getPost("members_create")          ? "true" : "false" ),
-          "members_update"           => ($this->request->getPost("members_update")          ? "true" : "false" ),
-          "members_delete"           => ($this->request->getPost("members_delete")          ? "true" : "false" ),
-          "tickets_page"             => ($this->request->getPost("tickets_page")            ? "true" : "false" ),
-          "tickets_update"           => ($this->request->getPost("tickets_update")          ? "true" : "false" ),
-          "tickets_delete"           => ($this->request->getPost("tickets_delete")          ? "true" : "false" ),
-          "clients_page"             => ($this->request->getPost("clients_page")            ? "true" : "false" ),
-          "clients_create"           => ($this->request->getPost("clients_create")          ? "true" : "false" ),
-          "clients_update"           => ($this->request->getPost("clients_update")          ? "true" : "false" ),
-          "clients_delete"           => ($this->request->getPost("clients_delete")          ? "true" : "false" ),
-          "projects_page"            => ($this->request->getPost("projects_page")           ? "true" : "false" ),
-          "projects_create"          => ($this->request->getPost("projects_create")         ? "true" : "false" ),
-          "projects_update"          => ($this->request->getPost("projects_update")         ? "true" : "false" ),
-          "projects_delete"          => ($this->request->getPost("projects_delete")         ? "true" : "false" ),
-          "projecttasks_page"        => ($this->request->getPost("projecttasks_page")       ? "true" : "false" ),
-          "projecttasks_create"      => ($this->request->getPost("projecttasks_create")     ? "true" : "false" ),
-          "projecttasks_update"      => ($this->request->getPost("projecttasks_update")     ? "true" : "false" ),
-          "projecttasks_delete"      => ($this->request->getPost("projecttasks_delete")     ? "true" : "false" ),
-          "projectfiles_page"        => ($this->request->getPost("projectfiles_page")       ? "true" : "false" ),
-          "projectfiles_create"      => ($this->request->getPost("projectfiles_create")     ? "true" : "false" ),
-          "projectfiles_delete"      => ($this->request->getPost("projectfiles_delete")     ? "true" : "false" ),
-          "projectrequests_page"     => ($this->request->getPost("projectrequests_page")    ? "true" : "false" ),
-          "projectrequests_delete"   => ($this->request->getPost("projectrequests_delete")  ? "true" : "false" ),
-          "projectestimates_page"    => ($this->request->getPost("projectestimates_page")   ? "true" : "false" ),
-          "projectestimates_send"    => ($this->request->getPost("projectestimates_send")   ? "true" : "false" ),
-          "projectestimates_create"  => ($this->request->getPost("projectestimates_create") ? "true" : "false" ),
-          "projectestimates_update"  => ($this->request->getPost("projectestimates_update") ? "true" : "false" ),
-          "projectestimates_delete"  => ($this->request->getPost("projectestimates_delete") ? "true" : "false" ),
-          "projectinvoices_page"     => ($this->request->getPost("projectinvoices_page")    ? "true" : "false" ),
-          "projectinvoices_create"   => ($this->request->getPost("projectinvoices_create")  ? "true" : "false" ),
-          "projectinvoices_update"   => ($this->request->getPost("projectinvoices_update")  ? "true" : "false" ),
-          "projectinvoices_delete"   => ($this->request->getPost("projectinvoices_delete")  ? "true" : "false" ),
-          "projectpayments_page"     => ($this->request->getPost("projectpayments_page")    ? "true" : "false" ),
-          "projectpayments_create"   => ($this->request->getPost("projectpayments_create")  ? "true" : "false" ),
-          "projectpayments_delete"   => ($this->request->getPost("projectpayments_delete")  ? "true" : "false" ),
-        ];
-      elseif($this->dispatcher->getParam("method","string") == "clients"):
-        $parameters = [
-          "clienttickets_page"      => ($this->request->getPost("clienttickets_page")    ? "true" : "false" ),
-          "clienttickets_create"    => ($this->request->getPost("clienttickets_create")  ? "true" : "false" ),
-          "clienttickets_update"    => ($this->request->getPost("clienttickets_update")  ? "true" : "false" ),
-          "clienttickets_delete"    => ($this->request->getPost("clienttickets_delete")  ? "true" : "false" ),
-          "clientprojectfiles_page"      => ($this->request->getPost("clientprojectfiles_page")    ? "true" : "false" ),
-          "clientprojectfiles_create"    => ($this->request->getPost("clientprojectfiles_create")  ? "true" : "false" ),
-          "clientprojectfiles_delete"    => ($this->request->getPost("clientprojectfiles_delete")  ? "true" : "false" ),
-          "clientprojectrequests_page"   => ($this->request->getPost("clientprojectrequests_page")    ? "true" : "false" ),
-          "clientprojectrequests_create" => ($this->request->getPost("clientprojectrequests_create")  ? "true" : "false" ),
-          "clientprojectrequests_delete" => ($this->request->getPost("clientprojectrequests_delete")  ? "true" : "false" ),
-        ];
-      endif;
+      try
+      {
+        if($this->dispatcher->getParam("method","string") == "members"):
+          $parameters = [
+            "members_page"             => ($this->request->getPost("members_page")            ? "true" : "false" ),
+            "members_create"           => ($this->request->getPost("members_create")          ? "true" : "false" ),
+            "members_update"           => ($this->request->getPost("members_update")          ? "true" : "false" ),
+            "members_delete"           => ($this->request->getPost("members_delete")          ? "true" : "false" ),
+            "tickets_page"             => ($this->request->getPost("tickets_page")            ? "true" : "false" ),
+            "tickets_update"           => ($this->request->getPost("tickets_update")          ? "true" : "false" ),
+            "tickets_delete"           => ($this->request->getPost("tickets_delete")          ? "true" : "false" ),
+            "clients_page"             => ($this->request->getPost("clients_page")            ? "true" : "false" ),
+            "clients_create"           => ($this->request->getPost("clients_create")          ? "true" : "false" ),
+            "clients_update"           => ($this->request->getPost("clients_update")          ? "true" : "false" ),
+            "clients_delete"           => ($this->request->getPost("clients_delete")          ? "true" : "false" ),
+            "projects_page"            => ($this->request->getPost("projects_page")           ? "true" : "false" ),
+            "projects_create"          => ($this->request->getPost("projects_create")         ? "true" : "false" ),
+            "projects_update"          => ($this->request->getPost("projects_update")         ? "true" : "false" ),
+            "projects_delete"          => ($this->request->getPost("projects_delete")         ? "true" : "false" ),
+            "projecttasks_page"        => ($this->request->getPost("projecttasks_page")       ? "true" : "false" ),
+            "projecttasks_create"      => ($this->request->getPost("projecttasks_create")     ? "true" : "false" ),
+            "projecttasks_update"      => ($this->request->getPost("projecttasks_update")     ? "true" : "false" ),
+            "projecttasks_delete"      => ($this->request->getPost("projecttasks_delete")     ? "true" : "false" ),
+            "projectfiles_page"        => ($this->request->getPost("projectfiles_page")       ? "true" : "false" ),
+            "projectfiles_create"      => ($this->request->getPost("projectfiles_create")     ? "true" : "false" ),
+            "projectfiles_delete"      => ($this->request->getPost("projectfiles_delete")     ? "true" : "false" ),
+            "projectrequests_page"     => ($this->request->getPost("projectrequests_page")    ? "true" : "false" ),
+            "projectrequests_delete"   => ($this->request->getPost("projectrequests_delete")  ? "true" : "false" ),
+            "projectestimates_page"    => ($this->request->getPost("projectestimates_page")   ? "true" : "false" ),
+            "projectestimates_send"    => ($this->request->getPost("projectestimates_send")   ? "true" : "false" ),
+            "projectestimates_create"  => ($this->request->getPost("projectestimates_create") ? "true" : "false" ),
+            "projectestimates_update"  => ($this->request->getPost("projectestimates_update") ? "true" : "false" ),
+            "projectestimates_delete"  => ($this->request->getPost("projectestimates_delete") ? "true" : "false" ),
+            "projectinvoices_page"     => ($this->request->getPost("projectinvoices_page")    ? "true" : "false" ),
+            "projectinvoices_create"   => ($this->request->getPost("projectinvoices_create")  ? "true" : "false" ),
+            "projectinvoices_update"   => ($this->request->getPost("projectinvoices_update")  ? "true" : "false" ),
+            "projectinvoices_delete"   => ($this->request->getPost("projectinvoices_delete")  ? "true" : "false" ),
+            "projectpayments_page"     => ($this->request->getPost("projectpayments_page")    ? "true" : "false" ),
+            "projectpayments_create"   => ($this->request->getPost("projectpayments_create")  ? "true" : "false" ),
+            "projectpayments_delete"   => ($this->request->getPost("projectpayments_delete")  ? "true" : "false" ),
+          ];
+        elseif($this->dispatcher->getParam("method","string") == "clients"):
+          $parameters = [
+            "clienttickets_page"      => ($this->request->getPost("clienttickets_page")    ? "true" : "false" ),
+            "clienttickets_create"    => ($this->request->getPost("clienttickets_create")  ? "true" : "false" ),
+            "clienttickets_update"    => ($this->request->getPost("clienttickets_update")  ? "true" : "false" ),
+            "clienttickets_delete"    => ($this->request->getPost("clienttickets_delete")  ? "true" : "false" ),
+            "clientprojectfiles_page"      => ($this->request->getPost("clientprojectfiles_page")    ? "true" : "false" ),
+            "clientprojectfiles_create"    => ($this->request->getPost("clientprojectfiles_create")  ? "true" : "false" ),
+            "clientprojectfiles_delete"    => ($this->request->getPost("clientprojectfiles_delete")  ? "true" : "false" ),
+            "clientprojectrequests_page"   => ($this->request->getPost("clientprojectrequests_page")    ? "true" : "false" ),
+            "clientprojectrequests_create" => ($this->request->getPost("clientprojectrequests_create")  ? "true" : "false" ),
+            "clientprojectrequests_delete" => ($this->request->getPost("clientprojectrequests_delete")  ? "true" : "false" ),
+          ];
+        endif;
 
-      $this->UpdateConfigFile($parameters);
+        $update = $this->UpdateConfigFile($parameters);
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Permissions Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/permissions";
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Permissions Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/permissions";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
+
     endif;
 
     return $this->response->setJsonContent([
