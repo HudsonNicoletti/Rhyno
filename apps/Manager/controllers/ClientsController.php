@@ -80,7 +80,6 @@ class ClientsController extends ControllerBase
     $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
-
     # catch any form errors
     try
     {
@@ -120,12 +119,15 @@ class ClientsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       # try to save
       try
       {
         if($this->request->hasFiles()):
           foreach($this->request->getUploadedFiles() as $file):
+            if($file->getError() != 0):
+              $this->flags['redirect']   = "{$this->rhyno_url}/clients";
+              return RhynoException::UploadError($file->getError());
+            endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
           endforeach;
@@ -192,7 +194,6 @@ class ClientsController extends ControllerBase
     $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
-
     # catch any form errors
     try
     {
@@ -235,11 +236,15 @@ class ClientsController extends ControllerBase
       try
       {
         if($this->request->hasFiles()):
-          unlink("assets/manager/images/avatar/{$m->image}");
           foreach($this->request->getUploadedFiles() as $file):
+            if($file->getError() != 0):
+              $this->flags['redirect']  = "{$this->rhyno_url}/clients";
+              return RhynoException::UploadError($file->getError());
+            endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
           endforeach;
+          @unlink("assets/manager/images/avatar/{$c->image}");
         else:
           $filename = $c->image;
         endif;
@@ -320,7 +325,6 @@ class ClientsController extends ControllerBase
     $this->response->setContentType("application/json");
 
     $client = $this->dispatcher->getParam("client","int");
-
     # catch any erros
     try
     {
@@ -342,7 +346,6 @@ class ClientsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $c = Clients::findFirst($client);
@@ -351,7 +354,7 @@ class ClientsController extends ControllerBase
         if(!$c || !$u) { return RhynoException::Unreachable(); }
 
         # remove image from server
-        unlink("assets/manager/images/avatar/{$c->image}");
+        @unlink("assets/manager/images/avatar/{$c->image}");
 
         # update projects assignments table
         foreach (Projects::findByClient($client) as $project)

@@ -50,7 +50,6 @@ class AssignmentsController extends ControllerBase
   public function AssignAction()
   {
     $this->response->setContentType("application/json");
-
     # catch any form errors
     try
     {
@@ -75,7 +74,6 @@ class AssignmentsController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $members = $this->request->getPost("members");
@@ -158,14 +156,8 @@ class AssignmentsController extends ControllerBase
           }
         }
 
-        if(count($exceptions["inner"]) > 0)
-        {
-          return RhynoException::NotificationError($exceptions["inner"]);
-        }
-        if(count($exceptions["email"]) > 0)
-        {
-          return RhynoException::EmailSendError($exceptions["email"]);
-        }
+        if(count($exceptions["inner"]) > 0){ return RhynoException::NotificationError($exceptions["inner"]); }
+        if(count($exceptions["email"]) > 0){ return RhynoException::EmailSendError($exceptions["email"]); }
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Members successfully assigned to the project!";
