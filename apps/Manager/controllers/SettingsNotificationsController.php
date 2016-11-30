@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,

@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,
@@ -116,56 +118,70 @@ class SettingsPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->dispatcher->getParam("method")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters!";
+      elseif(!$this->dispatcher->getParam("method")):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      switch ($this->dispatcher->getParam("method","string"))
+      try
       {
-        case 'paypal':
-          $params = [
-            "paypal"          => $this->request->getPost("pp_active","string"),
-            "paypal_mode"     => $this->request->getPost("pp_mode","string"),
-            "paypal_clientID" => $this->request->getPost("pp_clientID","string"),
-            "paypal_secret"   => $this->request->getPost("pp_secret","string"),
-          ];
-        break;
-        case 'stripe':
-          $params = [
-            "stripe"              => $this->request->getPost("sp_active","string"),
-            "stripe_secret"       => $this->request->getPost("sp_secret","string"),
-            "stripe_publishable"  => $this->request->getPost("sp_publishable","string"),
-          ];
-        break;
-        case 'taxes':
-          $params = [
-            "taxes"   => $this->request->getPost("taxes_active","string"),
-            "tax"     => $this->request->getPost("taxes_amount","int"),
-            "taxtype" => $this->request->getPost("taxes_type","string"),
-            "taxtime" => $this->request->getPost("taxes_time","string"),
-          ];
-        break;
+        switch ($this->dispatcher->getParam("method","string"))
+        {
+          case 'paypal':
+            $params = [
+              "paypal"          => $this->request->getPost("pp_active","string"),
+              "paypal_mode"     => $this->request->getPost("pp_mode","string"),
+              "paypal_clientID" => $this->request->getPost("pp_clientID","string"),
+              "paypal_secret"   => $this->request->getPost("pp_secret","string"),
+            ];
+          break;
+          case 'stripe':
+            $params = [
+              "stripe"              => $this->request->getPost("sp_active","string"),
+              "stripe_secret"       => $this->request->getPost("sp_secret","string"),
+              "stripe_publishable"  => $this->request->getPost("sp_publishable","string"),
+            ];
+          break;
+          case 'taxes':
+            $params = [
+              "taxes"   => $this->request->getPost("taxes_active","string"),
+              "tax"     => $this->request->getPost("taxes_amount","int"),
+              "taxtype" => $this->request->getPost("taxes_type","string"),
+              "taxtime" => $this->request->getPost("taxes_time","string"),
+            ];
+          break;
+        }
+
+        $update = $this->UpdateConfigFile($params);
+
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Payment Configuration Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/payments";
       }
-
-      $this->UpdateConfigFile($params);
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Payment Configuration Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/payments";
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
