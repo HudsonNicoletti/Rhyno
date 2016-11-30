@@ -133,4 +133,20 @@ class RhynoException extends \Phalcon\Exception
     throw new Exception("Somthing went wrong!", 1);
   }
 
+  public static function UploadError($level = 0)
+  {
+    switch ($level)
+    {
+      case 1 : $e = "The file exceeded the max file size accepted!"; break;
+      case 2 : $e = "The file exceeded the max file size accepted!"; break;
+      case 3 : $e = "The file was only partially uploaded!"; break;
+      case 4 : $e = "Unable to upload file!"; break;
+      case 6 : $e = "Missing temporary folder!"; break;
+      case 7 : $e = "Failed to write file to disk!"; break;
+      case 8 : $e = "A PHP extension conflicted and stopped the file upload."; break;
+      default : $e = "No file was submited!"; break;
+    }
+    throw new Exception($e, 1);
+  }
+
 }

@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Clients           as Clients,
     Manager\Models\Projects          as Projects,
     Manager\Models\ProjectFiles      as ProjectFiles,
@@ -95,75 +97,95 @@ class ProjectFilesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->request->hasFiles()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No file was submited.";
+      elseif(!$this->request->hasFiles()):
+        return RhynoException::UploadError();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $title = $this->request->getPost("title","string");
 
-      $title = $this->request->getPost("title","string");
+        foreach($this->request->getUploadedFiles() as $file):
+          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+          $file->moveTo("assets/manager/files/{$filename}");
+        endforeach;
 
-      foreach($this->request->getUploadedFiles() as $file):
-        $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-        $file->moveTo("assets/manager/files/{$filename}");
-      endforeach;
+        $file = new ProjectFiles;
+          $file->unique    = $this->uniqueCode("FLS");
+          $file->project   = $this->project->_;
+          $file->user      = $this->rhyno_user->_;
+          $file->title     = $title;
+          $file->file      = $filename;
+          $file->uploaded  = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$file->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $file = new ProjectFiles;
-        $file->unique    = $this->uniqueCode("FLS");
-        $file->project   = $this->project->_;
-        $file->user      = $this->rhyno_user->_;
-        $file->title     = $title;
-        $file->file      = $filename;
-        $file->uploaded  = (new \DateTime())->format("Y-m-d H:i:s");
-      $file->save();
+        $act = new ProjectActivities;
+          $act->project = $this->project->_;
+          $act->text    = "Uploaded '{$title}' to the project's files.";
+          $act->user    = $this->rhyno_user->_;
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
 
-      $act = new ProjectActivities;
-        $act->project = $this->project->_;
-        $act->text    = "Uploaded '{$title}' to the project's files.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
+        $client = Clients::findFirst($this->project->client);
 
-      $client = Clients::findFirst($this->project->client);
+        # system notification
+        if($this->configuration->client_notification->project_activities_inner)
+        {
+          $inner = $this->NewNotification([
+            "receiver" => $client->uid,
+            "text"     => "Uploaded file '{$title}' to the project #{$this->uniqueP}.",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
+          ]);
 
-      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
-        "receiver" => $client->uid,
-        "text"     => "Uploaded file '{$title}' to the project #{$this->uniqueP}.",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
-      ]) : null ;
+          if(!$inner){ return RhynoException::NotificationError(); }
+        }
 
-      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
-        "receiver" => $client->uid,
-        "title"    => "Uploaded file to project #{$this->uniqueP}!",
-        "text"     => "You are receiving this notification because a file '{$title}' was uploaded to the project #{$this->uniqueP}!",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
-      ]) : null ;
+        if($this->configuration->client_notification->project_activities_email)
+        {
+          $email = $this->NewEmailNotification([
+            "receiver" => $client->uid,
+            "title"    => "Uploaded file to project #{$this->uniqueP}!",
+            "text"     => "You are receiving this notification because a file '{$title}' was uploaded to the project #{$this->uniqueP}!",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
+          ]);
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project file successfully uploaded!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
+          if(!$email){ return RhynoException::EmailSendError($u->email); }
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project file successfully uploaded!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 
@@ -182,58 +204,79 @@ class ProjectFilesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueF):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueF):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->file):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project || !$this->file):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        unlink("assets/manager/files/{$this->file->file}");
+        if(!$this->file->delete())
+        {
+          return RhynoException::DBError();
+        }
 
-      unlink("assets/manager/files/{$this->file->file}");
-      $this->file->delete();
+        $act = new ProjectActivities;
+          $act->project = $this->project->_;
+          $act->text    = "Removed '{$this->file->title}' from the project's files.";
+          $act->user    = $this->rhyno_user->_;
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
 
-      $act = new ProjectActivities;
-        $act->project = $this->project->_;
-        $act->text    = "Removed '{$this->file->title}' from the project's files.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
+        $client = Clients::findFirst($this->project->client);
 
-      $client = Clients::findFirst($this->project->client);
+        # system notification
+        if($this->configuration->client_notification->project_activities_inner)
+        {
+          $inner = $this->NewNotification([
+            "receiver" => $client->uid,
+            "text"     => "Removed file '{$this->file->title}' from the project #{$this->uniqueP}.",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
+          ]);
 
-      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
-        "receiver" => $client->uid,
-        "text"     => "Removed file '{$this->file->title}' from the project #{$this->uniqueP}.",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files"
-      ]) : null ;
+          if(!$inner){ return RhynoException::NotificationError(); }
+        }
 
-      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
-        "receiver" => $client->uid,
-        "title"    => "Removed file from project #{$this->uniqueP}!",
-        "text"     => "You are receiving this notification because the file '{$this->file->title}' was removed from the project #{$this->uniqueP}!",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
-      ]) : null ;
+        if($this->configuration->client_notification->project_activities_email)
+        {
+          $email = $this->NewEmailNotification([
+            "receiver" => $client->uid,
+            "title"    => "Removed file from project #{$this->uniqueP}!",
+            "text"     => "You are receiving this notification because the file '{$this->file->title}' was removed from the project #{$this->uniqueP}!",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/files",
+          ]);
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project file successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
+          if(!$email){ return RhynoException::EmailSendError($u->email); }
+        }
 
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project file successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/files";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
