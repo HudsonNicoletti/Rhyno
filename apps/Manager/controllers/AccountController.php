@@ -134,15 +134,18 @@ class AccountController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         if($this->request->hasFiles()):
-          unlink("assets/manager/images/avatar/{$m->image}");
           foreach($this->request->getUploadedFiles() as $file):
+            if($file->getError() != 0):
+              $this->flags['redirect']  = "{$this->rhyno_url}/account";
+              return RhynoException::UploadError($file->getError());
+            endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
           endforeach;
+          @unlink("assets/manager/images/avatar/{$m->image}");
         endif;
 
         $u->username   = $username;
