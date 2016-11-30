@@ -425,7 +425,7 @@ class ProjectPaymentsController extends ControllerBase
 
     try
     {
-      if(!$this->request->isPost() || !$this->request->isAjax()):
+      if(!$this->request->isPost()):
         return RhynoException::InvalidRequestMethod();
 
       elseif(!$this->security->checkToken()):
