@@ -2,7 +2,10 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Team              as Team,
+    Manager\Models\Users             as Users,
     Manager\Models\Tasks             as Tasks,
     Manager\Models\Projects          as Projects,
     Manager\Models\Assignments       as Assignments,
@@ -218,81 +221,126 @@ class TasksController extends ControllerBase
   public function CollaboratorsAction()
   {
     $this->response->setContentType("application/json");
+    $unique  = $this->dispatcher->getParam("task","string");
+    $task    = Tasks::findFirstByUnique($unique);
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$unique):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$task):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->dispatcher->getParam("task","string")):
+        return RhynoException::EmptyInput("Task");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->dispatcher->getParam("task","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No task was assigned.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      $unique  = $this->dispatcher->getParam("task","string");
-      $task    = Tasks::findFirstByUnique($unique);
-      $members = $this->request->getPost("members");
-      $manager = $task->assigned;
-
-      # GET ALL Collaborators
-      $collabs = TaskCollaborators::findByTask($task->_);
-      # Set array to push assigned collaborators
-      $assignedCollabs = [];
-      # Loop throgh already assigned collaborators
-      foreach($collabs as $c)
+      try
       {
-        # Verify if collaborator is not in the post array
-        if(!in_array($c->member,$members))
+        $members = $this->request->getPost("members");
+        $manager = $task->assigned;
+
+        # GET ALL Collaborators
+        $collabs = TaskCollaborators::findByTask($task->_);
+        # Set array to push assigned collaborators
+        $assignedCollabs = [];
+        $exceptions = ["inner"=>[],"email"=>[]];
+        # Loop throgh already assigned collaborators
+        foreach($collabs as $c)
         {
-          # if this collaborator is not the manager remove him
-          if($c->member != $manager)
+          # Verify if collaborator is not in the post array
+          if(!in_array($c->member,$members))
           {
-            $c->delete();
+            # if this collaborator is not the manager remove him
+            if($c->member != $manager)
+            {
+              if(!$c->delete())
+              {
+                return RhynoException::DBError();
+              }
+            }
+          }
+          # else push this user to array for comparision
+          else {
+            array_push($assignedCollabs, $c->member);
           }
         }
-        # else push this user to array for comparision
-        else {
-          array_push($assignedCollabs, $c->member);
-        }
-      }
-      # loop throgh post
-      foreach($members as $member)
-      {
-        # if current member is not already collaborating , insert into database
-        if(!in_array($member,$assignedCollabs))
+        # loop throgh post
+        foreach($members as $member)
         {
-          $tc = new TaskCollaborators;
-            $tc->task = $id;
-            $tc->member = $member;
-            $tc->status = 1;
-          $tc->save();
-
-          ($this->task_assigned_inner) ? $this->NewNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "text"     => "You are now assigned to a task! #{$unique}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
-          ]) : null ;
-
-          ($this->task_assigned_email) ? $this->NewEmailNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "title"    => "You Were Assigned To a Task! #{$unique}",
-            "text"     => "You are receiving this e-mail because you were assigned to the task #{$unique}!",
-            "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
-          ]) : null ;
+          # if current member is not already collaborating , insert into database
+          if(!in_array($member,$assignedCollabs))
+          {
+            $tc = new TaskCollaborators;
+              $tc->task = $id;
+              $tc->member = $member;
+              $tc->status = 1;
+            if(!$tc->save())
+            {
+              return RhynoException::DBError();
+            }
+          }
         }
+        foreach($members as $member)
+        {
+          # if current member is not already collaborating , insert into database
+          if(!in_array($member,$assignedCollabs))
+          {
+            $reciever = Team::findFirst($member);
+            $user_inf = Users::findFirst($reciever->uid);
+            # system notification
+            if($this->task_assigned_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $reciever->uid,
+                "text"     => "You are now assigned to a task! #{$unique}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions['inner'],$reciever->name); }
+            }
+
+            if($this->task_assigned_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $reciever->uid,
+                "title"    => "You Were Assigned To a Task! #{$unique}",
+                "text"     => "You are receiving this e-mail because you were assigned to the task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+            }
+          }
+        }
+
+        if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+        if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Project task successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Project task successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -309,109 +357,165 @@ class TasksController extends ControllerBase
   public function StatusAction()
   {
     $this->response->setContentType("application/json");
+    $unique = $this->dispatcher->getParam("task","string");
+    $method = $this->dispatcher->getParam("method","string");
+    $task   = Tasks::findFirstByUnique($unique);
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$unique || !$method):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$task):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->dispatcher->getParam("task","string")):
+        return RhynoException::EmptyInput("Task");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->dispatcher->getParam("task","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No task was assigned.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      $unique = $this->dispatcher->getParam("task","string");
-      $method = $this->dispatcher->getParam("method","string");
-      $task   = Tasks::findFirstByUnique($unique);
-      $member = Team::findFirstByUid($this->rhyno_user->_);
-
-      if($method == "update"):
-        switch($task->status)
-        {
-          case 1 : $task->status = 2; break;
-          case 2 : $task->status = 1; break;
-          case 3 : $task->status = 2; break;
-          case 4 : $task->status = 1; break;
-        }
-        $task->save();
-
-      elseif($method == "cancel"):
-        $task->status = 4;
-        $task->save();
-
-      elseif($method == "job"):
-        $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member->_}'"]);
-        switch ($tskc->status)
-        {
-          case 1 : $tskc->status = 2; break;
-          case 2 : $tskc->status = 1; break;
-        }
-        $tskc->save();
-      endif;
-
-      if($this->task_status_inner || $this->task_status_email || $this->task_memberstatus_inner || $this->task_memberstatus_email)
+      try
       {
-        foreach(TaskCollaborators::findByTask($task->_) as $tc)
-        {
-          switch ($method)
+        $member = Team::findFirstByUid($this->rhyno_user->_);
+        $exceptions = ["inner"=>[],"email"=>[]];
+
+        if($method == "update"):
+          switch($task->status)
           {
-            case 'update':
-              ($this->task_status_inner) ? $this->NewNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "text"     => "Updated Task #{$unique} status!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
-              ]) : null ;
+            case 1 : $task->status = 2; break;
+            case 2 : $task->status = 1; break;
+            case 3 : $task->status = 2; break;
+            case 4 : $task->status = 1; break;
+          }
+          if(!$task->save()){ return RhynoException::DBError(); }
 
-              ($this->task_status_email) ? $this->NewEmailNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "title"    => "{$member->name}, Updated Task #{$unique} status!",
-                "text"     => "{$member->name}, Updated Task #{$unique} status!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
-              ]) : null ;
-            break;
-            case 'cancel':
-              ($this->task_status_inner) ? $this->NewNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "text"     => "Canceled Task #{$unique}!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
-              ]) : null ;
+        elseif($method == "cancel"):
+          $task->status = 4;
+          if(!$task->save()){ return RhynoException::DBError(); }
 
-              ($this->task_status_email) ? $this->NewEmailNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "title"    => "{$member->name}, Canceled Task #{$unique}!",
-                "text"     => "{$member->name}, Canceled Task #{$unique}!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
-              ]) : null ;
-            break;
-            case 'job':
-              ($this->task_memberstatus_inner) ? $this->NewNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "text"     => "Updated personal status for the task #{$unique}!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
-              ]) : null ;
+        elseif($method == "job"):
+          $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member->_}'"]);
+          switch ($tskc->status)
+          {
+            case 1 : $tskc->status = 2; break;
+            case 2 : $tskc->status = 1; break;
+          }
+          if(!$tskc->save()){ return RhynoException::DBError(); }
+        endif;
 
-              ($this->task_memberstatus_email) ? $this->NewEmailNotification([
-                "receiver" => Team::findFirst($tc->member)->uid,
-                "title"    => "{$member->name}, updated personal status for the task #{$unique}!",
-                "text"     => "{$member->name}, updated personal status for the task #{$unique}!",
-                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
-              ]) : null ;
-            break;
+        if($this->task_status_inner || $this->task_status_email || $this->task_memberstatus_inner || $this->task_memberstatus_email)
+        {
+          foreach(TaskCollaborators::findByTask($task->_) as $tc)
+          {
+            $receiver = Team::findFirst($tc->member);
+            $user_inf = Users::findFirst($receiver->uid);
+
+            switch ($method)
+            {
+              case 'update':
+                # system notification
+                if($this->task_status_inner)
+                {
+                  $inner = $this->NewNotification([
+                    "receiver" => $receiver->uid,
+                    "text"     => "Updated Task #{$unique} status!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+                  ]);
+
+                  if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+                }
+
+                if($this->task_status_email)
+                {
+                  $email = $this->NewEmailNotification([
+                    "receiver" => $receiver->uid,
+                    "title"    => "{$member->name}, Updated Task #{$unique} status!",
+                    "text"     => "{$member->name}, Updated Task #{$unique} status!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+                  ]);
+
+                  if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+                }
+              break;
+              case 'cancel':
+                # system notification
+                if($this->task_status_inner)
+                {
+                  $inner = $this->NewNotification([
+                    "receiver" => $receiver->uid,
+                    "text"     => "Canceled Task #{$unique}!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+                  ]);
+
+                  if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+                }
+
+                if($this->task_status_email)
+                {
+                  $email = $this->NewEmailNotification([
+                    "receiver" => $receiver->uid,
+                    "title"    => "{$member->name}, Canceled Task #{$unique}!",
+                    "text"     => "{$member->name}, Canceled Task #{$unique}!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+                  ]);
+
+                  if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+                }
+              break;
+              case 'job':
+                # system notification
+                if($this->task_memberstatus_inner)
+                {
+                  $inner = $this->NewNotification([
+                    "receiver" => $receiver->uid,
+                    "text"     => "Updated personal status for the task #{$unique}!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+                  ]);
+
+                  if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+                }
+
+                if($this->task_memberstatus_email)
+                {
+                  $email = $this->NewEmailNotification([
+                    "receiver" => $receiver->uid,
+                    "title"    => "{$member->name}, updated personal status for the task #{$unique}!",
+                    "text"     => "{$member->name}, updated personal status for the task #{$unique}!",
+                    "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+                  ]);
+
+                  if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+                }
+              break;
+            }
           }
         }
+
+        if(count($exceptions["inner"]) > 0) { return RhynoException::NotificationError($exceptions["inner"]); }
+        if(count($exceptions["email"]) > 0) { return RhynoException::EmailSendError($exceptions["email"]); }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Status updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Status updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -428,58 +532,95 @@ class TasksController extends ControllerBase
   public function SendAction()
   {
     $this->response->setContentType("application/json");
+    $unique  = $this->dispatcher->getParam("task","string");
+    $member  = Team::findFirstByUid($this->rhyno_user->_);
+    $message = $this->request->getPost("text","string");
+    $task    = Tasks::findFirstByUnique($unique);
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$unique || !$method):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$task || !$member):
+        return RhynoException::Unreachable();
+
+      elseif(!$message):
+        return RhynoException::EmptyInput("Message");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->dispatcher->getParam("task","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No task was assigned.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      $unique  = $this->dispatcher->getParam("task","string");
-      $member  = Team::findFirstByUid($this->rhyno_user->_);
-      $message = $this->request->getPost("text","string");
-      $task    = Tasks::findFirstByUnique($unique);
-
-      $response = new TaskResponses;
-        $response->task     = $task->_;
-        $response->member   = $member->_;
-        $response->text     = $message;
-        $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
-      $response->save();
-
-      if($this->task_response_inner || $this->task_response_email)
+      try
       {
-        foreach(TaskCollaborators::findByTask($task->_) as $tc)
+        $exceptions = ["inner"=>[],"email"=>[]];
+        $response = new TaskResponses;
+          $response->task     = $task->_;
+          $response->member   = $member->_;
+          $response->text     = $message;
+          $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$response->save())
         {
-          ($this->task_response_inner) ? $this->NewNotification([
-            "receiver" => $tc->member,
-            "text"     => "Responded in Task #{$unique}!",
-            "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
-          ]) : null ;
-
-          ($this->task_response_email) ? $this->NewEmailNotification([
-            "receiver" => $tc->member,
-            "title"    => "{$member->name}, responded in Task #{$unique}!",
-            "text"     => "{$member->name}, responded in Task #{$unique}: {$message}",
-            "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
-          ]) : null ;
+          return RhynoException::DBError();
         }
-      }
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Message Sent!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
+        if($this->task_response_inner || $this->task_response_email)
+        {
+          foreach(TaskCollaborators::findByTask($task->_) as $tc)
+          {
+            $receiver = Team::findFirst($tc->member);
+            $user_inf = Users::findFirst($receiver->uid);
+
+            # system notification
+            if($this->task_memberstatus_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "Responded in Task #{$unique}!",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+            }
+
+            if($this->task_memberstatus_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "{$member->name}, responded in Task #{$unique}!",
+                "text"     => "{$member->name}, responded in Task #{$unique}: {$message}",
+                "href"     => "{$this->rhyno_url}/task/overview/{$unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+            }
+          }
+        }
+
+        if(count($exceptions["inner"]) > 0) { return RhynoException::NotificationError($exceptions["inner"]); }
+        if(count($exceptions["email"]) > 0) { return RhynoException::EmailSendError($exceptions["email"]); }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Message Sent!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/task/overview/{$unique}";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
 
     endif;
 

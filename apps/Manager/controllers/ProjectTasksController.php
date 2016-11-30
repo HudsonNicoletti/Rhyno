@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Team              as Team,
     Manager\Models\Tasks             as Tasks,
     Manager\Models\Projects          as Projects,
@@ -192,7 +194,10 @@ class ProjectTasksController extends ControllerBase
             $tc->task   = $task->_;
             $tc->member = $manager;
             $tc->status = 1;
-          $tc->save();
+          if(!$tc->save())
+          {
+            return RhynoException::DBError();
+          }
         }
         foreach($this->request->getPost("members") as $m)
         {
