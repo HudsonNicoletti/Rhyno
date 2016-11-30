@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Projects          as Projects,
     Manager\Models\Currencies        as Currencies,
     Manager\Models\ProjectActivities as ProjectActivities,
@@ -106,75 +108,92 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->request->getPost("value","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a payment value.";
+      elseif(!$this->request->getPost("value")):
+        return RhynoException::EmptyInput("Value");
 
-    elseif(!$this->request->getPost("date","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please select a date.";
+      elseif(!$this->request->getPost("date")):
+        return RhynoException::EmptyInput("Date");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $pay = new InvoicePayments;
+          $pay->unique  = $this->uniqueCode("PAY");
+          $pay->invoice = $this->request->getPost("invoice","int");
+          $pay->project = $this->project->_;
+          $pay->amount  = $this->request->getPost("value","int");
+          $pay->method  = $this->request->getPost("method","int");
+          $pay->payer   = $this->rhyno_user->_;
+          $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
+        if(!$pay->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $pay = new InvoicePayments;
-        $pay->unique  = $this->uniqueCode("PAY");
-        $pay->invoice = $this->request->getPost("invoice","int");
-        $pay->project = $this->project->_;
-        $pay->amount  = $this->request->getPost("value","int");
-        $pay->method  = $this->request->getPost("method","int");
-        $pay->payer   = $this->rhyno_user->_;
-        $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
-      $pay->save();
+        $act = new ProjectActivities;
+          $act->project = $this->project->_;
+          $act->text    = "Added a new Payment '#{$pay->unique}'.";
+          $act->user    = $this->rhyno_user->_;
+          $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
+        $act->save();
 
-      $act = new ProjectActivities;
-        $act->project = $this->project->_;
-        $act->text    = "Added a new Payment '#{$pay->unique}'.";
-        $act->user    = $this->rhyno_user->_;
-        $act->date    = (new \DateTime())->format("Y-m-d H:i:s");
-      $act->save();
+        $client = Clients::findFirst($this->project->client);
 
-      $client = Clients::findFirst($this->project->client);
+        # system notification
+        if($this->configuration->client_notification->project_activities_inner)
+        {
+          $inner = $this->NewNotification([
+            "receiver" => $client->uid,
+            "text"     => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
+          ]);
 
-      ($this->configuration->client_notification->project_activities_inner) ? $this->NewNotification([
-        "receiver" => $client->uid,
-        "text"     => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
-      ]) : null ;
+          if(!$inner){ return RhynoException::NotificationError(); }
+        }
 
-      ($this->configuration->client_notification->project_activities_email) ? $this->NewEmailNotification([
-        "receiver" => $client->uid,
-        "title"    => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
-        "text"     => "You are receiving this notification because a new payment, '{$pay->unique}' was created for the project #{$this->uniqueP}.",
-        "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
-      ]) : null ;
+        if($this->configuration->client_notification->project_activities_email)
+        {
+          $email = $this->NewEmailNotification([
+            "receiver" => $client->uid,
+            "title"    => "Added a new payment, '#{$pay->unique}' for the project #{$this->uniqueP}.",
+            "text"     => "You are receiving this notification because a new payment, '{$pay->unique}' was created for the project #{$this->uniqueP}.",
+            "href"     => "{$this->rhyno_url}/project/{$this->uniqueP}/payments"
+          ]);
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Payment successfully added!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
+          if(!$email){ return RhynoException::EmailSendError($u->email); }
+        }
 
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Payment successfully added!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -192,35 +211,45 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->uniqueP || !$this->uniqueY):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
+      elseif(!$this->uniqueP || !$this->uniqueY):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->project || !$this->payment):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to locate in database.";
+      elseif(!$this->project || !$this->payment):
+        return RhynoException::Unreachable();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        if(!$this->payment->delete())
+        {
+          return RhynoException::DBError();
+        }
 
-      $this->payment->delete();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Payment successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Payment successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/project/{$this->uniqueP}/payments";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -238,78 +267,82 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $item        = new Item();
-      $payer       = new Payer();
-      $itemList    = new ItemList();
-      $details     = new Details();
-      $amount      = new Amount();
-      $payment     = new Payment();
-      $redirect    = new RedirectUrls();
-      $transaction = new Transaction();
-
-      $invoice  = ProjectInvoices::query()
-      ->columns([
-        'Manager\Models\ProjectInvoices._',
-        'Manager\Models\ProjectInvoices.due',
-        "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
-        "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
-      ])
-      ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
-      ->bind([
-        "invoice" => $this->uniqueI
-      ])
-      ->execute();
-
-      $orig_value  = $invoice[0]->total;
-      $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
-      $total_value = (($orig_value + $tax_value) /100);
-
-      $item->setName("Invoice #{$this->uniqueI}")
-      ->setCurrency($this->configuration->app->currency)
-      ->setQuantity(1)
-      ->setPrice(($orig_value/100));
-
-      $itemList = new ItemList();
-      $itemList->setItems([$item]);
-
-      $payer
-        ->setPaymentMethod("paypal");
-      $details
-        ->setShipping(0)
-        ->setTax(($tax_value/100))
-        ->setSubtotal(($orig_value/100));
-      $amount
-        ->setCurrency($this->configuration->app->currency)
-        ->setTotal($total_value)
-        ->setDetails($details);
-      $transaction
-        ->setAmount($amount)
-        ->setItemList($itemList)
-        ->setDescription("Invoice #{$this->uniqueI} payment.");
-      $redirect
-        ->setReturnUrl("{$this->rhyno_url}/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
-        ->setCancelUrl("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
-      $payment
-        ->setIntent("sale")
-        ->setPayer($payer)
-        ->setTransactions([$transaction])
-        ->setRedirectUrls($redirect);
-
       try
       {
+        $item        = new Item();
+        $payer       = new Payer();
+        $itemList    = new ItemList();
+        $details     = new Details();
+        $amount      = new Amount();
+        $payment     = new Payment();
+        $redirect    = new RedirectUrls();
+        $transaction = new Transaction();
+
+        $invoice  = ProjectInvoices::query()
+        ->columns([
+          'Manager\Models\ProjectInvoices._',
+          'Manager\Models\ProjectInvoices.due',
+          "(SELECT SUM(Manager\Models\InvoiceItems.price * Manager\Models\InvoiceItems.amount) FROM Manager\Models\InvoiceItems WHERE Manager\Models\InvoiceItems.invoice = Manager\Models\ProjectInvoices._) as total",
+          "(SELECT SUM(Manager\Models\InvoicePayments.amount) FROM Manager\Models\InvoicePayments where Manager\Models\InvoicePayments.invoice = Manager\Models\ProjectInvoices._) as paid",
+        ])
+        ->where("Manager\Models\ProjectInvoices.unique = :invoice:")
+        ->bind([
+          "invoice" => $this->uniqueI
+        ])
+        ->execute();
+
+        $orig_value  = $invoice[0]->total;
+        $tax_value   = $this->calcTax($orig_value,$invoice[0]->due);
+        $total_value = (($orig_value + $tax_value) /100);
+
+        $item->setName("Invoice #{$this->uniqueI}")
+        ->setCurrency($this->configuration->app->currency)
+        ->setQuantity(1)
+        ->setPrice(($orig_value/100));
+
+        $itemList = new ItemList();
+        $itemList->setItems([$item]);
+
+        $payer
+          ->setPaymentMethod("paypal");
+        $details
+          ->setShipping(0)
+          ->setTax(($tax_value/100))
+          ->setSubtotal(($orig_value/100));
+        $amount
+          ->setCurrency($this->configuration->app->currency)
+          ->setTotal($total_value)
+          ->setDetails($details);
+        $transaction
+          ->setAmount($amount)
+          ->setItemList($itemList)
+          ->setDescription("Invoice #{$this->uniqueI} payment.");
+        $redirect
+          ->setReturnUrl("http://".$this->request->getHttpHost()."{$this->rhyno_url}/payments/verification/paypal/{$this->uniqueP}/{$this->uniqueI}")
+          ->setCancelUrl("http://".$this->request->getHttpHost()."{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}");
+        $payment
+          ->setIntent("sale")
+          ->setPayer($payer)
+          ->setTransactions([$transaction])
+          ->setRedirectUrls($redirect);
+
         $payment->create($this->paypal);
 
         $pp = New PayPalPayments;
@@ -318,7 +351,10 @@ class ProjectPaymentsController extends ControllerBase
           $pp->ppid    = $payment->getId();
           $pp->value   = ($total_value*100);
           $pp->date    = (new \DateTime("now"))->format("Y-m-d H:i:s");
-        $pp->save();
+        if(!$pp->save())
+        {
+          return RhynoException::DBError();
+        }
 
         foreach($payment->getLinks() as $link )
         {
@@ -329,13 +365,13 @@ class ProjectPaymentsController extends ControllerBase
             $this->flags['redirect']   = $link->getHref();
           }
         }
-      }
-      catch(Exception $error)
-      {
-        $this->flags['toast']      = "error";
-        $this->flags['title']      = $error;
-      }
 
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast'] = "warning";
+        $this->flags['title'] = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -387,16 +423,21 @@ class ProjectPaymentsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
 
@@ -446,7 +487,7 @@ class ProjectPaymentsController extends ControllerBase
       {
         $redirect = "#api-error";
       }
-      catch (Exception $e)
+      catch (\Exception $e)
       {
         $redirect = "#error";
       };
