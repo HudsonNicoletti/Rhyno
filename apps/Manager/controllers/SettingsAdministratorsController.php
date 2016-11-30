@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users as Users,
     Manager\Models\Team as Team;
 
@@ -40,71 +42,107 @@ class SettingsAdministratorsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(count($this->request->getPost("members")) == 0 ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please Choose at least one member as an admin.";
+      elseif(count($this->request->getPost("members")) == 0 ):
+        return RhynoException::CustomError("Please Choose at least one member as an admin.");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-      $members = $this->request->getPost("members");
-
-      # GET ALL Admins
-      $admins = Users::find(["permission >= '{$this->permissions->admin}'"]);
-      # Set array to push assigned admins
-      $assignedAdmins = [];
-      # Loop throgh already assigned admins
-      foreach($admins as $a)
+      try
       {
-        # Verify if admin is not in the post array
-        if(!in_array($a->_,$members))
+        $members = $this->request->getPost("members");
+
+        # GET ALL Admins
+        $admins = Users::find(["permission >= '{$this->permissions->admin}'"]);
+        # Set array to push assigned admins
+        $assignedAdmins = [];
+        $exceptions     = ["inner"=>[],"email"=>[]];
+        # Loop throgh already assigned admins
+        foreach($admins as $a)
         {
-          $a->permission = $this->permissions->team;
-          $a->save();
+          # Verify if admin is not in the post array
+          if(!in_array($a->_,$members))
+          {
+            $a->permission = $this->permissions->team;
+            if(!$a->save())
+            {
+              return RhynoException::DBError();
+            }
+          }
+          # else push this user to array for comparision
+          else
+          {
+            array_push($assignedAdmins, $a->_);
+          }
         }
-        # else push this user to array for comparision
-        else
+        # loop throgh post
+        foreach($members as $member)
         {
-          array_push($assignedAdmins, $a->_);
+          # if current member is not already collaborating , insert into database
+          if(!in_array($member,$assignedAdmins))
+          {
+            $user = Users::findFirst($member);
+            $user->permission = $this->permissions->admin;
+            if(!$user->save())
+            {
+              return RhynoException::DBError();
+            }
+          }
         }
+        foreach($members as $member)
+        {
+          # if current member is not already collaborating , insert into database
+          if(!in_array($member,$assignedAdmins))
+          {
+            # system notification
+            $receiver = Team::findFirst($member);
+            $user_inf = Users::findFirst($receiver->uid);
+            if($this->configuration->team_notification->member_permission_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "Your account permisson level was updated! You have an admin permission!",
+              ]);
+
+              if(!$inner){ array_push($exceptions["inner"],$receiver->name); }
+            }
+
+            if($this->configuration->team_notification->member_permission_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "Your account permission was updated!",
+                "text"     => "You are receiving this e-mail because your account permission was updated! You now have admin permissions!"
+              ]);
+
+              if(!$email){ array_push($exceptions["email"],$user_inf->email); }
+            }
+          }
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Admins have been updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/administrators";
       }
-      # loop throgh post
-      foreach($members as $member)
+      catch(\Exception $e)
       {
-        # if current member is not already collaborating , insert into database
-        if(!in_array($member,$assignedAdmins))
-        {
-          $user = Users::findFirst($member);
-          $user->permission = $this->permissions->admin;
-          $user->save();
-
-          ($this->configuration->team_notification->member_permission_inner) ? $this->NewNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "text"     => "Your account permisson level was updated! You have an admin permission!",
-          ]) : null ;
-
-          ($this->configuration->team_notification->member_permission_email) ? $this->NewEmailNotification([
-            "receiver" => Team::findFirst($member)->uid,
-            "title"    => "Your account permission was updated!",
-            "text"     => "You are receiving this e-mail because your account permission was updated! You now have admin permissions!"
-          ]) : null ;
-        }
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Admins have been updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/administrators";
-
     endif;
 
     return $this->response->setJsonContent([
