@@ -43,11 +43,11 @@ class RhynoException extends \Phalcon\Exception
       $fl = "";
       foreach ($field as $f){ $fl .= " {$f},"; }
       $fl = rtrim($fl,",");
-      $message = "The <u><i>{$fl}</u></i> fields can't be left empty. Please fill out the fields to continue.";
+      $message = "The &nbsp;<u><b>{$fl}</u></b>&nbsp; fields can't be left empty. Please fill out the fields to continue.";
     }
     else
     {
-      $message = "The <u><i>{$field}</u></i> field can't be left empty. Please fill out the field to continue.";
+      $message = "The &nbsp;<u><b>{$field}</u></b>&nbsp; field can't be left empty. Please fill out the field to continue.";
     }
     throw new Exception($message, 1);
   }
@@ -70,11 +70,11 @@ class RhynoException extends \Phalcon\Exception
       foreach ($a as $s){ $as .= " {$s},"; }
       $as = rtrim($as,",");
 
-      $msg = "Unable to include: <u><i>{$as}</i></u>";
+      $msg = "Unable to include: &nbsp;<u><b>{$as}</b></u>&nbsp;";
     }
     else
     {
-      $msg = "Unable to include: <u><i>{$a}</i></u>";
+      $msg = "Unable to include: &nbsp;<u><b>{$a}</b></u>&nbsp;";
     }
     throw new Exception($msg, 1);
   }
@@ -87,11 +87,11 @@ class RhynoException extends \Phalcon\Exception
       foreach ($user as $u){ $users .= " {$u},"; }
       $users = rtrim($users,",");
 
-      $msg = "Unable to create notifications for the users: <u><i>{$users}</i></u>";
+      $msg = "Unable to create notifications for the users: &nbsp;<u><b>{$users}</b></u>&nbsp;";
     }
     else
     {
-      $msg = "Unable to create notification for the <u><i>{$user}</i></u>";
+      $msg = "Unable to create notification for the &nbsp;<u><b>{$user}</b></u>&nbsp;";
     }
     throw new Exception($msg, 1);
   }
@@ -104,11 +104,11 @@ class RhynoException extends \Phalcon\Exception
       foreach ($email as $e){ $emails .= " {$e},"; }
       $emails = rtrim($emails,",");
 
-      $msg = "Unable to send e-mail notifications to: <b><i>{$emails}</i></b>";
+      $msg = "Unable to send e-mail notifications to: &nbsp;<b><u>{$emails}</u></b>&nbsp;";
     }
     else
     {
-      $msg = "Unable to send e-mail notification to <b><i>{$email}</i></b>";
+      $msg = "Unable to send e-mail notification to &nbsp;<b><u>{$email}</u></b>&nbsp;";
     }
     throw new Exception($msg, 1);
   }
