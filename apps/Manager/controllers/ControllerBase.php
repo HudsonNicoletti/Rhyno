@@ -33,7 +33,7 @@ class ControllerBase extends Controller
     "toast"     =>  "default",
     "title"     =>  null,
     "redirect"  =>  false,
-    "time"      =>  2200
+    "time"      =>  2600
   ];
 
   public function Initialize()
