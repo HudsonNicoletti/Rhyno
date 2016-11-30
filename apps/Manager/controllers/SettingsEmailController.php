@@ -76,57 +76,55 @@ class SettingsEmailController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("host")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a SMTP Host!";
+      elseif(!$this->request->getPost("host") || !$this->request->getPost("username") || !$this->request->getPost("port") || !$this->request->getPost("email") || !$this->request->getPost("name")):
+        return RhynoException::EmptyInput(["SMTP Host","Username","Port","Name","E-Mail"]);
 
-    elseif(!$this->request->getPost("username")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a SMTP Username!";
+      elseif(!$this->isEmail($this->request->getPost("email","email"))):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif(!$this->request->getPost("port")):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a SMTP Port!";
-
-    elseif(!$this->request->getPost("email","email")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a Sender E-Mail!";
-
-    elseif(!$this->request->getPost("name")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a Sender Name!";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $update = $this->UpdateConfigFile([
+          "mail_host" => $this->request->getPost("host","string"),
+          "mail_user" => $this->request->getPost("username","string"),
+          "mail_pass" => $this->request->getPost("password","string"),
+          "mail_secu" => $this->request->getPost("type","string"),
+          "mail_port" => $this->request->getPost("port","string"),
+          "mail_mail" => $this->request->getPost("email","email"),
+          "mail_name" => $this->request->getPost("name","string"),
+        ]);
 
-      $this->UpdateConfigFile([
-        "mail_host" => $this->request->getPost("host","string"),
-        "mail_user" => $this->request->getPost("username","string"),
-        "mail_pass" => $this->request->getPost("password","string"),
-        "mail_secu" => $this->request->getPost("type","string"),
-        "mail_port" => $this->request->getPost("port","string"),
-        "mail_mail" => $this->request->getPost("email","email"),
-        "mail_name" => $this->request->getPost("name","string"),
-      ]);
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "E-Mail Configuration Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "E-Mail Configuration Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
+
     endif;
 
     return $this->response->setJsonContent([
@@ -144,51 +142,63 @@ class SettingsEmailController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("send","email")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input a E-Mail Address!";
+      elseif(!$this->request->getPost("send")):
+        return RhynoException::EmptyInput("E-Mail");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->isEmail($this->request->getPost("send","email"))):
+        return RhynoException::InvalidEmailAddress();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      # send email
-      $this->mail->functions->From       = $this->configuration->mail->email;
-      $this->mail->functions->FromName   = $this->configuration->mail->name;
-
-      $this->mail->functions->addAddress($this->request->getPost("send","email"));
-      $this->mail->functions->Subject = "E-Mail Test!";
-
-      $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__"/../../../templates/mail.tpl"), [
-        'TEST'    => true,
-        'SENDER'  => $this->configuration->app->title,
-        'LOGO'    => 'data: '.mime_content_type("assets/manager/images/logo.png").';base64,'.base64_encode(file_get_contents("assets/manager/images/logo.png")),
-        'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
-      ]);
-
-      if($this->mail->functions->send())
+      try
       {
-        $this->flags['toast']      = "success";
-        $this->flags['title']      = "E-Mail Sent!";
-        $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
+        # send email
+        $this->mail->functions->From       = $this->configuration->mail->email;
+        $this->mail->functions->FromName   = $this->configuration->mail->name;
+
+        $this->mail->functions->addAddress($this->request->getPost("send","email"));
+        $this->mail->functions->Subject = "E-Mail Test!";
+
+        $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
+          'TEST'    => true,
+          'SENDER'  => $this->configuration->app->title,
+          'LOGO'    => 'data: '.mime_content_type("assets/manager/images/logo.png").';base64,'.base64_encode(file_get_contents("assets/manager/images/logo.png")),
+          'DATE'    => (new \DateTime())->format($this->configuration->app->date_format)
+        ]);
+
+        if($this->mail->functions->send())
+        {
+          $this->flags['toast']      = "success";
+          $this->flags['title']      = "E-Mail Sent!";
+          $this->flags['redirect']   = "{$this->rhyno_url}/settings/email";
+        }
+        else
+        {
+          return RhynoException::EmailSendError($this->request->getPost("send","email"));
+        }
+        $this->mail->functions->ClearAddresses();
       }
-      else
+      catch(\Exception $e)
       {
-        $this->flags['toast']      = "error";
-        $this->flags['title']      = "Failed to send E-Mail!";
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
 
-      $this->mail->functions->ClearAddresses();
     endif;
 
     return $this->response->setJsonContent([
