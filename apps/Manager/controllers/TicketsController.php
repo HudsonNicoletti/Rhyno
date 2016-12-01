@@ -234,80 +234,125 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = true ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    $message = $this->request->getPost("text","string");
 
-    elseif(!$this->unique):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$this->unique):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$message):
+        return RhynoException::EmptyInput("Message");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No ticket was assigned.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $message = $this->request->getPost("text","string");
-
-      $response = new TicketResponses;
-        $response->ticket   = $this->ticket->_;
-        $response->uid      = $this->rhyno_user->_;
-        $response->text     = $message;
-        $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
-      $response->save();
-
-      $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
-      $this->ticket->save();
-
-      if($this->rhyno_user->_ == $this->ticket->uid)
+      try
       {
-        if($this->team_ticket_status_inner || $this->team_ticket_status_email)
-        {
-          foreach(Team::find() as $m)
-          {
-            ($this->team_ticket_response_inner) ? $this->NewNotification([
-              "receiver" => $m->uid,
-              "text"     => "A response has been made to the ticket #{$this->unique}!",
-              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-            ]) : null ;
+        $response = new TicketResponses;
+          $response->ticket   = $this->ticket->_;
+          $response->uid      = $this->rhyno_user->_;
+          $response->text     = $message;
+          $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$response->save()){ return RhynoException::DBError(); }
 
-            ($this->team_ticket_response_email) ? $this->NewEmailNotification([
-              "receiver" => $m->uid,
-              "title"    => "A response has been made to the ticket #{$this->unique}!",
-              "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
-              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-            ]) : null ;
+        $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$this->ticket->save()){ return RhynoException::DBError(); }
+
+        # notifications
+        # if the user is the ticket creator , send to team members notification
+        if($this->rhyno_user->_ == $this->ticket->uid)
+        {
+          # if is enabled
+          if($this->team_ticket_status_inner || $this->team_ticket_status_email)
+          {
+            $exceptions = ["inner"=>[],"email"=>[]];
+            foreach(Team::find() as $m)
+            {
+              $receiver = $m;
+              $user_inf = Users::findFirst($receiver->uid);
+              # system notification
+              if($this->team_ticket_response_inner)
+              {
+                $inner = $this->NewNotification([
+                  "receiver" => $receiver->uid,
+                  "text"     => "A response has been made to the ticket #{$this->unique}!",
+                  "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+                ]);
+
+                if(!$inner){ array_push($exceptions['inner'],$receiver->name); }
+              }
+
+              if($this->team_ticket_response_email)
+              {
+                $email = $this->NewEmailNotification([
+                  "receiver" => $receiver->uid,
+                  "title"    => "A response has been made to the ticket #{$this->unique}!",
+                  "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
+                  "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+                ]);
+
+                if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+              }
+            }
+
+            if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+            if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+          }
+        }
+        else
+        {
+          if($this->client_ticket_response_inner || $this->client_ticket_response_email)
+          {
+            $receiver = Clients::findFirst($this->ticket->uid);
+            $user_inf = Users::findFirst($receiver->uid);
+            # system notification
+            if($this->team_ticket_response_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "A response has been made to the ticket #{$this->unique}!",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+              ]);
+
+              if(!$inner){ return RhynoException::NotificationError($receiver->name); }
+            }
+
+            if($this->team_ticket_response_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "A response has been made to the ticket #{$this->unique}!",
+                "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+              ]);
+
+              if(!$email){ return RhynoException::EmailSendError($user_inf->email); }
+            }
           }
         }
       }
-      else
+      catch(\Exception $e)
       {
-        if($this->client_ticket_response_inner || $this->client_ticket_response_email)
-        {
-          ($this->client_ticket_response_inner) ? $this->NewNotification([
-            "receiver" => $this->ticket->uid,
-            "text"     => "A response has been made to the ticket #{$this->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-          ]) : null ;
-
-          ($this->client_ticket_response_email) ? $this->NewEmailNotification([
-            "receiver" => $this->ticket->uid,
-            "title"    => "A response has been made to the ticket #{$this->unique}!",
-            "text"     => "You are receiving this notification because a response has been made to the ticket #{$this->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-          ]) : null ;
-        }
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
 
       $this->flags['toast']      = "success";
       $this->flags['title']      = "Message Sent!";
       $this->flags['redirect']   = "{$this->rhyno_url}/ticket/overview/{$this->unique}";
-
     endif;
 
     return $this->response->setJsonContent([
@@ -325,76 +370,113 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->unique):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "No ticket was assigned.";
+      elseif(!$this->unique || !$this->rmethod):
+        return RhynoException::WrongNumberOfParams();
 
-    elseif(!$this->rmethod):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "No method was assigned.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      switch ($this->rmethod)
+      try
       {
-        case 'reopen':   $this->ticket->status = 2; $status = "reopened"; break;
-        case 'progress': $this->ticket->status = 3; $status = "in progress"; break;
-        case 'close':    $this->ticket->status = 4; $status = "closed"; break;
-      }
-      $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
-      $this->ticket->save();
-
-      if($this->team_ticket_status_inner || $this->team_ticket_status_email)
-      {
-        foreach(Team::find() as $m)
+        switch ($this->rmethod)
         {
-          ($this->team_ticket_status_inner) ? $this->NewNotification([
-            "receiver" => $m->uid,
-            "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-          ]) : null ;
-
-          ($this->team_ticket_status_email) ? $this->NewEmailNotification([
-            "receiver" => $m->uid,
-            "title"    => "Status of the ticket #{$this->unique} has been updated!",
-            "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-          ]) : null ;
+          case 'reopen':   $this->ticket->status = 2; $status = "reopened"; break;
+          case 'progress': $this->ticket->status = 3; $status = "in progress"; break;
+          case 'close':    $this->ticket->status = 4; $status = "closed"; break;
         }
+        $this->ticket->updated = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$this->ticket->save())
+        {
+          return RhynoException::DBError();
+        }
+
+        if($this->team_ticket_status_inner || $this->team_ticket_status_email)
+        {
+          $exceptions = ["inner"=>[],"email"=>[]];
+          foreach(Team::find() as $m)
+          {
+            $receiver = $m;
+            $user_inf = Users::findFirst($receiver->uid);
+            # system notification
+            if($this->team_ticket_response_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions['inner'],$receiver->name); }
+            }
+
+            if($this->team_ticket_response_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "Status of the ticket #{$this->unique} has been updated!",
+                "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+            }
+          }
+
+          if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+        }
+        if($this->client_ticket_status_inner || $this->client_ticket_status_email)
+        {
+          $receiver = Clients::findFirst($this->ticket->uid);
+          $user_inf = Users::findFirst($receiver->uid);
+          # system notification
+          if($this->team_ticket_response_inner)
+          {
+            $inner = $this->NewNotification([
+              "receiver" => $receiver->uid,
+              "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
+              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
+            ]);
+
+            if(!$inner){ return RhynoException::NotificationError($receiver->name); }
+          }
+
+          if($this->team_ticket_response_email)
+          {
+            $email = $this->NewEmailNotification([
+              "receiver" => $receiver->uid,
+              "title"    => "Status of the ticket #{$this->unique} has been updated!",
+              "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
+              "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
+            ]);
+
+            if(!$email){ return RhynoException::EmailSendError($user_inf->email); }
+          }
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket Status Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/ticket/overview/{$this->unique}";
       }
-      if($this->client_ticket_status_inner || $this->client_ticket_status_email)
+      catch(\Exception $e)
       {
-        ($this->client_ticket_status_inner) ? $this->NewNotification([
-          "receiver" => $this->ticket->uid,
-          "text"     => "Status of the ticket #{$this->unique} has been set to {$status}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}"
-        ]) : null ;
-
-        ($this->client_ticket_status_email) ? $this->NewEmailNotification([
-          "receiver" => $this->ticket->uid,
-          "title"    => "Status of the ticket #{$this->unique} has been updated!",
-          "text"     => "You are receiving this notification because the ticket #{$this->unique} status has been set to {$status}!",
-          "href"     => "{$this->rhyno_url}/ticket/overview/{$this->unique}",
-        ]) : null ;
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket Status Updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/overview/{$this->unique}";
-
     endif;
 
     return $this->response->setJsonContent([
@@ -412,70 +494,99 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    $title = $this->request->getPost("title","string");
+    $category = $this->request->getPost("category","int");
+    $message = $this->request->getPost("text","string");
+    # catch any form errors
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a ticket title.";
+      elseif(!$title):
+        return RhynoException::EmptyInput("Title");
 
-    elseif(!$this->request->getPost("category","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please select a category.";
+      elseif(!$category):
+        return RhynoException::EmptyInput("Category");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $ticket = new Tickets;
-        $ticket->unique   = $this->uniqueCode("SUP");
-        $ticket->uid      = $this->rhyno_user->_;
-        $ticket->title    = $this->request->getPost("title","string");
-        $ticket->category = $this->request->getPost("category","int");
-        $ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
-        $ticket->created  = (new \DateTime())->format("Y-m-d H:i:s");
-        $ticket->status   = 1;
-      if($ticket->save() && $this->request->getPost("text","string"))
+      try
       {
-        $response = new TicketResponses;
-          $response->ticket   = $ticket->_;
-          $response->uid      = $this->rhyno_user->_;
-          $response->text     = $this->request->getPost("text","string");
-          $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
-        $response->save();
-      }
+        $ticket = new Tickets;
+          $ticket->unique   = $this->uniqueCode("SUP");
+          $ticket->uid      = $this->rhyno_user->_;
+          $ticket->title    = $title;
+          $ticket->category = $category;
+          $ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
+          $ticket->created  = (new \DateTime())->format("Y-m-d H:i:s");
+          $ticket->status   = 1;
+        if(!$ticket->save()){ return RhynoException::DBError(); }
 
-      if($this->team_ticket_status_inner || $this->team_ticket_status_email)
-      {
-        foreach(Team::find() as $m)
+        if($message)
         {
-          ($this->team_ticket_status_inner) ? $this->NewNotification([
-            "receiver" => $m->uid,
-            "text"     => "New ticket created! #{$ticket->unique}",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}"
-          ]) : null ;
-
-          ($this->team_ticket_status_email) ? $this->NewEmailNotification([
-            "receiver" => $m->uid,
-            "title"    => "New ticket created! #{$ticket->unique}",
-            "text"     => "You are receiving this notification because a new ticket was created #{$ticket->unique}!",
-            "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}",
-          ]) : null ;
+          $response = new TicketResponses;
+            $response->ticket   = $ticket->_;
+            $response->uid      = $this->rhyno_user->_;
+            $response->text     = $message;
+            $response->date     = (new \DateTime())->format("Y-m-d H:i:s");
+          if(!$response->save()){ return RhynoException::CustomError("Unable to create message."); }
         }
+
+        if($this->team_ticket_status_inner || $this->team_ticket_status_email)
+        {
+          $exceptions = ["inner"=>[],"email"=>[]];
+          foreach(Team::find() as $m)
+          {
+            $receiver = $m;
+            $user_inf = Users::findFirst($receiver->uid);
+            # system notification
+            if($this->team_ticket_response_inner)
+            {
+              $inner = $this->NewNotification([
+                "receiver" => $receiver->uid,
+                "text"     => "New ticket created! #{$ticket->unique}",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}"
+              ]);
+
+              if(!$inner){ array_push($exceptions['inner'],$receiver->name); }
+            }
+
+            if($this->team_ticket_response_email)
+            {
+              $email = $this->NewEmailNotification([
+                "receiver" => $receiver->uid,
+                "title"    => "New ticket created! #{$ticket->unique}",
+                "text"     => "You are receiving this notification because a new ticket was created #{$ticket->unique}!",
+                "href"     => "{$this->rhyno_url}/ticket/overview/{$ticket->unique}",
+              ]);
+
+              if(!$email){ array_push($exceptions['email'],$user_inf->email); }
+            }
+          }
+          if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -493,38 +604,48 @@ class TicketsController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    $title = $this->request->getPost("title","string");
+    $category = $this->request->getPost("category","int");
+    # catch any form errors
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a ticket title.";
+      elseif(!$title):
+        return RhynoException::EmptyInput("Title");
 
-    elseif(!$this->request->getPost("category","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please select a category.";
+      elseif(!$category):
+        return RhynoException::EmptyInput("Category");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $this->ticket->title    = $title;
+        $this->ticket->category = $category;
+        $this->ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
+        if(!$this->ticket->save()){ return RhynoException::DBError() }
 
-      $this->ticket->title    = $this->request->getPost("title","string");
-      $this->ticket->category = $this->request->getPost("category","int");
-      $this->ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
-      $this->ticket->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket successfully updated!";
-      $this->flags['redirect']   =  $this->request->getHTTPReferer();
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket successfully updated!";
+        $this->flags['redirect']   =  $this->request->getHTTPReferer();
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -541,32 +662,49 @@ class TicketsController extends ControllerBase
   public function DeleteAction()
   {
     $this->response->setContentType("application/json");
+    # catch any form errors
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    if(!$this->request->isPost() || !$this->request->isAjax()):
+      elseif(!$this->unique):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$this->ticket):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->unique):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a ticket title.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $tr = TicketResponses::findByTicket($this->ticket->_);
 
-      TicketResponses::findByTicket($this->ticket->_)->delete();
-      $this->ticket->delete();
+        if(!$tr->delete()):
+          return RhynoException::CustomError("Unable to remove ticket responses.");
+        elseif(!$this->ticket->delete()):
+          return RhynoException::CustomError("Unable to remove ticket.");
+        endif;
 
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/tickets";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
