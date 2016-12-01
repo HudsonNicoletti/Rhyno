@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users            as Users,
     Manager\Models\Projects         as Projects,
     Manager\Models\Tickets          as Tickets,
@@ -35,33 +37,46 @@ class TicketCategoriesController extends ControllerBase
   public function NewAction()
   {
     $this->response->setContentType("application/json");
+    $title = $this->request->getPost("title","string");
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$title):
+        return RhynoException::EmptyInput("Category Title");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a category title.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $category = new TicketCategories;
+          $category->category = $title;
+        if(!$category->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $category = new TicketCategories;
-        $category->category = $this->request->getPost("title","string");
-      $category->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket Category successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket Category successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -78,40 +93,54 @@ class TicketCategoriesController extends ControllerBase
   public function UpdateAction()
   {
     $this->response->setContentType("application/json");
-
     $unique = $this->dispatcher->getParam("category","int");
+    $title  = $this->request->getPost("title","string");
+    $category = TicketCategories::findfirst($unique);
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$unique):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$title):
+        return RhynoException::EmptyInput("Category Title");
+
+      elseif(!$category):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$unique):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
-
-    elseif(!$this->request->getPost("title","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a category title.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
+      try
+      {
+        $category->category = $title;
+        if(!$category->save())
+        {
+          return RhynoException::DBError();
+        }
 
-      $category = TicketCategories::findfirst($unique);
-        $category->category = $this->request->getPost("title","string");
-      $category->save();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket Category successfully updated!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
-
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket Category successfully updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['status'] = false ;
+        $this->flags['toast']  = "error";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -128,49 +157,62 @@ class TicketCategoriesController extends ControllerBase
   public function DeleteAction()
   {
     $this->response->setContentType("application/json");
+    $unique   = $this->dispatcher->getParam("category","int");
+    $new_category = $this->request->getPost("category","int");
+    $category = TicketCategories::findfirst($unique);
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    $unique = $this->dispatcher->getParam("category","int");
+      elseif(!$unique):
+        return RhynoException::WrongNumberOfParams();
 
-    if(!$this->request->isPost()):
+      elseif(!$new_category):
+        return RhynoException::EmptyInput("Category");
+
+      elseif(TicketCategories::find()->count() <= 1):
+        return RhynoException::CustomError("Unable to remove category. At least one category must be active.");
+
+      elseif(!$category):
+        return RhynoException::Unreachable();
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$unique):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Wrong number of parameters.";
-
-    elseif(!$this->request->getPost("category","int")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please type a category.";
-
-    elseif(TicketCategories::find()->count() <= 1):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Unable to remove category. At least one category must be active.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $category = TicketCategories::findfirst($unique);
-      foreach (Tickets::findByCategory($unique) as $ticket)
+      try
       {
-        $ticket->category = $this->request->getPost("category","int");
-        $ticket->save();
+        foreach (Tickets::findByCategory($unique) as $ticket)
+        {
+          $ticket->category = $new_category;
+          if(!$ticket->save())
+          {
+            return RhynoException::CustomError("Unable to remove move tickets to category.");
+          }
+        }
+        if(!$category->delete())
+        {
+          return RhynoException::CustomError("Unable to remove ticket category.");
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Ticket Category successfully removed!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
       }
-      $category->delete();
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Ticket Category successfully removed!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/ticket/categories";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
