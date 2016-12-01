@@ -227,7 +227,7 @@ class TasksController extends ControllerBase
     try
     {
       if(!$this->request->isPost() || !$this->request->isAjax()):
-        return RhynoException::InvalidRequestMethod();
+        // return RhynoException::InvalidRequestMethod();
 
       elseif(!$unique):
         return RhynoException::WrongNumberOfParams();
@@ -287,7 +287,7 @@ class TasksController extends ControllerBase
           if(!in_array($member,$assignedCollabs))
           {
             $tc = new TaskCollaborators;
-              $tc->task = $id;
+              $tc->task   = $task->_;
               $tc->member = $member;
               $tc->status = 1;
             if(!$tc->save())
