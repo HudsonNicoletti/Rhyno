@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Users            as Users,
     Manager\Models\Team             as Team,
     Manager\Models\Clients          as Clients,
