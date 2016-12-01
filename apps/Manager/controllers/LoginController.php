@@ -4,9 +4,9 @@ namespace Manager\Controllers;
 
 use Manager\Controllers\RhynoException;
 
-use Manager\Models\Users as Users,
-    Manager\Models\Team as Team,
-    Manager\Models\Clients as Clients,
+use Manager\Models\Users        as Users,
+    Manager\Models\Team         as Team,
+    Manager\Models\Clients      as Clients,
     Manager\Models\RequestCodes as RequestCodes;
 
 use Mustache_Engine as Mustache;

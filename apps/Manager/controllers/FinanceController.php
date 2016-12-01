@@ -352,7 +352,6 @@ class FinanceController extends ControllerBase
     }
 
     if($this->flags['status']):
-
       try
       {
         $title  = $this->request->getPost("title","string");

@@ -5,6 +5,7 @@ namespace Manager\Controllers;
 use Manager\Controllers\RhynoException;
 
 use Manager\Models\Projects          as Projects,
+    Manager\Models\Clients           as Clients,
     Manager\Models\Currencies        as Currencies,
     Manager\Models\ProjectActivities as ProjectActivities,
     Manager\Models\ProjectInvoices   as ProjectInvoices,
