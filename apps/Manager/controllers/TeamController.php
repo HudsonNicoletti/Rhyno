@@ -2,6 +2,8 @@
 
 namespace Manager\Controllers;
 
+use Manager\Controllers\RhynoException;
+
 use Manager\Models\Team         as Team,
     Manager\Models\Users        as Users,
     Manager\Models\Tasks        as Tasks,
@@ -29,6 +31,7 @@ class TeamController extends ControllerBase
     $this->member_info_inner = $this->configuration->team_notification->member_info_inner;
     $this->member_info_email = $this->configuration->team_notification->member_info_email;
   }
+
   public function IndexAction()
   {
     switch($this->rhyno_user->permission)
@@ -75,77 +78,82 @@ class TeamController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("name","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's name.";
+      elseif(!$this->request->getPost("name","string")):
+        return RhynoException::EmptyInput("Name");
 
-    elseif(!$email):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's e-mail address.";
+      elseif(!$email):
+        return RhynoException::EmptyInput("Email");
 
-    elseif(!$username || !$password):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's login information.";
+      elseif(!$username || !$password):
+        return RhynoException::EmptyInput(["Username","Password"]);
 
-    elseif(!$this->isEmail($email)):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid E-Mail Address.";
+      elseif(!$this->isEmail($email)):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif( Users::findFirstByEmail($email)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "E-Mail already in use, please use a different e-mail.";
+      elseif( Users::findFirstByEmail($email) ):
+        return RhynoException::CustomError("E-Mail already in use, please use a different e-mail.");
 
-    elseif( Users::findFirstByUsername($username)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Username already in use, please use a different username.";
+      elseif( Users::findFirstByUsername($username) ):
+        return RhynoException::CustomError("Username already in use, please use a different username.");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $filename = null;
-      if($this->request->hasFiles()):
-        foreach($this->request->getUploadedFiles() as $file):
-          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-          $file->moveTo("assets/manager/images/avatar/{$filename}");
-          $this->ResizeImage("assets/manager/images/avatar/{$filename}",[75,75]);
-        endforeach;
-      endif;
-
-      $user = new Users;
-        $user->username   = $username;
-        $user->password   = password_hash($password, PASSWORD_BCRYPT );
-        $user->email      = $email;
-        $user->permission = $this->permissions->team;
-      if($user->save())
+      try
       {
-        $member = new Team;
-          $member->uid    = $user->_;
-          $member->name   = $this->request->getPost("name","string");
-          $member->phone  = $this->request->getPost("phone","string");
-          $member->image  = $filename;
-        $member->save();
+        if($this->request->hasFiles()):
+          foreach($this->request->getUploadedFiles() as $file):
+            if($file->getError() != 0):
+              $this->flags['redirect']  = "{$this->rhyno_url}/team";
+              return RhynoException::UploadError($file->getError());
+            endif;
+            $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+            $file->moveTo("assets/manager/images/avatar/{$filename}");
+          endforeach;
+        endif;
+
+        $user = new Users;
+          $user->username   = $username;
+          $user->password   = password_hash($password, PASSWORD_BCRYPT );
+          $user->email      = $email;
+          $user->permission = $this->permissions->team;
+        if($user->save())
+        {
+          $member = new Team;
+            $member->uid    = $user->_;
+            $member->name   = $this->request->getPost("name","string");
+            $member->phone  = $this->request->getPost("phone","string");
+            $member->image  = ($filename ?: null);
+          $member->save();
+        }
+        else
+        {
+          return RhynoException::DBError();
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Member successfully created!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/team";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Member successfully created!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/team";
-
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -157,7 +165,6 @@ class TeamController extends ControllerBase
 
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-
   }
 
   public function UpdateAction()
@@ -171,87 +178,100 @@ class TeamController extends ControllerBase
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
     $email    = $this->request->getPost("email","email");
 
-    if(!$this->request->isPost()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
 
-    elseif(!$this->request->getPost("name","string")):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's name.";
+      elseif(!$this->request->getPost("name","string")):
+        return RhynoException::EmptyInput("Name");
 
-    elseif(!$email):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's e-mail address.";
+      elseif(!$email):
+        return RhynoException::EmptyInput("Email");
 
-    elseif(!$username):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Please input the member's login information.";
+      elseif(!$username):
+        return RhynoException::EmptyInput("Username");
 
-    elseif(!$this->isEmail($email)):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid E-Mail Address.";
+      elseif(!$this->isEmail($email)):
+        return RhynoException::InvalidEmailAddress();
 
-    elseif( $email != $u->email && Users::findFirstByEmail($email)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "E-Mail already in use, please use a different e-mail.";
+      elseif( $email != $u->email && Users::findFirstByEmail($email) ):
+        return RhynoException::CustomError("E-Mail already in use, please use a different e-mail.");
 
-    elseif( $username != $u->username && Users::findFirstByUsername($username)->_ != NULL ):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Username already in use, please use a different username.";
+      elseif( $username != $u->username && Users::findFirstByUsername($username) ):
+        return RhynoException::CustomError("Username already in use, please use a different username.");
 
-    elseif(!$this->security->checkToken()):
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      if($this->request->hasFiles()):
-        unlink("assets/manager/images/avatar/{$m->image}");
-        foreach($this->request->getUploadedFiles() as $file):
-          $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
-          $file->moveTo("assets/manager/images/avatar/{$filename}");
-          $this->ResizeImage($_SERVER['DOCUMENT_ROOT']."assets/manager/images/avatar/{$filename}",[75,75]);
-        endforeach;
-      else:
-        $filename = $m->image;
-      endif;
+      try
+      {
+        if($this->request->hasFiles()):
+          foreach($this->request->getUploadedFiles() as $file):
+            if($file->getError() != 0):
+              $this->flags['redirect']  = "{$this->rhyno_url}/team";
+              return RhynoException::UploadError($file->getError());
+            endif;
+            $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
+            $file->moveTo("assets/manager/images/avatar/{$filename}");
+            // $this->ResizeImage($_SERVER['DOCUMENT_ROOT']."assets/manager/images/avatar/{$filename}",[75,75]);
+          endforeach;
+          @unlink("assets/manager/images/avatar/{$m->image}");
+        endif;
 
         $u->username   = $username;
         $u->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $u->password;
         $u->email      = $email;
-        $u->save();
 
         $m->name          = $this->request->getPost("name","string");
         $m->phone         = $this->request->getPost("phone","string");
-        $m->image         = $filename;
-        $m->save();
+        $m->image         = ($filename ?: $m->image);
 
-        ($this->member_info_inner) ? $this->NewNotification([
-          "receiver" => $m->uid,
-          "text"     => "Your account information was updated!",
-          "href"     => "{$this->rhyno_url}/account"
-        ]) : null ;
+        if(!$u->save()){ return RhynoException::DBError(); }
+        if(!$m->save()){ return RhynoException::DBError(); }
 
-        ($this->member_info_email) ? $this->NewEmailNotification([
-          "receiver" => $m->uid,
-          "title"    => "Your account information was updated!",
-          "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
-          "href"     => "{$this->rhyno_url}/account",
-        ]) : null ;
+        # system notification
+        if($this->member_info_inner)
+        {
+          $inner = $this->NewNotification([
+            "receiver" => $m->uid,
+            "text"     => "Your account information was updated!",
+            "href"     => "{$this->rhyno_url}/account"
+          ]);
 
-      $this->flags['toast']     = "success";
-      $this->flags['title']     = "Member information successfully updated!";
-      $this->flags['redirect']  = "{$this->rhyno_url}/team";
+          if(!$inner){ return RhynoException::NotificationError(); }
+        }
 
+        if($this->member_info_email)
+        {
+          $email = $this->NewEmailNotification([
+            "receiver" => $m->uid,
+            "title"    => "Your account information was updated!",
+            "text"     => "You are receiving this e-mail because your account information was updated by a admin!",
+            "href"     => "{$this->rhyno_url}/account",
+          ]);
+
+          if(!$email){ return RhynoException::EmailSendError($u->email); }
+        }
+
+        $this->flags['toast']     = "success";
+        $this->flags['title']     = "Member information successfully updated!";
+        $this->flags['redirect']  = "{$this->rhyno_url}/team";
+      }
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
@@ -264,51 +284,80 @@ class TeamController extends ControllerBase
 
     $this->response->send();
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-
   }
 
   public function DeleteAction()
   {
     $this->response->setContentType("application/json");
+    $mid = $this->dispatcher->getParam('member','int');
+    $new_member = $this->request->getPost("member","int");
 
-    if(!$this->request->isPost()):
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$mid):
+        return RhynoException::WrongNumberOfParams();
+
+      elseif(!$new_member):
+        return RhynoException::EmptyInput("Member");
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
       $this->flags['status'] = false ;
       $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid Method.";
-
-    elseif(!$this->security->checkToken()):
-      $this->flags['status'] = false ;
-      $this->flags['toast']  = "error";
-      $this->flags['title']  = "Invalid CSRF Token.";
-    endif;
+      $this->flags['title']  = $e->getMessage();
+    }
 
     if($this->flags['status']):
-
-      $mid = $this->dispatcher->getParam('member','int');
-
-      # REMOVE FROM Team & Users
-      $t = Team::findFirst($mid); $t->delete();
-      # REMOVE FROM Users
-      $u = Users::findFirst($t->uid); $u->delete();
-      # REMOVE FROM Assignments
-      $a = Assignments::findByMember($mid); $a->delete();
-      # REMOVE FROM DepartmentMembers
-      $d = DepartmentMembers::findByMember($mid); $d->delete();
-
-      # remove image from server
-      unlink("assets/manager/images/avatar/{$t->image}");
-
-      # UPDATE Tasks
-      foreach(Tasks::findByAssigned($mid) as $task)
+      try
       {
-        $task->assigned = $this->request->getPost("member","int");
-        $task->save();
+        # REMOVE FROM Team & Users
+        $t = Team::findFirst($mid);
+        # REMOVE FROM Users
+        $u = Users::findFirst($t->uid);
+        # REMOVE FROM Assignments
+        $a = Assignments::findByMember($mid);
+        # REMOVE FROM DepartmentMembers
+        $d = DepartmentMembers::findByMember($mid);
+
+        if(!$t->delete()):
+          return RhynoException::CustomError("Unable to remove team member.");
+        elseif(!$u->delete()):
+          return RhynoException::CustomError("Unable to remove user.");
+        elseif(!$a->delete()):
+          return RhynoException::CustomError("Unable to remove member's assignments.");
+        elseif(!$d->delete()):
+          return RhynoException::CustomError("Unable to remove member from department.");
+        endif;
+
+        # remove image from server
+        @unlink("assets/manager/images/avatar/{$t->image}");
+
+        # UPDATE Tasks
+        foreach(Tasks::findByAssigned($mid) as $task)
+        {
+          $task->assigned = $new_member;
+          if(!$task->save())
+          {
+            return RhynoException::CustomError("Unable to move assignments to new member.");
+          }
+        }
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Team member deleted!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/team";
       }
-
-      $this->flags['toast']      = "success";
-      $this->flags['title']      = "Team member deleted!";
-      $this->flags['redirect']   = "{$this->rhyno_url}/team";
-
+      catch (\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+      }
     endif;
 
     return $this->response->setJsonContent([
