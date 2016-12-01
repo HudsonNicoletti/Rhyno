@@ -392,7 +392,8 @@ class TasksController extends ControllerBase
         $member = Team::findFirstByUid($this->rhyno_user->_);
         $exceptions = ["inner"=>[],"email"=>[]];
 
-        if($method == "update"):
+        if($method == "update")
+        {
           switch($task->status)
           {
             case 1 : $task->status = 2; break;
@@ -401,12 +402,14 @@ class TasksController extends ControllerBase
             case 4 : $task->status = 1; break;
           }
           if(!$task->save()){ return RhynoException::DBError(); }
-
-        elseif($method == "cancel"):
+        }
+        elseif($method == "cancel")
+        {
           $task->status = 4;
           if(!$task->save()){ return RhynoException::DBError(); }
-
-        elseif($method == "job"):
+        }
+        elseif($method == "job")
+        {
           $tskc = TaskCollaborators::findFirst(["task = '{$task->_}' AND member = '{$member->_}'"]);
           switch ($tskc->status)
           {
@@ -414,7 +417,7 @@ class TasksController extends ControllerBase
             case 2 : $tskc->status = 1; break;
           }
           if(!$tskc->save()){ return RhynoException::DBError(); }
-        endif;
+        }
 
         if($this->task_status_inner || $this->task_status_email || $this->task_memberstatus_inner || $this->task_memberstatus_email)
         {
@@ -542,7 +545,7 @@ class TasksController extends ControllerBase
       if(!$this->request->isPost() || !$this->request->isAjax()):
         return RhynoException::InvalidRequestMethod();
 
-      elseif(!$unique || !$method):
+      elseif(!$unique):
         return RhynoException::WrongNumberOfParams();
 
       elseif(!$task || !$member):

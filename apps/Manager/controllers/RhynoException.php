@@ -91,7 +91,7 @@ class RhynoException extends \Phalcon\Exception
     }
     else
     {
-      $msg = "Unable to create notification for the &nbsp;<u><b>{$user}</b></u>&nbsp;";
+      $msg = "Unable to create notification for the user: &nbsp;<u><b>{$user}</b></u>&nbsp;";
     }
     throw new Exception($msg, 1);
   }
