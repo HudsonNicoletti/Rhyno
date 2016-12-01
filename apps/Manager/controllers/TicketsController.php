@@ -308,8 +308,8 @@ class TicketsController extends ControllerBase
               }
             }
 
-            if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
-            if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+            if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+            if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
           }
         }
         else
@@ -436,12 +436,12 @@ class TicketsController extends ControllerBase
             }
           }
 
-          if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
-          if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+          if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
         }
         if($this->client_ticket_status_inner || $this->client_ticket_status_email)
         {
-          $receiver = Clients::findFirst($this->ticket->uid);
+          $receiver = Clients::findFirstByUid($this->ticket->uid);
           $user_inf = Users::findFirst($receiver->uid);
           # system notification
           if($this->team_ticket_response_inner)
@@ -574,8 +574,8 @@ class TicketsController extends ControllerBase
               if(!$email){ array_push($exceptions['email'],$user_inf->email); }
             }
           }
-          if(!count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
-          if(!count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
+          if(count($exceptions['inner']) > 0){ return RhynoException::NotificationError($exceptions['inner']); }
+          if(count($exceptions['email']) > 0){ return RhynoException::EmailSendError($exceptions['email']); }
         }
 
         $this->flags['toast']      = "success";
@@ -635,7 +635,7 @@ class TicketsController extends ControllerBase
         $this->ticket->title    = $title;
         $this->ticket->category = $category;
         $this->ticket->updated  = (new \DateTime())->format("Y-m-d H:i:s");
-        if(!$this->ticket->save()){ return RhynoException::DBError() }
+        if(!$this->ticket->save()){ return RhynoException::DBError(); }
 
         $this->flags['toast']      = "success";
         $this->flags['title']      = "Ticket successfully updated!";
@@ -733,7 +733,7 @@ class TicketsController extends ControllerBase
       $form   = new Form;
       $inputs = [];
 
-      if($this->rmethod == "cretae"):
+      if($this->rmethod == "create"):
 
         $element['title'] = new Text("title",[
           'label' => "Ticket Title"
