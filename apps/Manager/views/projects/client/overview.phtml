@@ -154,20 +154,32 @@
 
         <h4>Project Activities</h4>
         <div class="timeline">
-
-          <?php foreach($activities as $a): ?>
-          <div class="timeline-event">
-            <div class="card timeline-content">
-              <small style="padding:10px 20px 0 20px; display: block"><?php echo (new DateTime($a->date))->format($date_format); ?></small>
-              <div class="card-content">
-                <?php echo $a->text; ?>
+          <?php if(count($activities) > 0): ?>
+            <?php foreach($activities as $a): ?>
+            <div class="timeline-event">
+              <div class="card timeline-content">
+                <small style="padding:10px 20px 0 20px; display: block"><?php echo (new DateTime($a->date))->format($date_format); ?></small>
+                <div class="card-content">
+                  <?php echo $a->text; ?>
+                </div>
+              </div>
+              <div class="timeline-badge green white-text">
+                <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $a->image ?: 'placeholder/'.substr($a->name,0,1).'.jpg'; ?>" class="circle tooltipped" data-position="bottom" data-delay="50" data-tooltip="<?php echo $a->name; ?> ">
               </div>
             </div>
-            <div class="timeline-badge green white-text">
-              <img src="<?php echo $staticUrl;?>/assets/manager/images/avatar/<?php echo $a->image ?: 'placeholder/'.substr($a->name,0,1).'.jpg'; ?>" class="circle tooltipped" data-position="bottom" data-delay="50" data-tooltip="<?php echo $a->name; ?> ">
+            <?php endforeach; ?>
+          <?php else: ?>
+            <div class="timeline-event">
+              <div class="card timeline-content">
+                <div class="card-content">
+                  No activities yet.
+                </div>
+              </div>
+              <div class="timeline-badge white white-text">
+                <img src="<?php echo $staticUrl;?>/assets/manager/images/<?php echo $logo; ?>" class="circle">
+              </div>
             </div>
-          </div>
-          <?php endforeach; ?>
+          <?php endif; ?>
 
         </div>
 
