@@ -56,6 +56,10 @@ $router->add("/request/stripe/publishable", [
   'controller' => 'ajaxrequest',
   'action'     => 'stripe',
 ]);
+$router->add("/request/project/activities/{project:[a-zA-Z0-9\_\-\.]+}", [
+  'controller' => 'ajaxrequest',
+  'action'     => 'ProjectActivities',
+]);
 $router->add("/clsnn", [
   'controller' => 'ajaxrequest',
   'action'     => 'clsnn',

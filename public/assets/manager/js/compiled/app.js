@@ -113,6 +113,32 @@
   }).delegate("[data-activates='dropdown-notifications']", "click", function () {
     $.post(_baseUri + '/clsnn', function () {});
     $("[data-activates='dropdown-notifications']").find("span.new-notifications").text("");
+  }).delegate("[data-more]", "click", function () {
+    $.get(_baseUri + $(this).data("more"), { amount: $("#dynamic-content").children().length }, function (response) {
+      if (response.status) {
+        for (var i = 0; i < response.data.length; i++) {
+          var $template = $('#template').clone(),
+              node = $template.prop('content'),
+              $node = $(node).children(),
+              $date = $node.find('#date'),
+              $text = $node.find('#text'),
+              $image = $node.find('#image');
+
+          var img = response.data[i].image == null ? "placeholder/" + response.data[i].name.substring(0, 1).toLowerCase() + ".jpg" : response.data[i].image;
+
+          $date.html(response.data[i].date);
+          $text.html(response.data[i].text);
+          $image.attr("src", $image.attr("src") + img);
+          $image.attr("data-tooltip", response.data[i].name);
+
+          $node.appendTo("#dynamic-content");
+          $('.tooltipped').tooltip();
+        }
+      } else {
+        $(this).hide();
+      }
+    });
+    return false;
   });
 
   if ($("[data-convert]").length) {

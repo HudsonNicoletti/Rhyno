@@ -228,6 +228,7 @@ class ProjectsController extends ControllerBase
     ->bind([
       "project" => $this->project->_
     ])
+    ->limit(10,0)
     ->orderBy("Manager\Models\ProjectActivities.date DESC")
     ->execute();
 

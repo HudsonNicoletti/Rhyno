@@ -153,7 +153,18 @@
         </div>
 
         <h4>Project Activities</h4>
-        <div class="timeline">
+        <template id="template">
+          <div class="timeline-event">
+            <div class="card timeline-content">
+              <small style="padding:10px 20px 0 20px; display: block" id="date"></small>
+              <div class="card-content" id="text"></div>
+            </div>
+            <div class="timeline-badge green white-text">
+              <img id="image" src="<?php echo $staticUrl;?>/assets/manager/images/avatar/" class="circle tooltipped" data-position="bottom" data-delay="50" data-tooltip="">
+            </div>
+          </div>
+        </template>
+        <div class="timeline" id="dynamic-content">
           <?php if(count($activities) > 0): ?>
             <?php foreach($activities as $a): ?>
             <div class="timeline-event">
@@ -168,20 +179,28 @@
               </div>
             </div>
             <?php endforeach; ?>
-          <?php else: ?>
+          </div>
+          <div class="timeline">
             <div class="timeline-event">
-              <div class="card timeline-content">
-                <div class="card-content">
-                  No activities yet.
-                </div>
+              <div class="timeline-badge teal lighten-1 white-text pointer tooltipped" data-position="bottom" data-delay="50" data-tooltip="Load More" data-more="/request/project/activities/<?php echo $project->unique ;?>" >
+                <i class="material-icons">more_horiz</i>
               </div>
-              <div class="timeline-badge white white-text">
-                <img src="<?php echo $staticUrl;?>/assets/manager/images/<?php echo $logo; ?>" class="circle">
+            </div>
+          </div>
+          <?php else: ?>
+            <div class="timeline">
+              <div class="timeline-event">
+                <div class="card timeline-content">
+                  <div class="card-content">
+                    No activities yet.
+                  </div>
+                </div>
+                <div class="timeline-badge white white-text">
+                  <img src="<?php echo $staticUrl;?>/assets/manager/images/<?php echo $logo; ?>" class="circle">
+                </div>
               </div>
             </div>
           <?php endif; ?>
-
-        </div>
 
       </div>
     </div>
