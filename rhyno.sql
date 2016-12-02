@@ -613,11 +613,6 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 -- ----------------------------
--- Records of users
--- ----------------------------
-INSERT INTO `users` VALUES ('1', 'admin', '$2y$10$BTduhbIPxbEphfByj67AV.PvzoXolVryApxoR.rl.iOMD8PnLOaHe', 'admin@example.com', '3');
-
--- ----------------------------
 -- Event structure for Check Project Recursions
 -- ----------------------------
 DROP EVENT IF EXISTS `Check Project Recursions`;
