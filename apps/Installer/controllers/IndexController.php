@@ -13,6 +13,21 @@ use Phalcon\Forms\Form,
 
 class IndexController extends ControllerBase
 {
+  public function onConstruct()
+  {
+    $title    = explode(" ",$this->configuration->app->title);
+    $title_2 = "";
+    foreach($title as $i => $t)
+    {
+      if($i != 0)
+      {
+        $title_2 .= $t." ";
+      }
+    }
+
+    $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
+  }
+  
   public function IndexAction()
   {
 
@@ -151,19 +166,6 @@ class IndexController extends ControllerBase
     {
       $form->add($e);
     }
-
-    $title    = explode(" ",$this->configuration->app->title);
-    $title_2 = "";
-    foreach($title as $i => $t)
-    {
-      if($i != 0)
-      {
-        $title_2 .= $t." ";
-      }
-    }
-
-    $this->view->form = $form;
-    $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
     $this->view->step = $step;
   }
 
@@ -179,18 +181,6 @@ class IndexController extends ControllerBase
     {
       $form->add($e);
     }
-
-    $title    = explode(" ",$this->configuration->app->title);
-    $title_2 = "";
-    foreach($title as $i => $t)
-    {
-      if($i != 0)
-      {
-        $title_2 .= $t." ";
-      }
-    }
-
-    $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
     $this->view->form = $form;
   }
 
