@@ -429,7 +429,8 @@ class ControllerBase extends Controller
       'clientticket_status_email'       => $line['clientticket_status_email']       ?: ($this->configuration->client_notification->ticket_status_email ? 'true' : 'false'),
       'clientticket_status_inner'       => $line['clientticket_status_inner']       ?: ($this->configuration->client_notification->ticket_status_inner ? 'true' : 'false'),
 
-      'debug' => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false')
+      'debug'     => $line['debug'] ?: ($this->configuration->debug->active ? 'true' : 'false'),
+      'installer' => $line['installer'] ?: ($this->configuration->debug->installer ? 'true' : 'false'),
     ]);
 
     if(file_put_contents(__DIR__."/../../../config/config.ini",$template))

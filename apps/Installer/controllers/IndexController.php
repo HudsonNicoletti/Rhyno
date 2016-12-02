@@ -15,6 +15,11 @@ class IndexController extends ControllerBase
 {
   public function IndexAction()
   {
+
+  }
+
+  public function ApplicationAction()
+  {
     $form = new Form();
 
     $currencies = [
@@ -65,7 +70,6 @@ class IndexController extends ControllerBase
     ]);
 
     $element['db_pass'] = new Text( "db_pass" ,[
-      'required' => true,
       'value'    => $this->configuration->database->password
     ]);
 
@@ -95,7 +99,6 @@ class IndexController extends ControllerBase
     ]);
 
     $element['mail_pass'] = new Text( "mail_pass" ,[
-      'required' => true,
       'value'    => $this->configuration->mail->password
     ]);
 
@@ -110,17 +113,6 @@ class IndexController extends ControllerBase
     ]);
 
     $element['app_base'] = new Text( "app_base" ,[
-      'required' => true,
-      'value'    => $this->configuration->database->host
-    ]);
-
-    $element['app_base'] = new Text( "app_base" ,[
-      'required' => true,
-      'value'    => $this->configuration->app->baseUri
-    ]);
-
-    $element['app_base'] = new Text( "app_base" ,[
-      'required' => true,
       'value'    => $this->configuration->app->baseUri
     ]);
 
@@ -170,19 +162,117 @@ class IndexController extends ControllerBase
       }
     }
 
-    $step = false;
-    ($this->configuration->database->host) ? $step = true : $step = $step;
-    ($this->configuration->database->username) ? $step = true : $step = $step;
-    ($this->configuration->database->dbname) ? $step = true : $step = $step;
-
     $this->view->form = $form;
     $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
     $this->view->step = $step;
   }
 
-  public function SaveAction()
+  public function AccountAction()
   {
 
+    $form = new Form();
+    $element['security'] = new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken()
+    ]);
+    foreach ($element as $e)
+    {
+      $form->add($e);
+    }
+
+    $title    = explode(" ",$this->configuration->app->title);
+    $title_2 = "";
+    foreach($title as $i => $t)
+    {
+      if($i != 0)
+      {
+        $title_2 .= $t." ";
+      }
+    }
+
+    $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
+    $this->view->form = $form;
   }
 
+  public function SaveAction()
+  {
+    $this->response->setContentType("application/json");
+    try
+    {
+      if(!$this->request->isPost() || !$this->request->isAjax()):
+        return RhynoException::InvalidRequestMethod();
+
+      elseif(!$this->request->getPost("db_host") || !$this->request->getPost("db_user") || !$this->request->getPost("db_database")):
+        return RhynoException::EmptyInput(["Database Host","Database User","Database"]);
+
+      elseif(!$this->request->getPost("mail_host") || !$this->request->getPost("mail_user") || !$this->request->getPost("mail_port") || !$this->request->getPost("mail_type") || !$this->request->getPost("mail_email") || !$this->request->getPost("mail_name")):
+        return RhynoException::EmptyInput(["SMTP Host","SMTP User","SMTP Port","SMTP Security","Sender E-Mail","Sender Name"]);
+
+      elseif(!$this->request->getPost("app_title") || !$this->request->getPost("app_token") || !$this->request->getPost("app_currency") || !$this->request->getPost("app_date") || !$this->request->getPost("app_datetime")):
+        return RhynoException::EmptyInput(["Application Title","Application Token","Application Currency","Application Date/Time Format"]);
+
+      elseif(!$this->security->checkToken()):
+        return RhynoException::InvalidCsrfToken();
+      endif;
+    }
+    catch (\Exception $e)
+    {
+      $this->flags['status'] = false ;
+      $this->flags['toast']  = "error";
+      $this->flags['title']  = $e->getMessage();
+    }
+
+    if($this->flags['status']):
+      try
+      {
+        $update = $this->UpdateConfigFile([
+          "db_host"      => $this->request->getPost("db_host","string"),
+          "db_user"      => $this->request->getPost("db_user","string"),
+          "db_pass"      => $this->request->getPost("db_pass","string"),
+          "db_name"      => $this->request->getPost("db_database","string"),
+
+          "mail_host"    => $this->request->getPost("mail_host","string"),
+          "mail_user"    => $this->request->getPost("mail_user","string"),
+          "mail_pass"    => $this->request->getPost("mail_pass","string"),
+          "mail_secu"    => $this->request->getPost("mail_type","string"),
+          "mail_port"    => $this->request->getPost("mail_port","string"),
+          "mail_mail"    => $this->request->getPost("mail_email","string"),
+          "mail_name"    => $this->request->getPost("mail_name","string"),
+
+          "app_base"     => ($this->request->getPost("app_base","string") ?: '/'),
+          "app_title"    => $this->request->getPost("app_title","string"),
+          "app_token"    => $this->request->getPost("app_token","string"),
+          "app_currency" => $this->request->getPost("app_currency","string"),
+          "app_date"     => $this->request->getPost("app_date","string"),
+          "app_datetime" => $this->request->getPost("app_datetime","string"),
+
+          "installer"   => "false",
+        ]);
+
+        if(!$update):
+          return RhynoException::CustomError("Unable to update application configuration file.");
+        endif;
+
+        $this->flags['toast']      = "success";
+        $this->flags['title']      = "Application Configuration Updated!";
+        $this->flags['redirect']   = "{$this->rhyno_url}/installer/account";
+      }
+      catch(\Exception $e)
+      {
+        $this->flags['toast']  = "warning";
+        $this->flags['title']  = $e->getMessage();
+        $this->flags['redirect'] = "{$this->rhyno_url}/installer";
+      }
+    endif;
+
+    return $this->response->setJsonContent([
+      "toast"     =>  $this->flags['toast'],
+      "title"     =>  $this->flags['title'],
+      "redirect"  =>  $this->flags['redirect'],
+      "time"      =>  $this->flags['time']
+    ]);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
 }

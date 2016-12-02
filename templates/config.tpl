@@ -162,3 +162,4 @@ info    = 4
 
 [debug]
 active  = {{{debug}}}
+installer  = {{{installer}}}

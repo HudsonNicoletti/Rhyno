@@ -6,6 +6,18 @@ $router->add("/installer", [
   'controller' => 'index',
   'action'     => 'index'
 ]);
+$router->add("/installer/application", [
+  'module'     => 'Installer',
+  'namespace'  => 'Installer\Controllers',
+  'controller' => 'index',
+  'action'     => 'application'
+]);
+$router->add("/installer/account", [
+  'module'     => 'Installer',
+  'namespace'  => 'Installer\Controllers',
+  'controller' => 'index',
+  'action'     => 'account'
+]);
 
 $router->add("/installer/save", [
   'module'     => 'Installer',
