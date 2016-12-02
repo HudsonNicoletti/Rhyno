@@ -27,7 +27,7 @@ class IndexController extends ControllerBase
 
     $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
   }
-  
+
   public function IndexAction()
   {
 
@@ -166,7 +166,7 @@ class IndexController extends ControllerBase
     {
       $form->add($e);
     }
-    $this->view->step = $step;
+    $this->view->form = $form;
   }
 
   public function AccountAction()
@@ -235,8 +235,6 @@ class IndexController extends ControllerBase
           "app_currency" => $this->request->getPost("app_currency","string"),
           "app_date"     => $this->request->getPost("app_date","string"),
           "app_datetime" => $this->request->getPost("app_datetime","string"),
-
-          "installer"   => "false",
         ]);
 
         if(!$update):

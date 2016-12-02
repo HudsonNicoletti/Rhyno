@@ -87,9 +87,16 @@ class AccountController extends ControllerBase
             return RhynoException::DBError();
           }
 
+
+          $update = $this->UpdateConfigFile([
+            "installer"   => "false",
+          ]);
+
+          if(!$update){ return RhynoException::CustomError("Unable to update application configuration file."); }
+
           $this->flags['toast']      = "success";
-          $this->flags['title']      = "Account successfully created!";
-          $this->flags['redirect']   = "{$this->rhyno_url}/team";
+          $this->flags['title']      = "Account successfully created! Redirecting.";
+          $this->flags['redirect']   = "{$this->rhyno_url}/index";
         }
         catch(\Exception $e)
         {
