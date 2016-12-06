@@ -84,7 +84,7 @@ class IndexController extends ControllerBase
       'value'    => $this->configuration->database->username
     ]);
 
-    $element['db_pass'] = new Text( "db_pass" ,[
+    $element['db_pass'] = new Password( "db_pass" ,[
       'value'    => $this->configuration->database->password
     ]);
 
@@ -113,7 +113,7 @@ class IndexController extends ControllerBase
       'class' => "validate",
     ]);
 
-    $element['mail_pass'] = new Text( "mail_pass" ,[
+    $element['mail_pass'] = new Password( "mail_pass" ,[
       'value'    => $this->configuration->mail->password
     ]);
 
