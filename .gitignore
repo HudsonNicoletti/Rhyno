@@ -8,6 +8,8 @@ node_modules/*/*
 
 public/assets/manager/files/*
 
+public/assets/manager/images/logo.psd
+
 public/assets/manager/images/avatar/*
 !public/assets/manager/images/avatar/placeholder/*
 
