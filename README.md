@@ -17,9 +17,11 @@
 -- OR --
 
   1. install rhyno.sql
+
 ```sh
     cd libraries/ && composer install
 ```
+
 ```sh
     cd config && nano config.ini
 ```
