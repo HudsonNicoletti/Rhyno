@@ -1,5 +1,4 @@
-libraries/*
-libraries/*/*
+
 !libraries/composer.json
 
 node_modules
@@ -12,11 +11,6 @@ public/assets/manager/images/logo.psd
 
 public/assets/manager/images/avatar/*
 !public/assets/manager/images/avatar/placeholder/*
-
-!public/assets/manager/images/js/es6
-!public/assets/manager/images/js/es6/*
-!public/assets/manager/images/js/compiled
-!public/assets/manager/images/js/compiled/*
 
 package.json
 gruntfile.js
