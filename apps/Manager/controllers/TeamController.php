@@ -11,8 +11,7 @@ use Manager\Models\Team         as Team,
     Manager\Models\Departments  as Departments,
     Manager\Models\DepartmentMembers  as DepartmentMembers;
 
-use Mustache_Engine as Mustache,
-    Gregwar\Image\Image as ImageHandler;
+use Mustache_Engine as Mustache;
 
 use Phalcon\Forms\Form,
     Phalcon\Forms\Element\Text,
@@ -123,6 +122,7 @@ class TeamController extends ControllerBase
             endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
+            $this->ResizeImage("assets/manager/images/avatar/{$filename}");
           endforeach;
         endif;
 
@@ -180,7 +180,7 @@ class TeamController extends ControllerBase
 
     try
     {
-      if(!$this->request->isPost() || !$this->request->isAjax()):
+      if(!$this->request->isPost() ):
         return RhynoException::InvalidRequestMethod();
 
       elseif(!$this->request->getPost("name","string")):
@@ -223,7 +223,7 @@ class TeamController extends ControllerBase
             endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
-            // $this->ResizeImage($_SERVER['DOCUMENT_ROOT']."assets/manager/images/avatar/{$filename}",[75,75]);
+            $this->ResizeImage("assets/manager/images/avatar/{$filename}");
           endforeach;
           @unlink("assets/manager/images/avatar/{$m->image}");
         endif;
@@ -547,10 +547,4 @@ class TeamController extends ControllerBase
     $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
-  private function ResizeImage($img, $param)
-  {
-    $image = ImageHandler::open($img)
-            ->zoomCrop($param[0], $param[1], "0xffffff", "center", "center")
-            ->save($img);
-  }
 }
