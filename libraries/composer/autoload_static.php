@@ -29,6 +29,13 @@ class ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f
     );
 
     public static $prefixesPsr0 = array (
+        'a' => 
+        array (
+            'abeautifulsite' => 
+            array (
+                0 => __DIR__ . '/..' . '/shekarsiri/simpleimage/src',
+            ),
+        ),
         'P' => 
         array (
             'PayPal' => 
@@ -41,17 +48,6 @@ class ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f
             'Mustache' => 
             array (
                 0 => __DIR__ . '/..' . '/mustache/mustache/src',
-            ),
-        ),
-        'G' => 
-        array (
-            'Gregwar\\Image' => 
-            array (
-                0 => __DIR__ . '/..' . '/gregwar/image',
-            ),
-            'Gregwar\\Cache' => 
-            array (
-                0 => __DIR__ . '/..' . '/gregwar/cache',
             ),
         ),
     );

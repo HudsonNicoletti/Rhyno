@@ -6,8 +6,7 @@ $vendorDir = dirname(dirname(__FILE__));
 $baseDir = $vendorDir;
 
 return array(
+    'abeautifulsite' => array($vendorDir . '/shekarsiri/simpleimage/src'),
     'PayPal' => array($vendorDir . '/paypal/rest-api-sdk-php/lib'),
     'Mustache' => array($vendorDir . '/mustache/mustache/src'),
-    'Gregwar\\Image' => array($vendorDir . '/gregwar/image'),
-    'Gregwar\\Cache' => array($vendorDir . '/gregwar/cache'),
 );
