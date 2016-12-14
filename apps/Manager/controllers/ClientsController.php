@@ -130,6 +130,7 @@ class ClientsController extends ControllerBase
             endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
+            $this->ResizeImage("assets/manager/images/avatar/{$filename}");
           endforeach;
         else:
           $filename = null;
@@ -243,6 +244,7 @@ class ClientsController extends ControllerBase
             endif;
             $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
             $file->moveTo("assets/manager/images/avatar/{$filename}");
+            $this->ResizeImage("assets/manager/images/avatar/{$filename}");
           endforeach;
           @unlink("assets/manager/images/avatar/{$c->image}");
         else:

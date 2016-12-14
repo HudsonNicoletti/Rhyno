@@ -2,7 +2,8 @@
 
 namespace Manager\Controllers;
 
-use Mustache_Engine as Mustache;
+use Mustache_Engine as Mustache,
+    abeautifulsite\SimpleImage as SimpleImage;
 
 use Manager\Models\Team            as Team,
     Manager\Models\Users           as Users,
@@ -622,5 +623,12 @@ class ControllerBase extends Controller
       $n->new = 0;
       $n->save();
     }
+  }
+
+  protected function ResizeImage($src,$dest=false,$params=["w"=>128,"h"=>128])
+  {
+    $image = new SimpleImage($src);
+    $image->adaptive_resize($params['w'], $params['h']);
+    (!$dest) ? $image->save() : $image->save($dest);
   }
 }

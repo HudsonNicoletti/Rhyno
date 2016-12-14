@@ -6,7 +6,7 @@
   "require": {
     "mustache/mustache"       : "*",
     "phpmailer/phpmailer"     : "*",
-    "gregwar/image"           : "*",
+    "shekarsiri/simpleimage"  : "*",
     "paypal/rest-api-sdk-php" : "*",
     "stripe/stripe-php"       : "^3.23"
   }
