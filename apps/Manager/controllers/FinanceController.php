@@ -313,9 +313,13 @@ class FinanceController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $issue = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("issue","string"));
+    $due   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("due","string"));
+
     # catch any form errors
     try
     {
+
       if(!$this->request->isPost() || !$this->request->isAjax()):
         return RhynoException::InvalidRequestMethod();
 
@@ -331,7 +335,7 @@ class FinanceController extends ControllerBase
       elseif(!$this->request->getPost("due","string")):
         return RhynoException::EmptyInput("Due Date");
 
-      elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      elseif($issue > $due):
         return RhynoException::CustomError("Woah! Issue date can't be after the due date!");
 
       elseif($email != $u->email && Users::findFirstByEmail($email)->_ != NULL):
@@ -365,9 +369,9 @@ class FinanceController extends ControllerBase
               $inv->project        = $this->request->getPost("project","int");
               $inv->status         = 1;
               $inv->title          = $title;
-              $inv->issue          = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-              $inv->due            = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
-              $inv->last_recursion = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+              $inv->issue          = $issue->format("Y-m-d H:i:s");
+              $inv->due            = $due->format("Y-m-d H:i:s");
+              $inv->last_recursion = $issue->format("Y-m-d H:i:s");
               $inv->recurring      = ($this->request->getPost("recurring") == true ? 1 : 0);
             if(!$inv->save()){ return RhynoException::DBError(); }
 
@@ -381,8 +385,8 @@ class FinanceController extends ControllerBase
               $est->project   = $this->request->getPost("project","int");
               $est->status    = 1;
               $est->title     = $title;
-              $est->issue     = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-              $est->due       = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+              $est->issue     = $issue->format("Y-m-d H:i:s");
+              $est->due       = $due->format("Y-m-d H:i:s");
               $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
             if(!$est->save()){ return RhynoException::DBError(); }
 

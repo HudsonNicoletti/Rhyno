@@ -86,7 +86,7 @@ class ClientsController extends ControllerBase
       $check_email    = Users::findFirstByEmail($email);
       $check_username = Users::findFirstByUsername($username);
 
-      if(!$this->request->isPost()):
+      if(!$this->request->isPost() || !$this->request->isAjax()):
         return RhynoException::InvalidRequestMethod();
 
       elseif(!$this->request->getPost("name")):

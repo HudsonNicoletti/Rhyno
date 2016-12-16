@@ -168,12 +168,14 @@ class FinanceExpensesController extends ControllerBase
         endforeach;
       endif;
 
+      $date = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("date","string"));
+
       $this->expense->title     = $this->request->getPost("title","string");
       $this->expense->text      = $this->request->getPost("text","string");
       $this->expense->category  = $this->request->getPost("category","int");
       $this->expense->file      = $filename ?: $this->expense->file;
       $this->expense->amount    = $this->request->getPost("amount","int");
-      $this->expense->date      = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
+      $this->expense->date      = $date->format("Y-m-d H:i:s");
       $this->expense->save();
 
       $this->flags['toast']      = "success";

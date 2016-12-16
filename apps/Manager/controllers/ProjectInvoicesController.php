@@ -173,6 +173,9 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $issue = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("issue","string"));
+    $due   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("due","string"));
+
     try
     {
       if(!$this->request->isPost() || !$this->request->isAjax()):
@@ -190,7 +193,7 @@ class ProjectInvoicesController extends ControllerBase
       elseif(!$this->request->getPost("issue","string") || !$this->request->getPost("due","string")):
         return RhynoException::EmptyInput(["issue date","due date"]);
 
-      elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      elseif($issue > $due):
         return RhynoException::CustomError("Woah! Issue date can't be after the due date!");
 
       elseif(!$this->security->checkToken()):
@@ -214,9 +217,9 @@ class ProjectInvoicesController extends ControllerBase
           $inv->project        = $this->project->_;
           $inv->status         = 1;
           $inv->title          = $title;
-          $inv->issue          = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-          $inv->due            = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
-          $inv->last_recursion = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
+          $inv->issue          = $issue->format("Y-m-d H:i:s");
+          $inv->due            = $due->format("Y-m-d H:i:s");
+          $inv->last_recursion = $issue->format("Y-m-d H:i:s");
           $inv->recurring      = ($this->request->getPost("recurring") == true ? 1 : 0);
         if(!$inv->save())
         {
@@ -282,6 +285,9 @@ class ProjectInvoicesController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
+    $issue   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("issue","string"));
+    $due   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("due","string"));
+
     try
     {
       if(!$this->request->isPost() || !$this->request->isAjax()):
@@ -302,7 +308,7 @@ class ProjectInvoicesController extends ControllerBase
       elseif(!$this->request->getPost("issue","string") || !$this->request->getPost("due","string")):
         return RhynoException::EmptyInput(["issue date","due date"]);
 
-      elseif((new \DateTime($this->request->getPost("issue","string"))) > (new \DateTime($this->request->getPost("due","string")))):
+      elseif($issue > $due):
         return RhynoException::CustomError("Woah! Issue date can't be after the due date!");
 
       elseif(!$this->security->checkToken()):
@@ -320,8 +326,8 @@ class ProjectInvoicesController extends ControllerBase
       try
       {
         $this->invoice->title           = $this->request->getPost("title","string");
-        $this->invoice->issue           = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-        $this->invoice->due             = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $this->invoice->issue           = $issue->format("Y-m-d H:i:s");
+        $this->invoice->due             = $due->format("Y-m-d H:i:s");
         $this->invoice->recurring       = ($this->request->getPost("recurring") == true ? 1 : 0);
         $this->invoice->last_recursion  = ($this->request->getPost("recurring") == true ? (new \DateTime("now"))->format("Y-m-d H:i:s") : $this->invoice->last_recursion);
         if(!$this->invoice->save())

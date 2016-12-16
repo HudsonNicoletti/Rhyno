@@ -66,7 +66,7 @@ class ProjectEstimateItemsController extends ControllerBase
       elseif(!$this->request->getPost("title","string")):
         return RhynoException::EmptyInput("Item Title");
 
-      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("amount","int")):
+      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("price","int")):
         return RhynoException::EmptyInput(["Amount / Hours","Unit Price"]);
 
       elseif(!$this->security->checkToken()):
@@ -150,7 +150,7 @@ class ProjectEstimateItemsController extends ControllerBase
       elseif(!$this->request->getPost("title","string")):
         return RhynoException::EmptyInput("Item Title");
 
-      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("amount","int")):
+      elseif(!$this->request->getPost("amount","int") || !$this->request->getPost("price","int")):
         return RhynoException::EmptyInput(["Amount / Hours","Unit Price"]);
 
       elseif(!$this->security->checkToken()):

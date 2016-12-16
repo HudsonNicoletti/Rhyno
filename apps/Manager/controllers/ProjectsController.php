@@ -441,13 +441,14 @@ class ProjectsController extends ControllerBase
     if($this->flags['status']):
       try
       {
+        $deadline = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("deadline","string"));
         $project = new Projects;
           $project->unique        = $this->uniqueCode("PRO");
           $project->title         = $this->request->getPost("title","string");
           $project->type          = $this->request->getPost("type","int");
           $project->client        = $this->request->getPost("client","int");
           $project->created       = (new \DateTime())->format("Y-m-d H:i:s");
-          $project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+          $project->deadline      = $deadline->format("Y-m-d H:i:s");
           $project->status        = 1;
           $project->description   = $this->request->getPost("description","string");
         if(!$project->save())
@@ -539,10 +540,11 @@ class ProjectsController extends ControllerBase
     if($this->flags['status']):
       try
       {
+        $deadline = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("deadline","string"));
         $this->project->title         = $this->request->getPost("title","string");
         $this->project->type          = $this->request->getPost("type","int");
         $this->project->client        = $this->request->getPost("client","int");
-        $this->project->deadline      = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $this->project->deadline      = $deadline->format("Y-m-d H:i:s");
         $this->project->description   = $this->request->getPost("description","string");
         if(!$this->project->save())
         {
