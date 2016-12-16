@@ -175,6 +175,8 @@ class ProjectTasksController extends ControllerBase
         $members = $this->request->getPost("members");
         $exceptions = ["inner"=>[],"email"=>[]];
 
+        $deadline   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("deadline","string"));
+
         $task = new Tasks;
           $task->unique       = $this->uniqueCode("TSK");
           $task->project      = $this->project->_;
@@ -182,7 +184,7 @@ class ProjectTasksController extends ControllerBase
           $task->description  = $this->request->getPost("description","string");
           $task->status       = 1;
           $task->assigned     = $this->request->getPost("manager","int");
-          $task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+          $task->deadline     = $deadline->format("Y-m-d H:i:s");
           $task->created      = (new \DateTime())->format("Y-m-d H:i:s");
         if($task->save())
         {
@@ -314,10 +316,12 @@ class ProjectTasksController extends ControllerBase
         $members = $this->request->getPost("members");
         $exceptions = ["inner"=>[],"email"=>[]];
 
+        $deadline   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("deadline","string"));
+
         $this->task->title        = $this->request->getPost("title","string");
         $this->task->description  = $this->request->getPost("description","string");
         $this->task->assigned     = $this->request->getPost("manager","int");
-        $this->task->deadline     = (new \DateTime($this->request->getPost("deadline","string")))->format("Y-m-d H:i:s");
+        $this->task->deadline     = $deadline->format("Y-m-d H:i:s");
         if($this->task->save())
         {
           # GET ALL Collaborators

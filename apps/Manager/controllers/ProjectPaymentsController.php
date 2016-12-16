@@ -140,6 +140,9 @@ class ProjectPaymentsController extends ControllerBase
     if($this->flags['status']):
       try
       {
+
+        $date   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("date","string"));
+
         $pay = new InvoicePayments;
           $pay->unique  = $this->uniqueCode("PAY");
           $pay->invoice = $this->request->getPost("invoice","int");
@@ -147,7 +150,7 @@ class ProjectPaymentsController extends ControllerBase
           $pay->amount  = $this->request->getPost("value","int");
           $pay->method  = $this->request->getPost("method","int");
           $pay->payer   = $this->rhyno_user->_;
-          $pay->date    = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
+          $pay->date    = $date->format("Y-m-d H:i:s");
         if(!$pay->save())
         {
           return RhynoException::DBError();

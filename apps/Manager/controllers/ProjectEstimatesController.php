@@ -221,13 +221,15 @@ class ProjectEstimatesController extends ControllerBase
 
       try
       {
+        $issue = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("issue","string"));
+        $due   = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("due","string"));
         $est = new ProjectEstimates;
           $est->unique    = $this->uniqueCode("EST");
           $est->project   = $this->project->_;
           $est->status    = 1;
           $est->title     = $title;
-          $est->issue     = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-          $est->due       = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+          $est->issue     = $issue->format("Y-m-d H:i:s");
+          $est->due       = $due->format("Y-m-d H:i:s");
           $est->recurring = ($this->request->getPost("recurring") == true ? 1 : 0);
         if(!$est->save())
         {
@@ -305,9 +307,11 @@ class ProjectEstimatesController extends ControllerBase
     if($this->flags['status']):
       try
       {
+        $issue = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("issue","string"));
+        $due = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("due","string"));
         $this->estimate->title      = $this->request->getPost("title","string");
-        $this->estimate->issue      = (new \DateTime($this->request->getPost("issue","string")))->format("Y-m-d H:i:s");
-        $this->estimate->due        = (new \DateTime($this->request->getPost("due","string")))->format("Y-m-d H:i:s");
+        $this->estimate->issue      = $issue->format("Y-m-d H:i:s");
+        $this->estimate->due        = $due->format("Y-m-d H:i:s");
         $this->estimate->recurring  = ($this->request->getPost("recurring") == true ? 1 : 0);
         if(!$this->estimate->save())
         {
@@ -531,14 +535,17 @@ class ProjectEstimatesController extends ControllerBase
             return RhynoException::DBError();
           }
 
+          $issue = \DateTime::createFromFormat($this->rhyno_date, $this->estimate->issue);
+          $due   = \DateTime::createFromFormat($this->rhyno_date, $this->estimate->due);
+
           $inv = new ProjectInvoices;
             $inv->unique            = $this->uniqueCode("INV");
             $inv->project           = $this->project->_;
             $inv->status            = 1;
             $inv->title             = $this->estimate->title;
-            $inv->issue             = (new \DateTime($this->estimate->issue))->format("Y-m-d H:i:s");
-            $inv->due               = (new \DateTime($this->estimate->due))->format("Y-m-d H:i:s");
-            $inv->last_recursion    = (new \DateTime($this->estimate->due))->format("Y-m-d H:i:s");
+            $inv->issue             = $issue->format("Y-m-d H:i:s");
+            $inv->due               = $due->format("Y-m-d H:i:s");
+            $inv->last_recursion    = $due->format("Y-m-d H:i:s");
             $inv->recurring         = $this->estimate->recurring;
           if($inv->save())
           {
