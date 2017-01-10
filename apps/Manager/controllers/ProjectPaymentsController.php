@@ -420,7 +420,7 @@ class ProjectPaymentsController extends ControllerBase
         $redirect = "#not-approved";
       break;
     }
-    $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
+    $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}",true);
   }
 
   public function StripeAction()
@@ -515,7 +515,7 @@ class ProjectPaymentsController extends ControllerBase
         else { $redirect = "#error"; }
       }
 
-      $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}");
+      $this->response->redirect("{$this->rhyno_url}/project/{$this->uniqueP}/invoices/overview/{$this->uniqueI}{$redirect}",true);
 
     endif;
 

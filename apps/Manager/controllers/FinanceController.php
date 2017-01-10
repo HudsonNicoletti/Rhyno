@@ -92,7 +92,7 @@ class FinanceController extends ControllerBase
         $this->permissionHandler("admin");
       break;
       case $this->permissions->client:
-        $this->response->redirect("finance/invoices");
+        $this->response->redirect("finance/invoices",true);
       break;
     }
   }
