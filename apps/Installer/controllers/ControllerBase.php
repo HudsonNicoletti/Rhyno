@@ -52,7 +52,7 @@ class ControllerBase extends Controller
 
    if(!$this->configuration->debug->installer)
    {
-     return $this->response->redirect("{$this->rhyno_url}/index");
+     return $this->response->redirect("{$this->rhyno_url}/index",true);
    }
 
   }

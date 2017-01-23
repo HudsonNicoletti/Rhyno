@@ -32,7 +32,7 @@ class AjaxRequestController extends ControllerBase
     catch (\Exception $e)
     {
       $this->flags['status'] = false;
-      return $this->response->redirect("/error/notfound");
+      return $this->response->redirect("/error/notfound",true);
     }
 
     if($this->flags['status']):
@@ -56,7 +56,7 @@ class AjaxRequestController extends ControllerBase
     catch (\Exception $e)
     {
       $this->flags['status'] = false;
-      return $this->response->redirect("/error/notfound");
+      return $this->response->redirect("/error/notfound",true);
     }
 
     if($this->flags['status']):
@@ -88,7 +88,7 @@ class AjaxRequestController extends ControllerBase
     catch (\Exception $e)
     {
       $this->flags['status'] = false;
-      return $this->response->redirect("/error/notfound");
+      return $this->response->redirect("/error/notfound",true);
     }
 
     if($this->flags['status']):

@@ -71,7 +71,7 @@ class ControllerBase extends Controller
     if($this->session->has($this->rhyno_token))
     {
       if($this->router->getControllerName() == 'login'):
-        return $this->response->redirect("{$this->rhyno_url}/index");
+        return $this->response->redirect("{$this->rhyno_url}/index",true);
       endif;
 
       $id   = $this->session->get($this->rhyno_token);
@@ -139,7 +139,7 @@ class ControllerBase extends Controller
     else
     {
       if($this->router->getControllerName() != 'login'):
-        return $this->response->redirect("{$this->rhyno_url}/login");
+        return $this->response->redirect("{$this->rhyno_url}/login",true);
       endif;
     }
 
@@ -241,9 +241,9 @@ class ControllerBase extends Controller
   {
     switch ($permission)
     {
-      case 'client': ($this->rhyno_user->permission >= $this->permissions->client) ? true : $this->response->redirect("error/forbidden"); break;
-      case 'team':   ($this->rhyno_user->permission >= $this->permissions->team)   ? true : $this->response->redirect("error/forbidden"); break;
-      case 'admin':  ($this->rhyno_user->permission >= $this->permissions->admin)  ? true : $this->response->redirect("error/forbidden"); break;
+      case 'client': ($this->rhyno_user->permission >= $this->permissions->client) ? true : $this->response->redirect("error/forbidden",true); break;
+      case 'team':   ($this->rhyno_user->permission >= $this->permissions->team)   ? true : $this->response->redirect("error/forbidden",true); break;
+      case 'admin':  ($this->rhyno_user->permission >= $this->permissions->admin)  ? true : $this->response->redirect("error/forbidden",true); break;
     }
   }
 

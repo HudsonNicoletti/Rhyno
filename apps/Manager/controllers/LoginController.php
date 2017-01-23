@@ -93,10 +93,10 @@ class LoginController extends ControllerBase
         elseif(!$this->request->getPost("username")):
           return RhynoException::EmptyInput("Username | E-Mail");
 
-        elseif(!$this->isEmail($this->request->getPost("username")) && Users::findFirstByUsername($this->request->getPost("username"))->_ == null):
+        elseif(!$this->isEmail($this->request->getPost("username")) && !Users::findFirstByUsername($this->request->getPost("username"))):
           return RhynoException::CustomError("Username does not exists.");
 
-        elseif($this->isEmail($this->request->getPost("username")) && Users::findFirstByEmail($this->request->getPost("username"))->_ == null):
+        elseif($this->isEmail($this->request->getPost("username")) && !Users::findFirstByEmail($this->request->getPost("username"))):
           return RhynoException::CustomError("E-Mail does not exists.");
 
         elseif(!$this->security->checkToken()):
@@ -177,10 +177,10 @@ class LoginController extends ControllerBase
       $hash = $this->dispatcher->getParam("hash");
 
       if(!$hash):
-        $this->response->redirect("{$this->rhyno_url}/login");
+        $this->response->redirect("{$this->rhyno_url}/login",true);
 
       elseif(!RequestCodes::findFirstByHash($hash)):
-        $this->response->redirect("{$this->rhyno_url}/login");
+        $this->response->redirect("{$this->rhyno_url}/login",true);
       endif;
 
       $form = new Form();
@@ -285,7 +285,7 @@ class LoginController extends ControllerBase
 
       $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
       $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
-      $user = ( $this->isEmail( $username ) == false ) ? Users::findFirstByUsername($username) : Users::findFirstByEmail($username);
+      $user = ( !$this->isEmail( $username ) ) ? Users::findFirstByUsername($username) : Users::findFirstByEmail($username);
 
       try
       {
