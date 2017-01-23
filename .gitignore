@@ -10,6 +10,8 @@ public/assets/manager/files/*
 
 public/assets/manager/images/avatar/*
 !public/assets/manager/images/avatar/placeholder/*
+!public/assets/manager/images/avatar/placeholder
+!public/assets/manager/images/avatar/placeholder/
 
 migrations/*
 migrations/*/*
