@@ -91,6 +91,8 @@ class FinanceExpensesController extends ControllerBase
         endforeach;
       endif;
 
+      $date = \DateTime::createFromFormat($this->rhyno_date, $this->request->getPost("date","string"));
+
       $exp = new Expenses;
         $exp->unique    = $this->uniqueCode("EXP");
         $exp->title     = $this->request->getPost("title","string");
@@ -98,7 +100,7 @@ class FinanceExpensesController extends ControllerBase
         $exp->category  = $this->request->getPost("category","int");
         $exp->file      = $filename ?: null;
         $exp->amount    = $this->request->getPost("amount","int");
-        $exp->date      = (new \DateTime($this->request->getPost("date","string")))->format("Y-m-d H:i:s");
+        $exp->date      = $date->format("Y-m-d H:i:s");
       $exp->save();
 
       $this->flags['toast']      = "success";
