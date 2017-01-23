@@ -2,7 +2,7 @@
   - LAMP | WAMP | MAMP
     - Apache
     - Mysql
-    - PHP ^5.5.*
+    - PHP 5.5.* or greater
   - [PhalconPHP](http://phalconphp.com/pt/download)
   - Apache AllowOverride ( Enables .htaccess )
 
