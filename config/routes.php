@@ -43,6 +43,13 @@ $router->add("/login/auth", [
   'action'     => 'login'
 ])->via(["POST"]);
 
+$router->add("/logout", [
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
+  'controller' => 'auth',
+  'action'     => 'logout',
+]);
+
 $router->add("/login/request/confirmation", [
   'controller' => 'login',
   'action'     => 'RequestCode'
@@ -58,13 +65,6 @@ $router->add("/login/verify/{hash:[a-zA-Z0-9\_\-\.]+}", [
   'action'     => 'verify'
 ])->via(["POST"]);
 # END   - LoginController
-
-# START - IndexController
-$router->add("/logout", [
-  'controller' => 'login',
-  'action'     => 'logout',
-]);
-# END   - IndexController
 
 # START - AjaxRequestController
 $router->add("/currencyRates", [
