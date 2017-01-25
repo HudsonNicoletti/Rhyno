@@ -30,21 +30,14 @@
       contentType: false,
       dataType: "json",
       cache: false,
-      beforeSend: function () {
-        if ($this.data("before") != false || $this.data("before") == undefined) {
-          Materialize.toast("Processing Your Request. This will take a few seconds ;)", 2200, "info");
-        }
-      },
       success: function (response) {
-
-        Materialize.toast(response.title, response.time, response.toast, function () {
-          response.redirect ? document.location = response.redirect : null;
-        });
+        if (response.data) {
+          Materialize.toast(response.data.message, response.data.redirect.time || 2500, response.data.label, function () {
+            response.data.redirect ? document.location = response.data.redirect.location : null;
+          });
+        }
 
         return false;
-      },
-      error: function () {
-        Materialize.toast(response.title, response.time, response.toast);
       }
     });
   }

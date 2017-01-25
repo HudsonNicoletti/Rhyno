@@ -5,9 +5,10 @@ namespace Api\Controllers;
 use Phalcon\Mvc\Controller,
     Api\Misc\ApiExceptions  as ApiException;
 
-use Api\Models\Users    as Users,
-    Api\Models\Team     as Team,
-    Api\Models\Clients  as Clients;
+use Api\Models\Users        as Users,
+    Api\Models\Team         as Team,
+    Api\Models\Clients      as Clients,
+    Api\Models\RequestCodes as RequestCodes;
 
 class AuthController extends ControllerBase
 {
@@ -27,20 +28,34 @@ class AuthController extends ControllerBase
       elseif(!$user->_):
         return ApiException::AccessDenied(null);
 
+      elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->admin ))):
+        return ApiException::AccessDenied(null);
+
       elseif(!password_verify( $password , $user->password )):
         return ApiException::AccessDenied("password");
 
+      elseif(!$this->security->checkToken()):
+        return ApiException::InvalidCsrfToken();
+
       else:
 
-        $this->session->set("kestt_session", $user->_);
+        $this->session->set($this->rhyno_token, $user->_);
 
-        $info = UserInfo::findFirstByUid($user->_);
-        if(!$info) { return ApiException::Unknown(); }
+        $team   = Team::findFirstByUid($user->_);
+        $client = Clients::findFirstByUid($user->_);
+
+        if(!$team && !$client)
+        {
+          return ApiException::Unknown();
+        }
+
+        $name = ( $team->name ?: $client->name );
 
         $this->flags['data'] = [
-          'status'    =>  "success",
-          'message'   =>  "Wellcome, {$info->name} !",
-          'redirect'  =>  ["/",0]
+          'status'    =>  true,
+          'label'     =>  "success",
+          'message'   =>  "Wellcome, {$name} !",
+          'redirect'  =>  (object)["location"=>"/","time"=>0]
         ];
 
       endif;
@@ -49,15 +64,17 @@ class AuthController extends ControllerBase
     catch(\Exception $e)
     {
       $this->flags['data'] = [
-        'status'  => "error",
-        'message' => $e->getMessage()
+        'status'  => false,
+        "label"   => "error",
+        'message' => $e->getMessage(),
+        'redirect'=> false
       ];
     }
 
-    return $this->response->setJsonContent($this->flags['data']);
+    return $this->response->setJsonContent($this->flags);
 
     $this->response->send();
-    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+      $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 
   public function LogoutAction()

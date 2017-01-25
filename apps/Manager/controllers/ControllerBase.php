@@ -133,7 +133,6 @@ class ControllerBase extends Controller
       $this->view->newNotifications = Notifications::find(["new = '1' AND receiver = '{$this->rhyno_user->_}'"]);
       $this->view->notifications    = $this->Notifications(4);
 
-      $this->view->date_format = $this->configuration->app->date_format;
       $this->view->navigation  = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/navigation.tpl"),[ 'nav' => $nav ]);
     }
     else
@@ -143,6 +142,8 @@ class ControllerBase extends Controller
       endif;
     }
 
+
+    $this->view->date_format = $this->configuration->app->date_format;
     $this->view->logo      = $this->configuration->app->logo;
     $this->view->pagetitle = $this->configuration->app->title;
     $this->view->staticUrl = $this->rhyno_url;

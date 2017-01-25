@@ -36,6 +36,13 @@ $router->add("/installer/createAccount", [
 # END   - Installer
 
 # START - LoginController
+$router->add("/login/auth", [
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
+  'controller' => 'auth',
+  'action'     => 'login'
+])->via(["POST"]);
+
 $router->add("/login/request/confirmation", [
   'controller' => 'login',
   'action'     => 'RequestCode'
