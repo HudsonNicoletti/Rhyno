@@ -26,7 +26,7 @@ class AuthController extends ControllerBase
         return ApiException::InvalidRequestMethod();
 
       elseif(!$user->_):
-        return ApiException::AccessDenied(null);
+        return ApiException::DoesNotExist("user");
 
       elseif(!in_array( $user->permission , range( $this->permissions->client, $this->permissions->admin ))):
         return ApiException::AccessDenied(null);
@@ -46,7 +46,7 @@ class AuthController extends ControllerBase
 
         if(!$team && !$client)
         {
-          return ApiException::Unknown();
+          return ApiException::DoesNotExist("user");
         }
 
         $name = ( $team->name ?: $client->name );
@@ -99,7 +99,7 @@ class AuthController extends ControllerBase
         return ApiException::EmptyInput("username");
 
       elseif(!$user):
-        return ApiException::DoesNotExist();
+        return ApiException::DoesNotExist("user");
 
       elseif(!$this->security->checkToken()):
         return ApiException::InvalidCsrfToken();
@@ -148,7 +148,7 @@ class AuthController extends ControllerBase
         'message' => "An E-Mail was sent to you! Please follow the instructions to create a new password.",
         'redirect'=> ["location"=>"{$this->rhyno_url}/login/confirmation/{$hash}","time"=>2500]
       ];
-      
+
     }
     catch (\Exception $e)
     {

@@ -11,6 +11,32 @@ class ApiExceptions extends \Phalcon\Exception
     throw new Exception("Invalid CSRF Token", 6);
   }
 
+  public static function CouldNotSave()
+  {
+    throw new Exception("Unable to save information to database, please try again.", 1);
+  }
+
+  public static function DoesNotExist($what)
+  {
+    switch ($what) {
+      case 'username':  $msg = "Username does not exist.";  break;
+      case 'user':      $msg = "User does not exist.";  break;
+      case 'email':     $msg = "E-Mail Address does not exist.";  break;
+      case 'invoice':   $msg = "Invoice does not exist.";  break;
+      case 'estimate':  $msg = "Estimate does not exist.";  break;
+      case 'project':   $msg = "Project does not exist.";  break;
+      case 'item':      $msg = "Item does not exist.";  break;
+      case 'client':    $msg = "Client does not exist.";  break;
+      case 'member':    $msg = "Team Member does not exist.";  break;
+      case 'expense':   $msg = "Expense does not exist.";  break;
+      case 'file':      $msg = "File does not exist.";  break;
+      case 'request':   $msg = "Request does not exist.";  break;
+      default:          $msg = "Data does not exist."; break;
+    }
+
+    throw new Exception($msg, 1);
+  }
+
   public static function InvalidEmailAddress()
   {
     throw new Exception("Invalid E-Mail Address", 1);
