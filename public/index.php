@@ -1,12 +1,9 @@
 <?php
-
+error_reporting(E_ALL);
 use Phalcon\Mvc\Application;
 
-function throwException() {
-  throw new \Exception("Couldn't require file.");
-}
-
-try {
+try
+{
 
   (file_exists(__DIR__ . '/../libraries/autoload.php')) ? require __DIR__ . '/../libraries/autoload.php' : $error = true;
 
