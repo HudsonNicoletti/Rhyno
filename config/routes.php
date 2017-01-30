@@ -51,7 +51,9 @@ $router->add("/logout", [
 ]);
 
 $router->add("/login/request/confirmation", [
-  'controller' => 'login',
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
+  'controller' => 'auth',
   'action'     => 'RequestCode'
 ])->via(["POST"]);
 
@@ -61,8 +63,10 @@ $router->add("/login/confirmation/{hash:[a-zA-Z0-9\_\-\.]+}", [
 ]);
 
 $router->add("/login/verify/{hash:[a-zA-Z0-9\_\-\.]+}", [
-  'controller' => 'login',
-  'action'     => 'verify'
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
+  'controller' => 'auth',
+  'action'     => 'verifycode'
 ])->via(["POST"]);
 # END   - LoginController
 

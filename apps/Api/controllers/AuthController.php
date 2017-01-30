@@ -5,6 +5,8 @@ namespace Api\Controllers;
 use Phalcon\Mvc\Controller,
     Api\Misc\ApiExceptions  as ApiException;
 
+use \Mustache_Engine as Mustache;
+
 use Api\Models\Users        as Users,
     Api\Models\Team         as Team,
     Api\Models\Clients      as Clients,
@@ -119,17 +121,24 @@ class AuthController extends ControllerBase
         return ApiException::CouldNotSave();
       }
 
+      switch ($user->permission)
+      {
+        case $this->permissions->client  : $name = Clients::findFirstByUid($user->_)->name; break;
+        case $this->permissions->team    : $name = Team::findFirstByUid($user->_)->name; break;
+        case $this->permissions->admin   : $name = Team::findFirstByUid($user->_)->name; break;
+      }
+
       # send email
       $this->mail->functions->From       = $this->configuration->mail->email;
       $this->mail->functions->FromName   = $this->configuration->mail->name;
 
-      $this->mail->functions->addAddress($user->email,  $user->name);
+      $this->mail->functions->addAddress($user->email,  $name);
       $this->mail->functions->Subject = "Password Rest Confirmation";
 
+      $this->mail->functions->AddEmbeddedImage("assets/manager/images/{$this->configuration->app->logo}", 'logo');
       $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
         'PASSWORD_RESET' => true,
         'SENDER'  => $this->configuration->app->title,
-        'LOGO'    => 'data: '.mime_content_type("assets/manager/images/{$this->configuration->app->logo}").';base64,'.base64_encode(file_get_contents("assets/manager/images/{$this->configuration->app->logo}")),
         'CODE'    => $code,
         'LINK'    => $this->request->getHttpHost().$this->rhyno_url."/login/confirmation/{$hash}",
         'DATE'    => (new \DateTime())->format($this->rhyno_date)
@@ -151,6 +160,72 @@ class AuthController extends ControllerBase
 
     }
     catch (\Exception $e)
+    {
+      $this->flags['data'] = [
+        'status'  => false,
+        "label"   => "error",
+        'message' => $e->getMessage(),
+        'redirect'=> false
+      ];
+    }
+
+    return $this->response->setJsonContent($this->flags);
+
+    $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
+  }
+
+  public function VerifyCodeAction()
+  {
+    $this->response->setContentType("application/json");
+
+    $hash = $this->dispatcher->getParam("hash","string");
+    $code = preg_replace('/\s+/', '', $this->request->getPost("code","string"));
+    $pass = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
+
+    $data = RequestCodes::findFirstByHash($hash);
+
+    try
+    {
+      if(!$this->request->isPost()):
+        return ApiException::InvalidRequestMethod();
+
+      elseif(!$this->request->getPost("code")):
+        return ApiException::WrongNumberOfParams("code");
+
+      elseif(!$data):
+        return ApiException::DoesNotExist("code");
+
+      elseif(!password_verify($code, $data->code)):
+        return ApiException::DoesNotMatch("code");
+
+      elseif(!$this->security->checkToken()):
+        return ApiException::InvalidCsrfToken();
+      endif;
+
+      # REMOVE THE REQUEST CODE
+      if(!$data->delete())
+      {
+        return ApiException::CouldNotRemove();
+      }
+
+      # UPDATE Password
+      $user = Users::findFirst($data->user);
+        $user->password = password_hash($pass , PASSWORD_BCRYPT );
+      if(!$user->save())
+      {
+        return ApiException::CouldNotUpdate();
+      }
+
+      # response
+      $this->flags['data'] = [
+        'status'  => true,
+        "label"   => "success",
+        'message' => "Your password has been reset! You will be redirected to the login screen.",
+        'redirect'=> ["location"=>"/login","time"=>2500]
+      ];
+    }
+    catch(\Exception $e)
     {
       $this->flags['data'] = [
         'status'  => false,

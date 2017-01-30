@@ -16,6 +16,21 @@ class ApiExceptions extends \Phalcon\Exception
     throw new Exception("Unable to save information to database, please try again.", 1);
   }
 
+  public static function CouldNotUpdate()
+  {
+    throw new Exception("Unable to update information to database, please try again.", 1);
+  }
+
+  public static function CouldNotRemove()
+  {
+    throw new Exception("Unable to remove information in database, please try again.", 1);
+  }
+
+  public static function CouldNotDelete()
+  {
+    throw new Exception("Unable to delete in server, please try again.", 1);
+  }
+
   public static function DoesNotExist($what)
   {
     switch ($what) {
@@ -31,6 +46,18 @@ class ApiExceptions extends \Phalcon\Exception
       case 'expense':   $msg = "Expense does not exist.";  break;
       case 'file':      $msg = "File does not exist.";  break;
       case 'request':   $msg = "Request does not exist.";  break;
+      case 'code':      $msg = "Request Code does not exist.";  break;
+      default:          $msg = "Data does not exist."; break;
+    }
+
+    throw new Exception($msg, 1);
+  }
+
+  public static function DoesNotMatch($what)
+  {
+    switch ($what) {
+      case 'code':      $msg = "The code given is incorrect, please verify your security code.";  break;
+      case 'password':  $msg = "The password given is incorrect, please verify and try again.";  break;
       default:          $msg = "Data does not exist."; break;
     }
 

@@ -130,7 +130,7 @@
 <div class="wrapper">
 
   <div class="card">
-    <img src="{{{LOGO}}}" class="logo"></img>
+    <img src="cid:logo" class="logo"></img>
     <div class="title-container">
       <h3>Password Recovery</h3>
       <span>Sent by {{SENDER}}</span>
