@@ -5,25 +5,16 @@ namespace Api\Controllers;
 use Phalcon\Mvc\Controller,
     Api\Misc\ApiExceptions  as ApiException;
 
-use Api\Models\Users    as Users,
-    Api\Models\Team     as Team,
-    Api\Models\Clients  as Clients;
+use Api\Models\Users       as Users,
+    Api\Models\Clients     as Clients,
+    Api\Models\Currencies  as Currencies,
+    Api\Models\Team        as Team;
 
 class AccountController extends ControllerBase
 {
-  public function onConstruct()
-  {
-    # testing out if this works
-    $this->response->setContentType("application/json");
-    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
-  }
   public function UpdateAction()
   {
-    // maby i dont need this
-    // # get the user
-    // $user    = Users::findFirst($this->rhyno_user->_);
-    // # see if the selected user is an tem member | admin , if not select as an client
-    // $account = (in_array($user->permission,[$this->permissions->team,$this->permissions->admin])) ? Team::findFirstByUid($user->_) : Clients::findFirstByUid($user->_)
+    $this->response->setContentType("application/json");
 
     $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
     $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
@@ -31,7 +22,7 @@ class AccountController extends ControllerBase
 
     try
     {
-      if(!$this->request->isPost() || !$this->request->isAjax()):
+      if(!$this->request->isPost()):
         return ApiException::InvalidRequestMethod();
 
       elseif(!$email):
@@ -43,7 +34,7 @@ class AccountController extends ControllerBase
       elseif($email != $this->rhyno_user->email && Users::findFirstByEmail($email)):
         return ApiException::RegisteredEmailAddress();
 
-      elseif($username != $u->username && Users::findFirstByUsername($username)):
+      elseif($username != $this->rhyno_user->username && Users::findFirstByUsername($username)):
         return ApiException::RegisteredUsername();
 
       elseif(!$this->security->checkToken()):
@@ -52,21 +43,21 @@ class AccountController extends ControllerBase
 
       # handle image change
       if($this->request->hasFiles()):
+        @unlink("assets/manager/images/avatar/{$this->rhyno_user_info->image}");
         foreach($this->request->getUploadedFiles() as $file):
           if($file->getError() != 0):
-            $this->flags['data']['redirect'] = ["{$this->rhyno_url}/account",2500];
+            $this->flags['data']['redirect'] = (object)["location"=>"{$this->rhyno_url}/account","time"=>2500];
             return ApiException::UploadError($file->getError());
           endif;
           $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
           $file->moveTo("assets/manager/images/avatar/{$filename}");
           $this->ResizeImage("assets/manager/images/avatar/{$filename}");
         endforeach;
-        @unlink("assets/manager/images/avatar/{$m->image}");
       endif;
 
       # update user info
       $this->rhyno_user->username   = $username;
-      $this->rhyno_user->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $u->password;
+      $this->rhyno_user->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $this->rhyno_user->password;
       $this->rhyno_user->email      = $email;
       if(!$this->rhyno_user->save()) { return ApiException::DBError(); }
 
@@ -90,7 +81,7 @@ class AccountController extends ControllerBase
         "status"  => true,
         "label"   => "success",
         "message" => "Account information successfully updated!",
-        "redirect"=> ["{$this->rhyno_url}/account",2500]
+        "redirect"=> (object)["location"=>"{$this->rhyno_url}/account","time"=>2500]
       ];
     }
     catch (\Exception $e)
@@ -98,12 +89,14 @@ class AccountController extends ControllerBase
       $this->flags['data'] = [
         "status"  => false,
         "label"   => "error",
-        "message" => $e->getMessage()
+        "message" => $e->getMessage(),
+        "redirect" => false
       ];
     }
 
-    return $this->response->setJsonContent($this->flags['data']);
+    return $this->response->setJsonContent($this->flags);
 
     $this->response->send();
+    $this->view->setRenderLevel(View::LEVEL_ACTION_VIEW);
   }
 }

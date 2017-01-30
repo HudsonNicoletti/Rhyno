@@ -41,6 +41,15 @@ class ControllerBase extends Controller
     $this->rhyno_id       = $this->session->get($this->rhyno_token);
     $this->rhyno_date     = $this->configuration->app->date_format;
     $this->rhyno_datetime = $this->configuration->app->datetime_format;
+
+    $user = Users::findFirst($this->rhyno_id);
+    # SET User data
+    $this->rhyno_user = $user;
+
+    $info = ( $this->rhyno_user->permission <= $this->permissions->client ) ? Clients::findFirstByUid($this->rhyno_user->_) : Team::findFirstByUid($this->rhyno_user->_);
+
+    # set team or client info
+    $this->rhyno_user_info = $info;
   }
 
   protected function isEmail($e)
@@ -53,5 +62,12 @@ class ControllerBase extends Controller
     $limit = ($prefix ? $limit - strlen($prefix) : $limit);
 
     return $prefix.str_shuffle(substr(md5(round(time().uniqid())), 0, $limit));
+  }
+
+  protected function ResizeImage($src,$dest=false,$params=["w"=>128,"h"=>128])
+  {
+    $image = new SimpleImage($src);
+    $image->adaptive_resize($params['w'], $params['h']);
+    (!$dest) ? $image->save() : $image->save($dest);
   }
 }

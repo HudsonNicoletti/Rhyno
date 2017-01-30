@@ -95,6 +95,8 @@ $router->add("/account", [
   'action'     => 'index',
 ]);
 $router->add("/account/update", [
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
   'controller' => 'account',
   'action'     => 'update',
 ])->via(["POST"]);

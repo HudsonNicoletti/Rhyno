@@ -17,3 +17,5 @@ migrations/*
 migrations/*/*
 
 .phalcon
+
+config/config.ini
