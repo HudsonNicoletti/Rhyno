@@ -355,8 +355,10 @@ $router->add("/team/remove/{member:[0-9]+}", [
 ]);
 
 $router->add("/team/new", [
+  'module'     => 'Api',
+  'namespace'  => 'Api\Controllers',
   'controller' => 'team',
-  'action'     => 'new',
+  'action'     => 'newmember',
 ])->via(["POST"]);
 
 $router->add("/team/update/{member:[0-9]+}", [
