@@ -1,10 +1,17 @@
 <?php
-error_reporting(E_ALL);
 use Phalcon\Mvc\Application;
 
-try {
+(new Phalcon\Debug)->listen();
 
-  (file_exists(__DIR__ . '/../libraries/autoload.php')) ? require __DIR__ . '/../libraries/autoload.php' : $error = true;
+try
+{
+
+  if(!file_exists(__DIR__ . '/../libraries/vendor/autoload.php')):
+    throw new \Exception("Composer Dependencies Not Installed", 1);
+  endif;
+
+  #   Require Composerr
+  require __DIR__ . '/../libraries/vendor/autoload.php';
 
   #   Include services
   require __DIR__ . '/../config/services.php';
@@ -18,17 +25,7 @@ try {
   echo $application->handle()->getContent();
 
 }
-catch (\Exception $e) {
-
-  $uri = rtrim($cf->application->baseUri,'/');
-
-  if($cf->debug->active)
-  {
-    echo $e->getMessage();
-  }
-  else
-  {
-    header("Location: {$uri}/error/internal");
-  }
-
+catch (\Exception $e)
+{
+  echo $e->getMessage();
 }

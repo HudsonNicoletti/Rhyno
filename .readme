@@ -1,28 +1,22 @@
-# REQUIREMENTS
+# Rhyno Project Manager
+
+### INSTALL
+```shell
+$ cd libraries
+$ composer install
+```
+### REQUIREMENTS
+  - Composer
   - LAMP | WAMP | MAMP
     - Apache
     - Mysql
-    - PHP 5.5.* or greater
-  - [PhalconPHP](http://phalconphp.com/pt/download)
-  - Apache AllowOverride ( Enables .htaccess )
+    - PHP 7.0
+  - [PhalconPHP](https://phalconphp.com/en/download)
+  - Apache AllowOverride
 
+### DATABASE
+Uses Migrations from Phalcon's Devtools
 
-# INSTALLATION
-  Rhyno requires [PhalconPHP](http://phalconphp.com/pt/download) v3.0+ to run.
-
-  1. Extract files to server
-  2. Go to `www.yourdomainname.com/installer`
-  3. Folllow 3 step instructions and you're done!
-
--- OR --
-
-  1. install rhyno.sql
-
-```sh
-    cd libraries/ && composer install
+```shell
+$ phalcon migration --action=run --migrations=.phalcon/migrations --data=always
 ```
-
-```sh
-    cd config && nano config.ini
-```
-     under [mail] and [database] config as you need

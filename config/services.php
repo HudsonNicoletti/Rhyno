@@ -1,6 +1,7 @@
 <?php
 
 use Phalcon\Mvc\Dispatcher\Exception  as DispatchException,
+    Phalcon\Http\Response\Cookies     as CookieAdapter,
     Phalcon\Session\Adapter\Files     as SessionAdapter,
     Phalcon\Db\Adapter\Pdo\Mysql      as DbAdapter,
     Phalcon\Mvc\Dispatcher            as PhDispatcher,
@@ -10,10 +11,11 @@ use Phalcon\Mvc\Dispatcher\Exception  as DispatchException,
     Phalcon\Config\Adapter\Ini,
     Phalcon\DI\FactoryDefault,
     Phalcon\Mvc\Router,
-    Phalcon\Dispatcher;
+    Phalcon\Dispatcher,
+    Phalcon\Crypt;
 
 $di = new FactoryDefault();
-$cf = new Ini("config.ini");
+$cf = new Ini( __DIR__ . "/config.ini");
 
 #    The URL component is used to generate all kinds of URLs in the application
 $di['url'] = function() use ($cf){
@@ -23,12 +25,34 @@ $di['url'] = function() use ($cf){
     return $url;
 };
 
+#   Database connection
+$di['db'] = function() use ($cf) {
+  return new DbAdapter([
+    "host"      => $cf->database->host,
+    "username"  => $cf->database->username,
+    "password"  => $cf->database->password,
+    "dbname"    => $cf->database->dbname,
+    "charset"   => $cf->database->charset
+  ]);
+};
+
 #   Starts the session the first time some component requests the session service
 $di['session'] = function (){
     $session = new SessionAdapter();
     $session->start();
-
     return $session;
+};
+
+$di['cookies'] = function() {
+    $cookies = new CookieAdapter;
+    $cookies->useEncryption(true);
+    return $cookies;
+};
+
+$di['crypt'] = function() use ($cf){
+    $crypt = new Crypt;
+    $crypt->setKey($cf->application->token);
+    return $crypt;
 };
 
 #   Handles 404
@@ -52,19 +76,16 @@ $di['dispatcher'] = function () {
     return $dispatcher;
 };
 
-$di['configuration'] = function () use ($cf) {
+$di['app'] = function () use ($cf) {
     return (object)[
-      "database"      => $cf->database ,
+      "database"      => $cf->database,
       "mail"          => $cf->mail,
-      "app"           => $cf->application,
+      "data"          => $cf->application,
       "taxes"         => $cf->taxes,
       "paypal"        => $cf->paypal,
       "stripe"        => $cf->stripe,
-      "team_crud"     => $cf->team_crud,
-      "client_crud"   => $cf->client_crud,
       "debug"         => $cf->debug,
-      "team_notification"   => $cf->team_notification,
-      "client_notification" => $cf->client_notification,
+      "permission"    => $cf->permissions,
     ];
 };
 
@@ -84,11 +105,7 @@ $di['mail'] = function () use ($cf) {
     $mail->Port         = $cf->mail->port;
 
     #   Pass as object only MAIL config and PHPMailer Functions.
-    return (object)[
-      "name"      => $cf->mail->name ,
-      "email"     => $cf->mail->email ,
-      "functions" => $mail
-    ];
+    return $mail;
 };
 
 #   Configure system login permissions
@@ -102,7 +119,7 @@ $di['paypal'] = function () use ($cf) {
 
     $api->setConfig([
       'mode'                     =>  $cf->paypal->mode,
-      'http.ConnectionTimeOut'   =>  100,
+      'http.ConnectionTimeOut'   =>  $cf->paypal->timeout,
       'log.LogEnabled'           =>  false,
       'log.FileName'             =>  '',
       'log.LogLevel'             =>  'FINE',
@@ -115,16 +132,6 @@ $di['paypal'] = function () use ($cf) {
   {
     return false;
   }
-};
-
-#   Configure system login permissions
-$di['permissions'] = function () use ($cf) {
-    return $cf->permissions;
-};
-
-#   Configure system Logs
-$di['logs'] = function () use ($cf) {
-    return $cf->logs;
 };
 
 #    Registering a router

@@ -1,13 +1,13 @@
 {
   "config": {
-    "vendor-dir": "./"
+    "vendor-dir": "./vendor/"
   },
 
   "require": {
     "mustache/mustache"       : "*",
     "phpmailer/phpmailer"     : "*",
     "paypal/rest-api-sdk-php" : "*",
-    "shekarsiri/simpleimage" : "*",
-    "stripe/stripe-php"       : "^3.23"
+    "shekarsiri/simpleimage"  : "*",
+    "stripe/stripe-php"       : "*"
   }
 }
