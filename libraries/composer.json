@@ -3,11 +3,16 @@
     "vendor-dir": "./vendor/"
   },
 
+  "require-global": {
+    "phpunit/phpunit"         : "5.0.0"
+  },
+
   "require": {
     "mustache/mustache"       : "*",
     "phpmailer/phpmailer"     : "*",
     "paypal/rest-api-sdk-php" : "*",
     "shekarsiri/simpleimage"  : "*",
-    "stripe/stripe-php"       : "*"
+    "stripe/stripe-php"       : "*",
+    "phalcon/incubator"       : "dev-master"
   }
 }
