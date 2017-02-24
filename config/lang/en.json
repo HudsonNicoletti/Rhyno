@@ -1,1 +1,49 @@
-{}
+{
+  "global": {
+    "labels": {
+      "name": "Name",
+      "email": "E-Mail Address",
+      "username": "Username",
+      "password": "Password",
+      "password_confirmation": "Password Confirmation",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "register": "Register",
+      "login": "Login",
+      "logout": "Logout",
+      "phone": "Phone",
+      "message": "Message",
+      "send": "Send",
+      "address": "Address"
+    }
+  },
+  "api": {
+    "exception": {
+      "InvalidCsrfToken": "Invalid Security Token",
+      "InvalidEmailAddress": "Invalid E-Mail Address",
+      "WrongNumberOfParams": "Wrong number of parameters",
+      "InvalidRequestMethod": "Invalid Request Method",
+      "RegisteredEmailAddress": "E-Mail already in use, please use a different e-mail address",
+      "RegisteredUsername": "Username already in use, please use a different username",
+      "EmptyInput": "The fields:<u><b>{{empty_fields}}</b></u> can't be left empty. Please fill out the fields to continue.",
+      "Unreachable": "Server was unable to reach the request in the database",
+      "AccessDenied": "Sorry, you don't have access to the dashbord!",
+      "PasswordDenied": "Sorry, you don't have the right authorazation access to the dashbord!",
+      "DoesNotMatch": "Sorry, the <u>{{confirmation}}</u> field does not match the <u>{{required}}</u> field !",
+      "Unknown": "Something went wrong!",
+      "UploadError": {
+        "1": "The file exceeded the max file size accepted!",
+        "2": "The file exceeded the max file size accepted!",
+        "3": "The file was only partially uploaded!",
+        "4": "Unable to upload file!",
+        "6": "Missing temporary folder!",
+        "7": "Failed to write file to disk!",
+        "8": "A  extension conflicted and stopped the file upload.",
+        "default": "No file was submited!"
+      }
+    },
+    "success": {
+
+    }
+  }
+}

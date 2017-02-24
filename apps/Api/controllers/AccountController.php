@@ -2,8 +2,10 @@
 
 namespace Api\Controllers;
 
-use Phalcon\Mvc\Controller,
-    Api\Misc\ApiExceptions  as ApiException;
+use Phalcon\Mvc\Controller;
+
+use Api\Misc\ApiExceptions  as ApiException,
+    Api\Misc\ApiFunctions   as ApiFunctions;
 
 use Api\Models\Users       as Users,
     Api\Models\Clients     as Clients,
@@ -16,25 +18,31 @@ class AccountController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $username = preg_replace('/\s+/', '', $this->request->getPost("username","string"));
-    $password = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
-    $email    = preg_replace('/\s+/', '', $this->request->getPost("email","email"));
+    $ApiFunctions = new ApiFunctions;
+
+    $inputs = $ApiFunctions->StripSpaces([
+      "username" => $this->request->getPost("username","string"),
+      "password" => $this->request->getPost("password","string"),
+      "email"    => $this->request->getPost("email","email"),
+    ]);
 
     try
     {
       if(!$this->request->isPost()):
         return ApiException::InvalidRequestMethod();
 
-      elseif(!$email):
-        return ApiException::EmptyInput("E-Mail");
+      elseif(!$inputs->email):
+        return ApiException::EmptyInput([
+          (!$inputs->email ? $this->rhyno_translate->global->labels->email : null )
+        ]);
 
-      elseif(!$this->isEmail($email)):
+      elseif(!$ApiFunctions->isEmail($email)):
         return ApiException::InvalidEmailAddress();
 
-      elseif($email != $this->rhyno_user->email && Users::findFirstByEmail($email)):
+      elseif($inputs->email != $this->rhyno_user->email && Users::findFirstByEmail($inputs->email)):
         return ApiException::RegisteredEmailAddress();
 
-      elseif($username != $this->rhyno_user->username && Users::findFirstByUsername($username)):
+      elseif($inputs->username != $this->rhyno_user->username && Users::findFirstByUsername($inputs->username)):
         return ApiException::RegisteredUsername();
 
       elseif(!$this->security->checkToken()):
@@ -51,15 +59,14 @@ class AccountController extends ControllerBase
           endif;
           $filename = substr(sha1(uniqid()), 0, 12).'.'.$file->getExtension();
           $file->moveTo("assets/manager/images/avatar/{$filename}");
-          $this->ResizeImage("assets/manager/images/avatar/{$filename}");
+          $ApiFunctions->ResizeImage("assets/manager/images/avatar/{$filename}");
         endforeach;
       endif;
 
       # update user info
-      $this->rhyno_user->username   = $username;
-      $this->rhyno_user->password   = ($password != null ) ? password_hash($password, PASSWORD_BCRYPT ) : $this->rhyno_user->password;
-      $this->rhyno_user->email      = $email;
-      if(!$this->rhyno_user->save()) { return ApiException::DBError(); }
+      $this->rhyno_user->username   = $inputs->username;
+      $this->rhyno_user->password   = ($inputs->password != null ) ? password_hash($inputs->password, PASSWORD_BCRYPT ) : $this->rhyno_user->password;
+      $this->rhyno_user->email      = $inputs->email;
 
       # update team|client info
       $this->rhyno_user_info->name      = $this->request->getPost("name","string");
@@ -74,8 +81,13 @@ class AccountController extends ControllerBase
       $this->rhyno_user_info->currency  = $this->request->getPost("currency","int");
       $this->rhyno_user_info->company   = $this->request->getPost("company","string");
       $this->rhyno_user_info->role      = $this->request->getPost("role","string");
-      $this->rhyno_user_info->image     = ($filename ?: $this->rhyno_user_info->image);
-      if(!$this->rhyno_user_info->save()) { return ApiException::DBError(); }
+      $this->rhyno_user_info->image     = $filename ?? $this->rhyno_user_info->image;
+
+      if(!$this->rhyno_user->save()):
+        return ApiException::CouldNotSave();
+      elseif(!$this->rhyno_user_info->save()):
+        return ApiException::CouldNotSave();
+      endif;
 
       $this->flags['data'] = [
         "status"  => true,

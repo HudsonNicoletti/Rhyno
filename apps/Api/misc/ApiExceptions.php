@@ -1,200 +1,125 @@
 <?php
-
 namespace Api\Misc;
 
 use \Phalcon\Exception;
 
+use Api\Misc\ApiFunctions as ApiFunctions;
+
+use Mustache_Engine as Mustache;
+
 class ApiExceptions extends \Phalcon\Exception
 {
-  public static function InvalidCsrfToken()
+  public function InvalidCsrfToken()
   {
-    throw new Exception("Invalid CSRF Token", 6);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->InvalidCsrfToken);
   }
 
-  public static function CouldNotSave()
+  public function CouldNotRegister()
   {
-    throw new Exception("Unable to save information to database, please try again.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->CouldNotRegister);
   }
 
-  public static function CouldNotUpdate()
+  public function CouldNotSave()
   {
-    throw new Exception("Unable to update information to database, please try again.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->CouldNotSave);
   }
 
-  public static function CouldNotRemove()
+  public function InvalidEmailAddress()
   {
-    throw new Exception("Unable to remove information in database, please try again.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->InvalidEmailAddress);
   }
 
-  public static function CouldNotDelete()
+  public function WrongNumberOfParams()
   {
-    throw new Exception("Unable to delete in server, please try again.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->WrongNumberOfParams);
   }
 
-  public static function DoesNotExist($what)
+  public function InvalidRequestMethod()
   {
-    switch ($what) {
-      case 'username':  $msg = "Username does not exist.";  break;
-      case 'user':      $msg = "User does not exist.";  break;
-      case 'email':     $msg = "E-Mail Address does not exist.";  break;
-      case 'invoice':   $msg = "Invoice does not exist.";  break;
-      case 'estimate':  $msg = "Estimate does not exist.";  break;
-      case 'project':   $msg = "Project does not exist.";  break;
-      case 'item':      $msg = "Item does not exist.";  break;
-      case 'client':    $msg = "Client does not exist.";  break;
-      case 'member':    $msg = "Team Member does not exist.";  break;
-      case 'expense':   $msg = "Expense does not exist.";  break;
-      case 'file':      $msg = "File does not exist.";  break;
-      case 'request':   $msg = "Request does not exist.";  break;
-      case 'code':      $msg = "Request Code does not exist.";  break;
-      default:          $msg = "Data does not exist."; break;
-    }
-
-    throw new Exception($msg, 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->InvalidRequestMethod);
   }
 
-  public static function DoesNotMatch($what)
+  public function RegisteredEmailAddress()
   {
-    switch ($what) {
-      case 'code':      $msg = "The code given is incorrect, please verify your security code.";  break;
-      case 'password':  $msg = "The password given is incorrect, please verify and try again.";  break;
-      default:          $msg = "Data does not exist."; break;
-    }
-
-    throw new Exception($msg, 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->RegisteredEmailAddress);
   }
 
-  public static function InvalidEmailAddress()
+  public function RegisteredUsername()
   {
-    throw new Exception("Invalid E-Mail Address", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->RegisteredUsername);
   }
 
-  public static function WrongNumberOfParams()
+  /*
+  * @param array $fields
+  * @throws Exception Required fields
+  *
+  * @example EmptyInput([ (!$name ? $this->translate->global->labels->name : null ) ])
+  */
+  public function EmptyInput(array $fields)
   {
-    throw new Exception("Wrong number of parameters", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+
+    $field_template   = "{{#fields}} {{.}},{{/fields}}";
+    $empty_fields  = (new Mustache)->render( $field_template , [
+      'fields' => array_filter($fields),
+    ]);
+    $empty_fields = rtrim($empty_fields,",");
+
+    $rendered_translation  = (new Mustache)->render( $translate->api->exception->EmptyInput , [
+      'empty_fields' => $empty_fields,
+    ]);
+
+    throw new Exception($rendered_translation);
   }
 
-  public static function InvalidRequestMethod()
+  public function Unreachable()
   {
-    throw new Exception("Invalid Request Method", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->Unreachable);
   }
 
-  public static function RegisteredEmailAddress()
+  public function AccessDenied()
   {
-    throw new Exception("E-Mail already in use, please use a different e-mail address.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->AccessDenied);
   }
 
-  public static function RegisteredUsername()
+  public function PasswordDenied($type)
   {
-    throw new Exception("Username already in use, please use a different username.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->PasswordDenied);
   }
 
-  public static function EmptyInput($field)
+  public function Unknown()
   {
-    if(is_array($field))
-    {
-      $fl = "";
-      foreach ($field as $f){ $fl .= " {$f},"; }
-      $fl = rtrim($fl,",");
-      $message = "The &nbsp;<u><b>{$fl}</u></b>&nbsp; fields can't be left empty. Please fill out the fields to continue.";
-    }
-    else
-    {
-      $message = "The &nbsp;<u><b>{$field}</u></b>&nbsp; field can't be left empty. Please fill out the field to continue.";
-    }
-    throw new Exception($message, 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->Unknown);
   }
 
-  public static function Unreachable()
+  public function DoesNotMatch(string $first_field, string $second_field)
   {
-    throw new Exception("Server was unable to reach the request in the database.", 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+
+    $rendered_translation  = (new Mustache)->render( $translate->api->exception->DoesNotMatch , [
+      'confirmation' => $first_field,
+      'required'     => $second_field
+    ]);
+
+    throw new Exception($rendered_translation);
   }
 
-  public static function DBError()
+  public function UploadError($level = 0)
   {
-    throw new Exception("Unable to save information to database.", 1);
-  }
-
-  public static function NotIncluded($a)
-  {
-    if(is_array($a))
-    {
-      $as = "";
-      foreach ($a as $s){ $as .= " {$s},"; }
-      $as = rtrim($as,",");
-
-      $msg = "Unable to include: &nbsp;<u><b>{$as}</b></u>&nbsp;";
-    }
-    else
-    {
-      $msg = "Unable to include: &nbsp;<u><b>{$a}</b></u>&nbsp;";
-    }
-    throw new Exception($msg, 1);
-  }
-
-  public static function NotificationError($user)
-  {
-    if(is_array($user))
-    {
-      $users = "";
-      foreach ($user as $u){ $users .= " {$u},"; }
-      $users = rtrim($users,",");
-
-      $msg = "Unable to create notifications for the users: &nbsp;<u><b>{$users}</b></u>&nbsp;";
-    }
-    else
-    {
-      $msg = "Unable to create notification for the user: &nbsp;<u><b>{$user}</b></u>&nbsp;";
-    }
-    throw new Exception($msg, 1);
-  }
-
-  public static function EmailSendError($email)
-  {
-    if(is_array($email))
-    {
-      $emails = "";
-      foreach ($email as $e){ $emails .= " {$e},"; }
-      $emails = rtrim($emails,",");
-
-      $msg = "Unable to send e-mail notifications to: &nbsp;<b><u>{$emails}</u></b>&nbsp;";
-    }
-    else
-    {
-      $msg = "Unable to send e-mail notification to &nbsp;<b><u>{$email}</u></b>&nbsp;";
-    }
-    throw new Exception($msg, 1);
-  }
-
-  public static function AccessDenied($type)
-  {
-    switch ($type) {
-      case null: $str = "Sorry, you don't have access to the dashbord!";  break;
-      case "password": $str = "Sorry, you don't have the right authorazation access to the dashbord!";  break;
-    }
-    throw new Exception("Sorry, you don't have access to the dashbord!", 1);
-  }
-
-
-  public static function Unknown()
-  {
-    throw new Exception("Somthing went wrong!", 1);
-  }
-
-  public static function UploadError($level = 0)
-  {
-    switch ($level)
-    {
-      case 1 : $e = "The file exceeded the max file size accepted!"; break;
-      case 2 : $e = "The file exceeded the max file size accepted!"; break;
-      case 3 : $e = "The file was only partially uploaded!"; break;
-      case 4 : $e = "Unable to upload file!"; break;
-      case 6 : $e = "Missing temporary folder!"; break;
-      case 7 : $e = "Failed to write file to disk!"; break;
-      case 8 : $e = "A PHP extension conflicted and stopped the file upload."; break;
-      default : $e = "No file was submited!"; break;
-    }
-    throw new Exception($e, 1);
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->UploadError[$level ?? "default"]);
   }
 
 }
