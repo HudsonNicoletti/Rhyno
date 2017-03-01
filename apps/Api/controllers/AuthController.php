@@ -21,7 +21,6 @@ class AuthController extends ControllerBase
     $this->response->setContentType("application/json");
 
     $ApiFunctions  = new ApiFunctions;
-    $ApiExceptions = new ApiExceptions;
     $permission    = $this->permissions;
 
     try
@@ -41,15 +40,21 @@ class AuthController extends ControllerBase
       /* user data */
       $user = (!$ApiFunctions->isEmail($inputs->username)) ? Users::findFirstByUsername($inputs->username) : Users::findFirstByEmail($inputs->username);
 
-      /* throws exeption if false */
-      $ApiFunctions->CheckForFalse([
-        ["InvalidRequestMethod" => $this->request->isPost()],
-        ["AccessDenied"         => $user],
-        ["AccessDenied"         => in_array( $user->permission , range( $permission->client, $permission->admin ))],
-        ["PasswordDenied"       => password_verify( $password , $user->password )],
-        ["InvalidCsrfToken"     => $this->security->checkToken()],
-      ]);
+      if(!$this->request->isPost()):
+        return ApiException::InvalidRequestMethod();
 
+      elseif(!$user):
+        return ApiException::AccessDenied();
+
+      elseif(!in_array( $user->permission , range( $permission->client, $permission->admin ))):
+        return ApiException::AccessDenied();
+
+      elseif(!password_verify( $password , $user->password )):
+        return ApiException::PasswordDenied();
+
+      elseif(!$this->security->checkToken()):
+        return ApiException::InvalidCsrfToken();
+      else:
 
         $this->session->set($this->rhyno_token, $user->_);
 
@@ -69,7 +74,8 @@ class AuthController extends ControllerBase
           'message'   =>  "Wellcome, {$name} !",
           'redirect'  =>  (object)["location"=>"/","time"=>0]
         ];
-
+        
+      endif;
     }
     catch(\Exception $e)
     {

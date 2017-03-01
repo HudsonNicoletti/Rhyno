@@ -108,7 +108,6 @@ class ApiFunctions
   */
   public function CheckForNull(array $inputs)
   {
-    $ApiExceptions = new ApiExceptions;
     $fields = [];
     foreach ($inputs as $key => $value)
     {
@@ -117,31 +116,7 @@ class ApiFunctions
         array_push($fields, $key );
       }
     }
-    return (count($fields) > 0) ? $ApiExceptions->EmptyInput($fields) : true;
+    return (count($fields) > 0) ? $ApiExceptions::EmptyInput($fields) : true;
   }
-
-  /*
-  * @param  array  $inputs gets inputs
-  * @return boolean  if none is null
-  * @throws EmptyInput if any is null
-  * @example $ApiFunctions->CheckForNull([ $this->rhyno_translate->global->labels->username => $this->request->getPost("username","string") ]);
-  */
-  public function CheckForFalse(array $fields)
-  {
-    $ApiExceptions = new ApiExceptions;
-    foreach ($fields as $criteria)
-    {
-      foreach ($criteria as $exception => $clause)
-      {
-        if(!$clause || $clause == null || $clause == undefined|| $clause == ""  || $clause == false || $clause === false )
-        {
-          return $ApiExceptions->$exception."()"; break;
-        }
-      }
-    }
-
-    return  true;
-  }
-
 
 }

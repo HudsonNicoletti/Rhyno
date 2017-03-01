@@ -9,49 +9,49 @@ use Mustache_Engine as Mustache;
 
 class ApiExceptions extends \Phalcon\Exception
 {
-  public function InvalidCsrfToken()
+  public static function InvalidCsrfToken()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->InvalidCsrfToken);
   }
 
-  public function CouldNotRegister()
+  public static function CouldNotRegister()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->CouldNotRegister);
   }
 
-  public function CouldNotSave()
+  public static function CouldNotSave()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->CouldNotSave);
   }
 
-  public function InvalidEmailAddress()
+  public static function InvalidEmailAddress()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->InvalidEmailAddress);
   }
 
-  public function WrongNumberOfParams()
+  public static function WrongNumberOfParams()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->WrongNumberOfParams);
   }
 
-  public function InvalidRequestMethod()
+  public static function InvalidRequestMethod()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->InvalidRequestMethod);
   }
 
-  public function RegisteredEmailAddress()
+  public static function RegisteredEmailAddress()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->RegisteredEmailAddress);
   }
 
-  public function RegisteredUsername()
+  public static function RegisteredUsername()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->RegisteredUsername);
@@ -63,7 +63,7 @@ class ApiExceptions extends \Phalcon\Exception
   *
   * @example EmptyInput([ (!$name ? $this->translate->global->labels->name : null ) ])
   */
-  public function EmptyInput(array $fields)
+  public static function EmptyInput(array $fields)
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
 
@@ -80,31 +80,31 @@ class ApiExceptions extends \Phalcon\Exception
     throw new Exception($rendered_translation);
   }
 
-  public function Unreachable()
+  public static function Unreachable()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->Unreachable);
   }
 
-  public function AccessDenied()
+  public static function AccessDenied()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->AccessDenied);
   }
 
-  public function PasswordDenied($type)
+  public static function PasswordDenied($type)
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->PasswordDenied);
   }
 
-  public function Unknown()
+  public static function Unknown()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->Unknown);
   }
 
-  public function DoesNotMatch(string $first_field, string $second_field)
+  public static function DoesNotMatch(string $first_field, string $second_field)
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
 
@@ -116,7 +116,7 @@ class ApiExceptions extends \Phalcon\Exception
     throw new Exception($rendered_translation);
   }
 
-  public function UploadError($level = 0)
+  public static function UploadError($level = 0)
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->UploadError[$level ?? "default"]);
