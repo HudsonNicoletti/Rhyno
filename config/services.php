@@ -135,12 +135,14 @@ $di['paypal'] = function () use ($cf) {
 };
 
 #    Registering a router
-$di['router'] = function () {
+$di['router'] = function () use ($cf) {
     $router = new Router();
 
     $router->setDefaultModule('Manager');
     $router->setDefaultNamespace('Manager\Controllers');
     $router->removeExtraSlashes(true);
+
+    $rhyno_url = rtrim($cf->application->baseUri,'/');
 
     require( "routes.php" );
 
