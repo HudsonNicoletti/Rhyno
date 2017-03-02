@@ -142,8 +142,6 @@ $di['router'] = function () use ($cf) {
     $router->setDefaultNamespace('Manager\Controllers');
     $router->removeExtraSlashes(true);
 
-    $rhyno_url = rtrim($cf->application->baseUri,'/');
-
     require( "routes.php" );
 
     return $router;
