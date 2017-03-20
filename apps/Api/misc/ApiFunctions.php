@@ -1,7 +1,8 @@
 <?php
 namespace Api\Misc;
 
-use abeautifulsite\SimpleImage as SimpleImage;
+use Mustache_Engine as Mustache,
+    abeautifulsite\SimpleImage as SimpleImage;
 
 use Api\Misc\ApiExceptions as ApiExceptions;
 
@@ -117,6 +118,137 @@ class ApiFunctions
       }
     }
     return (count($fields) > 0) ? $ApiExceptions::EmptyInput($fields) : true;
+  }
+
+  /*
+  * @param  string  $date gets date to output
+  * @param  boolean  $time gets date_time to output
+  * @return \DateTime
+  */
+  public function getDate($date = "now" , $time = false)
+  {
+    $di      = \Phalcon\DI::getDefault();
+    $app     = $di['app'];
+
+    $date_format = (!$time) ? $app->data->date_format : $app->data->datetime_format;
+
+    return \DateTime::createFromFormat($date_format, $date);
+  }
+
+
+  /*
+  * @param  string  $date gets date to output
+  * @param  boolean  $time gets date_time to output
+  * @return \DateTime
+  */
+  public function HandleSession()
+  {
+    $di       = \Phalcon\DI::getDefault();
+    $app      = $di['app'];
+    $session  = $di['session'];
+    $router   = $di['router'];
+    $response = $di['response'];
+
+    $current_controller = $router->getControllerName();
+
+    if($session->has($app->data->token))
+    {
+      (!$current_controller === 'login') ?: $response->redirect("/index",true);
+    }
+    else
+    {
+      (!$current_controller != 'login') ?: $response->redirect("/login",true);
+    }
+
+    return $session->get($app->data->token) ?? false ;
+  }
+  /*
+  * @param  string  $date gets date to output
+  * @param  boolean  $time gets date_time to output
+  * @return \DateTime
+  */
+  public function HandleNavigation(int $permissionLevel)
+  {
+    $di       = \Phalcon\DI::getDefault();
+    $app      = $di['app'];
+    $session  = $di['session'];
+    $router   = $di['router'];
+    $response = $di['response'];
+
+    $cont = $this->dispatcher->getControllerName();
+      # Define as TeamController
+      $team = ["team","departments"];
+      $proj = ["projects","projectcategories","projectfiles","projectrequests","projectinvoices","projectestimates","projectpayments"];
+      $sett = ["settings","settingsadministrators","settingspermissions","settingsnotifications","settingspayments","settingsemail","settingsserver"];
+      $fina = ["finance","financeexpenses"];
+
+    switch ($permissionLevel)
+    {
+      case $app->permissions->admin:
+        $nav = [
+          ["active"=> ($cont === "index"),          "href" => "/",         "label" => "Dashboard"],
+          ["active"=> ($cont === "tasks"),          "href" => "/tasks",    "label" => "My Tasks" ],
+          ["active"=> ($cont === "tickets"),        "href" => "/tickets",  "label" => "Tickets"  ],
+          ["active"=> (in_array($cont,$team,true)), "href" => "/team",     "label" => "Team"     ],
+          ["active"=> ($cont === "clients"),        "href" => "/clients",  "label" => "Clients"  ],
+          ["active"=> (in_array($cont,$proj,true)), "href" => "/projects", "label" => "Projects" ],
+          ["active"=> (in_array($cont,$fina,true)), "href" => "/finance",  "label" => "Finance"  ],
+          ["active"=> (in_array($cont,$sett,true)), "href" => "/settings", "label" => "Settings" ],
+        ];
+      break;
+      case $app->permissions->team:
+
+      break;
+      case $app->permissions->client:
+
+      break;
+    }
+  }
+
+  /*
+  * @param  array  $headers gets email headers
+  * @return boolean  if e-mail sent
+  * @throws EmailSendError if e-mail not sent
+  *
+  * @example $ApiFunctions->sendEmail([
+  *  "to"    =>  [ "name"  => $name,
+  *                "email" => $email ],
+  *  "subject" => "Password Rest Confirmation",
+  *  "body"    => $body,
+  *  ]);
+  */
+  public function sendEmail(array $headers)
+  {
+    $di      = \Phalcon\DI::getDefault();
+    $mail    = $di['mail'];
+    $app     = $di['app'];
+
+    $from = $headers['from'];
+    $to   = $headers['to'];
+
+    if(!$from)
+    {
+      $from = [ "name" =>  $app->mail->name ,"email" => $app->mail->email ];
+    }
+
+    # send email
+    $mail->From       = $from['email'];
+    $mail->FromName   = $from['name'];
+
+    $mail->addAddress($to['email'],  $to['name']);
+    $mail->Subject = $headers['subject'];
+
+    $mail->AddEmbeddedImage("assets/manager/images/{$app->data->logo}", 'logo');
+    $mail->Body = $headers['body'];
+
+    if(!$mail->send())
+    {
+      return ApiException::EmailSendError($to['email']);
+    }
+    else {
+      return true;
+    }
+    $mail->ClearAddresses();
   }
 
 }

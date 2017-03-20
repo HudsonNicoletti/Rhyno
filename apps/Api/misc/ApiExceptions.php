@@ -27,6 +27,18 @@ class ApiExceptions extends \Phalcon\Exception
     throw new Exception($translate->api->exception->CouldNotSave);
   }
 
+  public static function CouldNotRemove()
+  {
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->CouldNotRemove);
+  }
+
+  public static function CouldNotUnlink()
+  {
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->CouldNotUnlink);
+  }
+
   public static function InvalidEmailAddress()
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
@@ -96,6 +108,12 @@ class ApiExceptions extends \Phalcon\Exception
   {
     $translate = (new ApiFunctions)->LanguageSetup()->translate;
     throw new Exception($translate->api->exception->PasswordDenied);
+  }
+
+  public static function SecurityCodeDenied($type)
+  {
+    $translate = (new ApiFunctions)->LanguageSetup()->translate;
+    throw new Exception($translate->api->exception->SecurityCodeDenied);
   }
 
   public static function Unknown()

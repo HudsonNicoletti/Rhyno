@@ -1,0 +1,53 @@
+{
+  "team": {
+    "tickets" : {
+      "update": true,
+      "delete": true
+    },
+    "members": false,
+    "clients": {
+      "create": false,
+      "update": false,
+      "delete": false
+    },
+    "projects": {
+      "create": false,
+      "update": false,
+      "delete": false
+    },
+    "tasks": {
+      "create": true,
+      "update": true,
+      "delete": true
+    },
+    "files": {
+      "create": true,
+      "update": true,
+      "delete": true
+    },
+    "requests": false,
+    "estimates": false,
+    "invoices": false,
+    "payments": false
+  },
+  "client": {
+    "tickets": false,
+    "members": false,
+    "clients": false,
+    "projects": {
+      "create": false,
+      "update": false,
+      "delete": false
+    },
+    "tasks": false,
+    "files": {
+      "create": true,
+      "update": true,
+      "delete": true
+    },
+    "requests": true,
+    "estimates": true,
+    "invoices": true,
+    "payments": true
+  }
+}

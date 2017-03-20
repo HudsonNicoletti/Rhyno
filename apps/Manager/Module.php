@@ -16,7 +16,8 @@ class Module
 
     $loader->registerNamespaces([
       'Manager\Controllers'  => __DIR__ . '/controllers/',
-      'Manager\Models'       => __DIR__ . '/models/'
+      'Manager\Models'       => __DIR__ . '/models/',
+      'Api\Misc'             => __DIR__ . '/../Api/misc/',
     ]);
 
     $loader->register();

@@ -14,7 +14,8 @@
       "phone": "Phone",
       "message": "Message",
       "send": "Send",
-      "address": "Address"
+      "address": "Address",
+      "security_code": "Security Code"
     }
   },
   "api": {
@@ -29,8 +30,13 @@
       "Unreachable": "Server was unable to reach the request in the database",
       "AccessDenied": "Sorry, you don't have access to the dashbord!",
       "PasswordDenied": "Sorry, you don't have the right authorazation access to the dashbord!",
+      "SecurityCodeDenied": "Sorry, you don't have the right authorazation! Please verify and try again.",
       "DoesNotMatch": "Sorry, the <u>{{confirmation}}</u> field does not match the <u>{{required}}</u> field !",
       "Unknown": "Something went wrong!",
+      "CouldNotRegister": "Could not register!",
+      "CouldNotSave": "Could not save information!",
+      "CouldNotRemove": "Could not remove information!",
+      "CouldNotUnlink": "Could not unlink file!",
       "UploadError": {
         "1": "The file exceeded the max file size accepted!",
         "2": "The file exceeded the max file size accepted!",

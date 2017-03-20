@@ -1,0 +1,28 @@
+@import 'variables'
+@import 'material-icons'
+@import 'materialize/materialize'
+
+@viewport
+  zoom: 1.0
+  width: device-width
+
+body,html
+  font-family: 'Roboto'
+  margin: 0
+  padding: 0
+  overflow-x: hidden
+  background-color: $_grey
+
+  &::-webkit-scrollbar
+    width: 8px
+
+  &::-webkit-scrollbar-track
+    background: transparent
+
+  &::-webkit-scrollbar-thumb
+    background-color: rgba($_teal,0.7)
+    outline: 1px solid slategrey
+
+@import 'animate'
+@import 'panel'
+@import 'pages/login'

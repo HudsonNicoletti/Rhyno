@@ -21,7 +21,7 @@ class AuthController extends ControllerBase
     $this->response->setContentType("application/json");
 
     $ApiFunctions  = new ApiFunctions;
-    $permission    = $this->permissions;
+    $permission    = $this->app->permission;
 
     try
     {
@@ -49,7 +49,7 @@ class AuthController extends ControllerBase
       elseif(!in_array( $user->permission , range( $permission->client, $permission->admin ))):
         return ApiException::AccessDenied();
 
-      elseif(!password_verify( $password , $user->password )):
+      elseif(!password_verify( $inputs->password , $user->password )):
         return ApiException::PasswordDenied();
 
       elseif(!$this->security->checkToken()):
@@ -58,15 +58,24 @@ class AuthController extends ControllerBase
 
         $this->session->set($this->rhyno_token, $user->_);
 
-        $team   = Team::findFirstByUid($user->_);
-        $client = Clients::findFirstByUid($user->_);
+        # get right name
+        switch ($user->permission)
+        {
+          case $permission->client :
+            $name = Clients::findFirstByUid($user->_)->name;
+          break;
+          case $permission->team :
+            $name = Team::findFirstByUid($user->_)->name;
+          break;
+          case $permission->admin :
+            $name = Team::findFirstByUid($user->_)->name;
+          break;
+        }
 
-        if(!$team && !$client)
+        if(!$name)
         {
           return ApiException::DoesNotExist("user");
         }
-
-        $name = ( $team->name ?: $client->name );
 
         $this->flags['data'] = [
           'status'    =>  true,
@@ -74,7 +83,7 @@ class AuthController extends ControllerBase
           'message'   =>  "Wellcome, {$name} !",
           'redirect'  =>  (object)["location"=>"/","time"=>0]
         ];
-        
+
       endif;
     }
     catch(\Exception $e)
@@ -103,19 +112,27 @@ class AuthController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $username = preg_replace('/\s+/', '', $this->request->getPost("username"));
-    $user     = ( $this->isEmail( $username ) ) ? Users::findFirstByEmail($username) : Users::findFirstByUsername($username);
+    $ApiFunctions  = new ApiFunctions;
 
     try
     {
+      /* strip spacing */
+      $inputs = $ApiFunctions->StripSpaces([
+        "username" => $this->request->getPost("username","string"),
+      ]);
+
+      /* verify empty inputs */
+      $ApiFunctions->CheckForNull([
+        $this->rhyno_translate->global->labels->username => $inputs->username ,
+      ]);
+
+      $user = ( $ApiFunctions->isEmail( $inputs->username ) ) ? Users::findFirstByEmail($inputs->username) : Users::findFirstByUsername($inputs->username);
+
       if(!$this->request->isPost()):
         return ApiException::InvalidRequestMethod();
 
-      elseif(!$username):
-        return ApiException::EmptyInput("username");
-
       elseif(!$user):
-        return ApiException::DoesNotExist("user");
+        return ApiException::Unreachable();
 
       elseif(!$this->security->checkToken()):
         return ApiException::InvalidCsrfToken();
@@ -142,34 +159,27 @@ class AuthController extends ControllerBase
         case $this->permissions->admin   : $name = Team::findFirstByUid($user->_)->name; break;
       }
 
-      # send email
-      $this->mail->functions->From       = $this->configuration->mail->email;
-      $this->mail->functions->FromName   = $this->configuration->mail->name;
-
-      $this->mail->functions->addAddress($user->email,  $name);
-      $this->mail->functions->Subject = "Password Rest Confirmation";
-
-      $this->mail->functions->AddEmbeddedImage("assets/manager/images/{$this->configuration->app->logo}", 'logo');
-      $this->mail->functions->Body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
+      $body = (new Mustache)->render(file_get_contents(__DIR__."/../../../templates/mail.tpl"), [
         'PASSWORD_RESET' => true,
-        'SENDER'  => $this->configuration->app->title,
+        'SENDER'  => $this->app->data->title,
         'CODE'    => $code,
         'LINK'    => $this->request->getHttpHost().$this->rhyno_url."/login/confirmation/{$hash}",
-        'DATE'    => (new \DateTime())->format($this->rhyno_date)
+        'DATE'    => $ApiFunctions->getDate()
       ]);
 
-      if(!$this->mail->functions->send())
-      {
-        return ApiException::EmailSendError($user->email);
-      }
-      $this->mail->functions->ClearAddresses();
+      $ApiFunctions->sendEmail([
+        "to"    =>  [ "name"  => $name,
+                      "email" => $user->email ],
+        "subject" => "Password Rest Confirmation",
+        "body"    => $body,
+      ]);
 
       # response
       $this->flags['data'] = [
         'status'  => true,
         "label"   => "success",
         'message' => "An E-Mail was sent to you! Please follow the instructions to create a new password.",
-        'redirect'=> ["location"=>"{$this->rhyno_url}/login/confirmation/{$hash}","time"=>2500]
+        'redirect'=> (object)["location"=>"{$this->rhyno_url}/login/confirmation/{$hash}","time"=>2500]
       ];
 
     }
@@ -193,25 +203,34 @@ class AuthController extends ControllerBase
   {
     $this->response->setContentType("application/json");
 
-    $hash = $this->dispatcher->getParam("hash","string");
-    $code = preg_replace('/\s+/', '', $this->request->getPost("code","string"));
-    $pass = preg_replace('/\s+/', '', $this->request->getPost("password","string"));
-
-    $data = RequestCodes::findFirstByHash($hash);
+    $ApiFunctions  = new ApiFunctions;
 
     try
     {
+
+      $hash = $this->dispatcher->getParam("hash","string");
+      $data = RequestCodes::findFirstByHash($hash);
+
+      /* strip spacing */
+      $inputs = $ApiFunctions->StripSpaces([
+        "code"      => $this->request->getPost("code","string"),
+        "password"  => $this->request->getPost("password","string"),
+      ]);
+
+      /* verify empty inputs */
+      $ApiFunctions->CheckForNull([
+        $this->rhyno_translate->global->labels->security_code => $inputs->code ,
+        $this->rhyno_translate->global->labels->password      => $inputs->password ,
+      ]);
+
       if(!$this->request->isPost()):
         return ApiException::InvalidRequestMethod();
 
-      elseif(!$this->request->getPost("code")):
-        return ApiException::WrongNumberOfParams("code");
-
       elseif(!$data):
-        return ApiException::DoesNotExist("code");
+        return ApiException::Unreachable();
 
-      elseif(!password_verify($code, $data->code)):
-        return ApiException::DoesNotMatch("code");
+      elseif(!password_verify($inputs->code, $data->code)):
+        return ApiException::SecurityCodeDenied();
 
       elseif(!$this->security->checkToken()):
         return ApiException::InvalidCsrfToken();
@@ -225,10 +244,10 @@ class AuthController extends ControllerBase
 
       # UPDATE Password
       $user = Users::findFirst($data->user);
-        $user->password = password_hash($pass , PASSWORD_BCRYPT );
+      $user->password = password_hash($pass , PASSWORD_BCRYPT );
       if(!$user->save())
       {
-        return ApiException::CouldNotUpdate();
+        return ApiException::CouldNotSave();
       }
 
       # response
@@ -236,7 +255,7 @@ class AuthController extends ControllerBase
         'status'  => true,
         "label"   => "success",
         'message' => "Your password has been reset! You will be redirected to the login screen.",
-        'redirect'=> ["location"=>"/login","time"=>2500]
+        'redirect'=> (object)["location"=>"/login","time"=>2500]
       ];
     }
     catch(\Exception $e)

@@ -18,45 +18,44 @@ use Phalcon\Forms\Form,
 
 class LoginController extends ControllerBase
 {
-    public function IndexAction()
+  public function IndexAction()
+  {
+    $this->assets->addCss("assets/manager/css/login.css");
+
+    $form = new Form;
+
+    $element['security'] = new Hidden( "security" ,[
+      'name'  => $this->security->getTokenKey(),
+      'value' => $this->security->getToken()
+    ]);
+
+    $element['username'] = new Text( "username" ,[
+      'required'     => true,
+    ]);
+
+    $element['password'] = new Password( "password" ,[
+      'required'     => true,
+    ]);
+
+    foreach ($element as $e)
     {
-      $this->assets->addCss("assets/manager/css/login.css");
-
-      $form = new Form();
-
-      $element['security'] = new Hidden( "security" ,[
-        'name'  => $this->security->getTokenKey(),
-        'value' => $this->security->getToken()
-      ]);
-
-
-      $element['username'] = new Text( "username" ,[
-        'required'     => true,
-      ]);
-
-      $element['password'] = new Password( "password" ,[
-        'required'     => true,
-      ]);
-
-      foreach ($element as $e)
-      {
-        $form->add($e);
-      }
-
-      $title    = explode(" ",$this->configuration->app->title);
-      $title_2 = "";
-      foreach($title as $i => $t)
-      {
-        if($i != 0)
-        {
-          $title_2 .= $t." ";
-        }
-      }
-
-      $this->view->form    = $form;
-      $this->view->installer    = $this->configuration->debug->installer;
-      $this->view->title   = (object)["first"=>$title[0],"all"=>$title_2];
+      $form->add($e);
     }
+
+    $title    = explode(" ",$this->configuration->app->title);
+    $title_2 = "";
+    foreach($title as $i => $t)
+    {
+      if($i != 0)
+      {
+        $title_2 .= $t." ";
+      }
+    }
+
+    $this->view->form      = $form;
+    $this->view->installer = $this->configuration->debug->installer;
+    $this->view->title     = (object)["first"=>$title[0],"all"=>$title_2];
+  }
 
     public function ResetAction()
     {
