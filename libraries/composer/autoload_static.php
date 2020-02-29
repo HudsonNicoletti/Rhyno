@@ -14,6 +14,7 @@ class ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f
         'P' => 
         array (
             'Psr\\Log\\' => 8,
+            'PHPMailer\\PHPMailer\\' => 20,
         ),
     );
 
@@ -25,6 +26,10 @@ class ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f
         'Psr\\Log\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
+        ),
+        'PHPMailer\\PHPMailer\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
         ),
     );
 
@@ -52,24 +57,12 @@ class ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f
         ),
     );
 
-    public static $classMap = array (
-        'EasyPeasyICS' => __DIR__ . '/..' . '/phpmailer/phpmailer/extras/EasyPeasyICS.php',
-        'PHPMailer' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmailer.php',
-        'PHPMailerOAuth' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmaileroauth.php',
-        'PHPMailerOAuthGoogle' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmaileroauthgoogle.php',
-        'POP3' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.pop3.php',
-        'SMTP' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.smtp.php',
-        'ntlm_sasl_client_class' => __DIR__ . '/..' . '/phpmailer/phpmailer/extras/ntlm_sasl_client.php',
-        'phpmailerException' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmailer.php',
-    );
-
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f::$prefixDirsPsr4;
             $loader->prefixesPsr0 = ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitc78c16ccd7db1d3906fc1f663eb7163f::$classMap;
 
         }, null, ClassLoader::class);
     }
