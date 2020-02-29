@@ -5,9 +5,9 @@ namespace Manager\Models;
 class ExpenseCategories extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "expense_categories";
+  public function initialize()
+  {
+      $this->setSource("expense_categories");
     }
 
 }

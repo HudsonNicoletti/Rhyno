@@ -8,7 +8,7 @@ function throwException() {
 
 try {
 
-  (file_exists(__DIR__ . '/../libraries/autoload.php')) ? require __DIR__ . '/../libraries/autoload.php' : $error = true;
+(file_exists(__DIR__ . '/../libraries/autoload.php')) ? require __DIR__ . '/../libraries/autoload.php' : $error = true;
 
   #   Include services
   require __DIR__ . '/../config/services.php';
@@ -19,7 +19,7 @@ try {
   #   Include modules
   require __DIR__ . '/../config/modules.php';
 
-  echo $application->handle()->getContent();
+  echo $application->handle($_SERVER['REQUEST_URI'])->getContent();
 
 }
 catch (\Exception $e) {

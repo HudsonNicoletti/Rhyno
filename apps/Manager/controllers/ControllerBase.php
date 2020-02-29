@@ -165,7 +165,7 @@ class ControllerBase extends Controller
     ->bind([
       "user" => $this->rhyno_user->_
     ])
-    ->order("Manager\Models\Notifications.date DESC")
+    ->orderBy("Manager\Models\Notifications.date DESC")
     ->limit($limit,$offset)
     ->execute();
 

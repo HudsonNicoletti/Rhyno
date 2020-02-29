@@ -5,9 +5,9 @@ namespace Manager\Models;
 class Currencies extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "currencies";
+  public function initialize()
+  {
+      $this->setSource("currencies");
     }
 
 }

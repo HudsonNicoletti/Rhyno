@@ -277,7 +277,7 @@ class ProjectEstimateRequestsController extends ControllerBase
       }
       foreach($form as $f)
       {
-        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()), "active" => $f->getAttribute("active"), "file" => $f->getAttribute("file"), "cl" => $f->getAttribute("cl") ]);
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render([$f->getName()]), "active" => $f->getAttribute("active"), "file" => $f->getAttribute("file"), "cl" => $f->getAttribute("cl") ]);
       }
 
       # RENDER

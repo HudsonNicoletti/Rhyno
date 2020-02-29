@@ -1,11 +1,12 @@
 <?php
 
 use Phalcon\Mvc\Dispatcher\Exception  as DispatchException,
-    Phalcon\Session\Adapter\Files     as SessionAdapter,
+    Phalcon\Session\Adapter\Stream as SessionAdapter,
+    Phalcon\Session\Manager as SessionManager,
     Phalcon\Db\Adapter\Pdo\Mysql      as DbAdapter,
     Phalcon\Mvc\Dispatcher            as PhDispatcher,
     Phalcon\Events\Manager            as EventsManager,
-    Phalcon\Mvc\Url                   as UrlResolver,
+    Phalcon\Url                       as UrlResolver,
     Phalcon\Mvc\Model\Manager         as ModelsManager,
     Phalcon\Config\Adapter\Ini,
     Phalcon\DI\FactoryDefault,
@@ -25,10 +26,14 @@ $di['url'] = function() use ($cf){
 
 #   Starts the session the first time some component requests the session service
 $di['session'] = function (){
-    $session = new SessionAdapter();
-    $session->start();
+  $session = new SessionManager();
+  $files = new SessionAdapter([
+      'savePath' => sys_get_temp_dir(),
+  ]);
+  $session->setAdapter($files);
+  $session->start();
 
-    return $session;
+  return $session;
 };
 
 #   Handles 404

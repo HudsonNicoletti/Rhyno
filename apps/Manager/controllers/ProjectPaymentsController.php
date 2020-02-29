@@ -601,7 +601,7 @@ class ProjectPaymentsController extends ControllerBase
       # POPULATE ARRAY WITH TITLE AND INPUTS FOR RENDERING
       foreach($form as $f)
       {
-        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render($f->getName()) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
+        array_push($inputs,[ "label" => $f->getAttribute("label") , "input" => $f->render([$f->getName()]) , "file" => $f->getAttribute("file") , "active" => $f->getAttribute("active") , "cl" => $f->getAttribute("cl") ]);
       }
 
       # RENDER

@@ -4,10 +4,8 @@ namespace Manager\Models;
 
 class Clients extends \Phalcon\Mvc\Model
 {
-
-    public function getSource()
-    {
-        return "clients";
-    }
-
+  public function initialize()
+  {
+      $this->setSource('clients');
+  }
 }

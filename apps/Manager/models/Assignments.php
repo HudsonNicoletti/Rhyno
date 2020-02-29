@@ -4,10 +4,9 @@ namespace Manager\Models;
 
 class Assignments extends \Phalcon\Mvc\Model
 {
-
-    public function getSource()
-    {
-        return "assignments";
-    }
+  public function initialize()
+  {
+      $this->setSource('assignments');
+  }
 
 }

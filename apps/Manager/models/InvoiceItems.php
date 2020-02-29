@@ -5,9 +5,9 @@ namespace Manager\Models;
 class InvoiceItems extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "invoice_items";
+  public function initialize()
+  {
+      $this->setSource("invoice_items");
     }
 
 }

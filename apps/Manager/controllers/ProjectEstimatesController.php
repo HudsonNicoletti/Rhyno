@@ -888,7 +888,7 @@ class ProjectEstimatesController extends ControllerBase
       {
         array_push($inputs,[
           "label"  => $f->getAttribute("label"),
-          "input"  => $f->render($f->getName()),
+          "input"  => $f->render([$f->getName()]),
           "file"   => $f->getAttribute("file"),
           "active" => $f->getAttribute("active"),
           "switch" => $f->getAttribute("switch"),

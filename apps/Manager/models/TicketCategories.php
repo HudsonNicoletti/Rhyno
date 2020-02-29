@@ -5,9 +5,9 @@ namespace Manager\Models;
 class TicketCategories extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "ticket_categories";
+  public function initialize()
+  {
+      $this->setSource("ticket_categories");
     }
 
 }

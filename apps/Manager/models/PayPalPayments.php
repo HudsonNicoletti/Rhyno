@@ -5,9 +5,9 @@ namespace Manager\Models;
 class PayPalPayments extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "paypal_payments";
+  public function initialize()
+  {
+      $this->setSource("paypal_payments");
     }
 
 }

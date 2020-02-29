@@ -5,9 +5,9 @@ namespace Manager\Models;
 class EstimateRequests extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "estimate_requests";
+  public function initialize()
+  {
+      $this->setSource("estimate_requests");
     }
 
 }

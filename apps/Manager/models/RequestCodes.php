@@ -5,9 +5,9 @@ namespace Manager\Models;
 class RequestCodes extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "request_codes";
+  public function initialize()
+  {
+      $this->setSource("request_codes");
     }
 
 }

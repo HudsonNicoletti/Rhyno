@@ -5,9 +5,9 @@ namespace Manager\Models;
 class ProjectRecursions extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "project_recursions";
+  public function initialize()
+  {
+      $this->setSource("project_recursions");
     }
 
 }

@@ -5,9 +5,9 @@ namespace Manager\Models;
 class ProjectFiles extends \Phalcon\Mvc\Model
 {
 
-    public function getSource()
-    {
-        return "project_files";
+  public function initialize()
+  {
+      $this->setSource("project_files");
     }
 
 }
